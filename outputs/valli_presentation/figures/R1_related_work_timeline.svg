@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="830.194968pt" height="335.8555pt" viewBox="0 0 830.194968 335.8555" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-26T22:35:08.868410</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.9, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 335.8555 
+L 830.194968 335.8555 
+L 830.194968 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 55.872346 112.8571 
+L 599.428731 112.8571 
+" clip-path="url(#p543b87b4c1)" style="fill: none; stroke: #999999; stroke-width: 3; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 55.872346 236.4091 
+L 599.428731 236.4091 
+" clip-path="url(#p543b87b4c1)" style="fill: none; stroke: #0072b2; stroke-width: 3; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #555555" transform="translate(20.112058 109.361116)">fMRI</text>
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #555555" transform="translate(20.112058 123.092772)">Track</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #0072b2" transform="translate(20.112058 232.913116)">EEG</text>
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #0072b2" transform="translate(20.112058 246.644772)">Track</text>
+   </g>
+   <g id="text_3">
+    <g id="patch_2">
+     <path d="M 161.867928 100.5835 
+L 264.567303 100.5835 
+Q 268.767303 100.5835 268.767303 96.3835 
+L 268.767303 59.421625 
+Q 268.767303 55.221625 264.567303 55.221625 
+L 161.867928 55.221625 
+Q 157.667928 55.221625 157.667928 59.421625 
+L 157.667928 96.3835 
+Q 157.667928 100.5835 161.867928 100.5835 
+z
+" style="fill: #eaecee; stroke: #7f8c8d; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(161.867928 68.15725)">Takagi &amp; Nishimoto</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(181.533865 80.990125)">CVPR 2023</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(163.871365 93.857875)">(Two-pathway SD)</text>
+   </g>
+   <g id="text_4">
+    <g id="patch_3">
+     <path d="M 216.186577 100.5835 
+L 324.681577 100.5835 
+Q 328.881577 100.5835 328.881577 96.3835 
+L 328.881577 59.849125 
+Q 328.881577 55.649125 324.681577 55.649125 
+L 216.186577 55.649125 
+Q 211.986577 55.649125 211.986577 59.849125 
+L 211.986577 96.3835 
+Q 211.986577 100.5835 216.186577 100.5835 
+z
+" style="fill: #eaecee; stroke: #7f8c8d; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(216.186577 68.297875)">Ozcelik &amp; VanRullen</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(218.850952 80.990125)">Brain-Diffuser 2023</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(216.752827 93.857875)">(SDEdit layout start)</text>
+   </g>
+   <g id="text_5">
+    <g id="patch_4">
+     <path d="M 329.844188 100.5835 
+L 439.889813 100.5835 
+Q 444.089813 100.5835 444.089813 96.3835 
+L 444.089813 59.533 
+Q 444.089813 55.333 439.889813 55.333 
+L 329.844188 55.333 
+Q 325.644188 55.333 325.644188 59.533 
+L 325.644188 96.3835 
+Q 325.644188 100.5835 329.844188 100.5835 
+z
+" style="fill: #eaecee; stroke: #7f8c8d; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(355.187625 67.98175)">Scotti et al.</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(329.844188 80.8495)">MindEye / MindEye2</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(339.69075 93.857875)">(Prior + per-subj)</text>
+   </g>
+   <g id="text_6">
+    <g id="patch_5">
+     <path d="M 171.268918 296.22874 
+L 283.774543 296.22874 
+Q 287.974543 296.22874 287.974543 292.02874 
+L 287.974543 255.494365 
+Q 287.974543 251.294365 283.774543 251.294365 
+L 171.268918 251.294365 
+Q 167.068918 251.294365 167.068918 255.494365 
+L 167.068918 292.02874 
+Q 167.068918 296.22874 171.268918 296.22874 
+z
+" style="fill: #d6eaf8; stroke: #0072b2; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(204.176106 263.943115)">Bai et al.</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(171.268918 276.635365)">DreamDiffusion 2023</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(187.839231 289.503115)">(Leak warning)</text>
+   </g>
+   <g id="text_7">
+    <g id="patch_6">
+     <path d="M 297.563769 296.515615 
+L 414.953769 296.515615 
+Q 419.153769 296.515615 419.153769 292.315615 
+L 419.153769 255.35374 
+Q 419.153769 251.15374 414.953769 251.15374 
+L 297.563769 251.15374 
+Q 293.363769 251.15374 293.363769 255.35374 
+L 293.363769 292.315615 
+Q 293.363769 296.515615 297.563769 296.515615 
+z
+" style="fill: #d6eaf8; stroke: #0072b2; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(327.573144 264.089365)">Song et al.</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(311.573769 276.92224)">NICE ICLR 2024</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(297.563769 289.78999)">(13.8% 200-way gate)</text>
+   </g>
+   <g id="text_8">
+    <g id="patch_7">
+     <path d="M 404.810077 296.22874 
+L 507.965077 296.22874 
+Q 512.165077 296.22874 512.165077 292.02874 
+L 512.165077 255.494365 
+Q 512.165077 251.294365 507.965077 251.294365 
+L 404.810077 251.294365 
+Q 400.610077 251.294365 400.610077 255.494365 
+L 400.610077 292.02874 
+Q 400.610077 296.22874 404.810077 296.22874 
+z
+" style="fill: #d6eaf8; stroke: #0072b2; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(437.044139 263.943115)">Li et al.</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(404.810077 276.635365)">ATM NeurIPS 2024</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(409.373827 289.503115)">(IP-Adapter EEG)</text>
+   </g>
+   <g id="text_9">
+    <g id="patch_8">
+     <path d="M 646.632312 200.409662 
+L 817.234968 200.409662 
+Q 823.084968 200.409662 823.084968 194.559662 
+L 823.084968 154.535912 
+Q 823.084968 148.685912 817.234968 148.685912 
+L 646.632312 148.685912 
+Q 640.782312 148.685912 640.782312 154.535912 
+L 640.782312 194.559662 
+Q 640.782312 200.409662 646.632312 200.409662 
+z
+" style="fill: #e8f8f5; stroke: #009e73; stroke-width: 2; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(646.632312 164.170131)">NeuroAlign-LDM (2026)</text>
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(646.632312 178.262537)">Time-split EEG + Flow Prior</text>
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; fill: #1a1a1a" transform="translate(646.632312 191.994194)">Non-circular + BAG audit</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 279.553954 113.205401 
+Q 452.096594 143.745145 622.877759 173.97311 
+" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #555555; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 618.210499 170.506601 
+L 622.877759 173.97311 
+L 617.304195 175.627012 
+z
+" style="fill: #555555; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #555555; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 393.955579 113.367061 
+Q 509.313697 143.745335 622.941937 173.668065 
+" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #555555; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 618.575481 169.829567 
+L 622.941937 173.668065 
+L 617.251265 174.858131 
+z
+" style="fill: #555555; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #555555; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 465.408276 235.701187 
+Q 545.071501 205.521703 623.061889 175.975953 
+" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #555555; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 617.278044 175.386775 
+L 623.061889 175.975953 
+L 619.120239 180.249523 
+z
+" style="fill: #555555; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #555555; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1a1a1a" x="384.867" y="24.6075" transform="rotate(-0 384.867 24.6075)">NeuroAlign-LDM Bridges Two-Pathway fMRI Ideas with Honest EEG Decoding</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m8bdeef94d4" d="M 0 6.708204 
+C 1.779036 6.708204 3.485448 6.001385 4.743416 4.743416 
+C 6.001385 3.485448 6.708204 1.779036 6.708204 0 
+C 6.708204 -1.779036 6.001385 -3.485448 4.743416 -4.743416 
+C 3.485448 -6.001385 1.779036 -6.708204 0 -6.708204 
+C -1.779036 -6.708204 -3.485448 -6.001385 -4.743416 -4.743416 
+C -6.001385 -3.485448 -6.708204 -1.779036 -6.708204 0 
+C -6.708204 1.779036 -6.001385 3.485448 -4.743416 4.743416 
+C -3.485448 6.001385 -1.779036 6.708204 0 6.708204 
+z
+" style="stroke: #666666"/>
+    </defs>
+    <g clip-path="url(#p543b87b4c1)">
+     <use xlink:href="#m8bdeef94d4" x="213.217615" y="112.8571" style="fill: #666666; stroke: #666666"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <g clip-path="url(#p543b87b4c1)">
+     <use xlink:href="#m8bdeef94d4" x="270.434077" y="112.8571" style="fill: #666666; stroke: #666666"/>
+    </g>
+   </g>
+   <g id="PathCollection_3">
+    <g clip-path="url(#p543b87b4c1)">
+     <use xlink:href="#m8bdeef94d4" x="384.867" y="112.8571" style="fill: #666666; stroke: #666666"/>
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <defs>
+     <path id="mb0c69cb4b9" d="M 0 6.708204 
+C 1.779036 6.708204 3.485448 6.001385 4.743416 4.743416 
+C 6.001385 3.485448 6.708204 1.779036 6.708204 0 
+C 6.708204 -1.779036 6.001385 -3.485448 4.743416 -4.743416 
+C 3.485448 -6.001385 1.779036 -6.708204 0 -6.708204 
+C -1.779036 -6.708204 -3.485448 -6.001385 -4.743416 -4.743416 
+C -6.001385 -3.485448 -6.708204 -1.779036 -6.708204 0 
+C -6.708204 1.779036 -6.001385 3.485448 -4.743416 4.743416 
+C -3.485448 6.001385 -1.779036 6.708204 0 6.708204 
+z
+" style="stroke: #0072b2"/>
+    </defs>
+    <g clip-path="url(#p543b87b4c1)">
+     <use xlink:href="#mb0c69cb4b9" x="227.521731" y="236.4091" style="fill: #0072b2; stroke: #0072b2"/>
+    </g>
+   </g>
+   <g id="PathCollection_5">
+    <g clip-path="url(#p543b87b4c1)">
+     <use xlink:href="#mb0c69cb4b9" x="356.258769" y="236.4091" style="fill: #0072b2; stroke: #0072b2"/>
+    </g>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#p543b87b4c1)">
+     <use xlink:href="#mb0c69cb4b9" x="456.387577" y="236.4091" style="fill: #0072b2; stroke: #0072b2"/>
+    </g>
+   </g>
+   <g id="PathCollection_7">
+    <defs>
+     <path id="m498c4934a7" d="M 0 8.062258 
+C 2.138136 8.062258 4.188987 7.212767 5.700877 5.700877 
+C 7.212767 4.188987 8.062258 2.138136 8.062258 0 
+C 8.062258 -2.138136 7.212767 -4.188987 5.700877 -5.700877 
+C 4.188987 -7.212767 2.138136 -8.062258 0 -8.062258 
+C -2.138136 -8.062258 -4.188987 -7.212767 -5.700877 -5.700877 
+C -7.212767 -4.188987 -8.062258 -2.138136 -8.062258 0 
+C -8.062258 2.138136 -7.212767 4.188987 -5.700877 5.700877 
+C -4.188987 7.212767 -2.138136 8.062258 0 8.062258 
+z
+" style="stroke: #009e73"/>
+    </defs>
+    <g clip-path="url(#p543b87b4c1)">
+     <use xlink:href="#m498c4934a7" x="635.189019" y="174.6331" style="fill: #009e73; stroke: #009e73"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p543b87b4c1">
+   <rect x="12.96" y="34.6075" width="743.814" height="288.288"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,66 @@
+# Pilot Brain-CLIP configuration (Phase 4)
+seed: 42
+pilot_subject: sub-08
+use_ica: true
+use_baseline: true
+
+window:
+  post_stim_ms: [0.0, 600.0]
+  sample_slice: [40, 160]  # 0..600 ms at 200 Hz (T=120)
+
+visual_17_chs:
+  - O1
+  - Oz
+  - O2
+  - PO7
+  - PO3
+  - POz
+  - PO4
+  - PO8
+  - P7
+  - P5
+  - P3
+  - P1
+  - Pz
+  - P2
+  - P4
+  - P6
+  - P8
+
+model:
+  d_model: 256
+  n_heads: 4
+  n_layers: 3
+  dim_feedforward: 512
+  dropout: 0.3
+  out_dim: 1024
+  patch_kernel: 5
+  patch_stride: 3
+  init_temperature: 0.07
+
+training:
+  batch_size: 512
+  epochs: 40
+  patience: 10
+  lr: 5.0e-4
+  min_lr: 1.0e-5
+  weight_decay: 5.0e-2
+  grad_clip: 1.0
+  amp_dtype: bfloat16
+  k_choices: [1, 2, 3, 4]
+  num_workers: 0
+
+ablations:
+  soft_alpha: 0.15
+  soft_temperature: 0.07
+  sim_mask_threshold: 0.85
+  aux_cos_weights: [0.0, 0.1]
+  losses: [hard, masked, soft]
+  channels: [all63, visual17]
+  augmentations:
+    - name: none
+      time_jitter: 0
+      ch_dropout: 0.0
+    - name: mild
+      time_jitter: 1
+      ch_dropout: 0.1

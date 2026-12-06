@@ -1,0 +1,757 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{newtxtext,newtxmath}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem}
+\usepackage[table]{xcolor}
+\usepackage[round,authoryear]{natbib}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{fancyhdr,setspace}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+\definecolor{NavyBlue}{HTML}{1E3A8A}
+\setstretch{1.12}
+\setlength{\parskip}{5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textsc{Working Paper \cdot\ Preprint (November 2026)}}
+\rhead{\small\textit{NeuroAlign-LDM \cdot\ Working Paper}}
+\cfoot{\small\thepage}
+
+% --- Editable Affiliation & Correspondence Metadata ---
+% Affiliation placeholder: replace \affilnote below with full university/department address.
+\title{\vspace{-1.2em}\textbf{NeuroAlign-LDM: Decoding Unseen Visual Concepts from 63-Channel Scalp EEG with Causal Controls and Calibrated Uncertainty}}
+\author{Kush Bhattacharya$^{1,*}$ \and Srivalli Peripyde$^{1}$}
+\date{\small $^{1}$Department of Computer Science \& Computational Neuroscience [Editable Affiliation Placeholder] \\ \texttt{*kush.bhattacharya@example.edu} \quad|\quad Working Paper \cdot\ Preprint (November 2026)}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent\textbf{Problem.} Reconstructing seen natural images from non-invasive scalp electroencephalography (EEG) requires resolving microvolt evoked responses buried beneath spontaneous brain oscillations \citep{luck2014erp}, spatial smearing across the skull (volume conduction), ocular blink artifacts, and widespread evaluation circularity where diffusion priors mask weak neural causality \citep{gifford2022things,song2024nice,li2024atm}.\par
+\noindent\textbf{Dual-Pathway Method.} We introduce NeuroAlign-LDM, an artifact-audited, multi-subject, zero-shot EEG-to-image decoding framework spanning all 10 participants in THINGS-EEG2 (82,160 trials/subject; strictly concept-disjoint 1,454 train / 200 validation / 200 SHA-256-locked test categories) \citep{gifford2022things,hebart2019things}. Following session-wise training-only Ledoit-Wolf Multivariate Noise Normalization (MVNN) \citep{guggenmos2018mvnn,ledoit2004well}, our pipeline separates cortical visual processing chronologically: (1) an Early Structural Layout pathway (50--250 ms across 17 posterior channels) predicting PCA-256 Stable Diffusion 1.5 (SD 1.5) VAE latents (92.62\% variance retained) to anchor SDEdit sampling \citep{kingma2014vae,meng2022sdedit,rombach2022ldm}; and (2) a Late Semantic pathway (0--600 ms across all 63 channels) coupling a compact 2.53M-parameter spatiotemporal Conv-Transformer (Brain-CLIP) with a 10.92M-parameter noise-regularized Rectified Flow Prior \citep{radford2021clip,cherti2023openclip,liu2023rectified,lipman2023flow} that restores target cone geometry (norm 22.20 \(\pm\) 1.15; rank 35.1 \(\rightarrow\) 65.2) prior to frozen SD 1.5 + IP-Adapter generation \citep{ye2023ipadapter,ho2022cfg}.\par
+\noindent\textbf{Locked Test Results.} Evaluated strictly once on the locked N = 200 unseen test concepts \citep{efron1993bootstrap,wilcoxon1945individual}, NeuroAlign-LDM achieves 44.50\% 200-way Top-1 zero-shot retrieval via a 5-seed ensemble (89.0\(\times\) chance = 0.50\%; >3\(\times\) the 13.80\% NICE baseline \citep{song2024nice}) and 80.54\% two-way identification on withheld OpenAI CLIP ViT-L/14 (Shuffled EEG control 49.41\%, Brain-Attributable Gain BAG = 0.613, Wilcoxon p = 7.83\(\times\)10$^{-28}$). Dual-pathway SDEdit initialization (t$_{init}$ = 0.85) increases spatial PixCorr$_{64}$ by +37\% from 0.1308 to 0.1790 (BAG = 0.925, p = 2.72\(\times\)10$^{-7}$). Eight-seed image dispersion u$_{img}$ flags bottom-quartile failures at AUROC = 0.810, while test gradient saliency confirms 3.33\(\times\) occipito-parietal specificity.\par
+\noindent\textbf{Rigor \& Negative Findings.} We codify four empirical design laws from systematic failure analyses: unwhitened EEG inflates split-half reliability while halving linear semantic rank; learned Noise2Noise waveform denoising (+3.01 dB SNR \citep{lehtinen2018noise2noise}) crashes k=1 retrieval from 10.83\% to 2.13\% (-8.70 pp); few-shot MVNN overfits below K = 50 trials; and generative flow/image spread decouples from raw sensor SNR (r = 0.003, p = 0.971). The complete end-to-end training and evaluation suite operates reproducibly within a 3.93 GB peak GPU envelope.\par
+\end{abstract}
+\noindent\textbf{Keywords:} Brain-Computer Interface, Electroencephalography (EEG), Visual Decoding, Latent Diffusion Models, Rectified Flow Matching, Causal Attribution, Uncertainty Calibration.\par
+
+\section{Introduction and Scientific Motivation}\label{sec_intro}
+\subsection{Core Scientific Question and Three Interlocking Objectives}\label{sec_intro_q}
+The central question driving this investigation is straightforward yet methodologically unforgiving: can non-invasive 63-channel scalp EEG recorded while human observers view rapid natural photographs be mapped reliably into the semantic and spatial conditioning spaces of a frozen latent diffusion model to reconstruct what was seen, and how much of each generated image actually originates from the brain rather than the generative prior itself \citep{rombach2022ldm,takagi2023high}? Answering this question requires separating true cortical information from high-realism hallucinations painted by modern diffusion backbones.
+
+To resolve that ambiguity, NeuroAlign-LDM pursues three interlocking objectives: (1) Zero-Shot Neural Concept Decoding --- identifying unseen object categories (200-way chance = 0.50\%, 50-way chance = 2.00\%, 2-way chance = 50.00\%) strictly from EEG trials without retraining on test concepts; (2) Coarse-to-Fine Dual-Pathway Image Reconstruction --- routing early posterior layout signals and late semantic representations into frozen Stable Diffusion 1.5 (SD 1.5) + IP-Adapter \citep{ye2023ipadapter} under an empty text prompt; and (3) Non-Circular Causal Auditing and Uncertainty Calibration --- scoring outputs solely with vision backbones withheld from training targets, quantifying causal attribution via Brain-Attributable Gain (BAG) against deranged-label shuffled and variance-matched Gaussian noise EEG controls, and separating epistemic model disagreement from diffusion stochasticity.
+
+\subsection{Scientific Impact and Chronological Design Evolution}\label{sec_intro_evo}
+While ultra-high-field 7-Tesla functional magnetic resonance imaging (fMRI) achieves millimeter spatial localization \citep{scotti2023mindeye,ozcelik2023braindiffuser}, slow blood-oxygen-level-dependent (BOLD) responses blur neural events over 1--2 seconds and confine experiments to multimillion-dollar hospital scanners. Scalp EEG captures cortical post-synaptic dynamics at 1 ms temporal resolution (downsampled to 200 Hz) using portable caps \citep{gifford2022things}. Rather than executing an initial lightweight prototype uncritically, our engineering trajectory underwent systematic methodological upgrades triggered by leakage audits, geometry diagnostics, and empirical validation failures, summarized chronologically in \Cref{tab_evo}.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Comparison between the initial exploratory proposal and the audited 8-phase NeuroAlign-LDM architecture.}\label{tab_evo}
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Design Dimension} & \textbf{Initial 3-Day Proposal} & \textbf{Executed 8-Phase System} & \textbf{Trigger \& Engineering Justification} \\
+\midrule
+EEG Input Source & Pre-packaged 100 Hz tensors & Raw 1,000 Hz \(\rightarrow\) 200 Hz preprocessed from scratch (sub-01..10) & Guarantees zero val/test MVNN leakage; preserves pre\_ica blinks. \\
+Concept Splits & 150 validation concepts; 1,654 train & 1,454 train / 200 val / 200 test (0\% concept overlap) & Strict 200-way unseen parity across val and locked SHA-256 test. \\
+Semantic Target & CLIP ViT-B/32 (512-d) + mapper & OpenCLIP ViT-H/14 (1,024-d, mean norm 22.20) & Matches IP-Adapter SD 1.5 directly with zero projection mismatch. \\
+Generative Bridge & Direct contrastive cosine projection & 10.92M noise-calibrated Rectified Flow Prior (15-step ODE) & Restores effective rank (35.1 \(\rightarrow\) 65.2) and ~22.2 norm cone geometry. \\
+Hygiene Inference & Pass denoised EEG to Brain-CLIP & Anomaly AE diagnostic only; N2N DAE excluded from Brain-CLIP & Check G proved DAE hurts k=1 Top-1 (10.83\% \(\rightarrow\) 2.13\% [Val]). \\
+Evaluation Suite & CLIP cosine \& pixel metrics only & 8 independent metrics + Shuffled/Noise/Oracle controls + BAG & Eliminates circularity against OpenCLIP ViT-H/14 training target. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Explicit Scope and Non-Claims}\label{sec_intro_scope}
+NeuroAlign-LDM is strictly a passive visual-stimulus decoding study built on controlled 5 Hz Rapid Serial Visual Presentation (RSVP) photographs viewed by attentive neurotypical adults \citep{gifford2022things}. It does not claim covert thought reading, unconstrained mental imagery decoding, single-shot reconstruction parity without repetition averaging, or clinical readiness without prospective patient trials.
+
+\subsection{Summary of Contributions}\label{sec_contrib}
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+  \item \textbf{Leak-Proof Raw EEG \& Biological Assay.} We re-process all 10 THINGS-EEG2 participants directly from 1,000 Hz raw voltage streams using session-wise training-only Ledoit-Wolf MVNN \citep{guggenmos2018mvnn,ledoit2004well} and cryptographic SHA-256 test-set locking (\Cref{sec_p2}, \Cref{tab_prep}, \Cref{fig_prep}), doubling linear test Top-5 retrieval while verifying zero pre-stimulus leakage (\Cref{sec_p3}, \Cref{tab_probes}).
+  \item \textbf{Biologically Grounded Dual-Pathway Architecture.} Exploiting early retinotopic ([50, 250] ms) vs. late ventral ([0, 600] ms) cortical latencies (\Cref{sec_neuro}, \Cref{fig_cascade}), we couple an EarlyLayoutMLP spatial SDEdit anchor with a 2.53M-parameter Brain-CLIP encoder and an O(N) Cyclic Latin subject-balanced sampler (\Cref{alg_latin}, \Cref{fig_master_arch}), lifting sub-08 zero-shot retrieval to 44.50\% (\Cref{tab_test_ret}).
+  \item \textbf{Noise-Regularized Rectified Flow Manifold Bridge.} We diagnose contrastive rank compression (35.1 vs. 239.0 target rank) and 22\(\times\) norm collapse, resolving both via a 10.92M-parameter velocity-parameterized Rectified Flow Prior with empirically calibrated conditioning noise (sigma$_{cond}$ = 0.02121; \Cref{sec_p6}, \Cref{fig_p6norm}), raising non-circular ViT-L/14 2-way accuracy by +19.0 pp.
+  \item \textbf{Non-Circular Causal Attribution \& Calibrated Uncertainty.} Withholding training target OpenCLIP ViT-H/14 completely, we evaluate all conditions across 8 independent perceptual metrics, Shuffled/Noise/Oracle baselines, and Brain-Attributable Gain (\Cref{alg_infer}, \Cref{tab_test_ladder}), establishing BAG = 0.613 (semantic, p = 7.83\(\times\)10$^{-28}$), BAG = 0.925 (PixCorr$_{64}$), and failure AUROC = 0.810 via 8-seed image dispersion.
+  \item \textbf{Four Empirical Design Laws \& Reproducible Artifacts.} We elevate negative findings---MVNN reliability inflation, Noise2Noise semantic erasure (-8.70 pp), K=20 covariance overfitting, and SNR-decoupled uncertainty---into four actionable design laws (\Cref{sec_four_laws}) backed by 30 automated unit tests and full SHA-256 reproducibility (\Cref{sec_app_e}).
+\end{itemize}
+\section{Related Work and Methodological Positioning}\label{sec_related}
+\subsection{Natural Image Retrieval and Reconstruction from Scalp EEG}\label{sec_rel_eeg}
+The release of the THINGS-EEG2 dataset \citep{gifford2022things,hebart2019things} catalyzed zero-shot visual decoding benchmarks by expanding category diversity to 1,854 natural concepts under a shared 200-way unseen test protocol. \citet{song2024nice} introduced NICE-EEG, demonstrating that self-supervised graph/spatial attention aligns EEG features to CLIP representations at 13.80\% 200-way Top-1 accuracy (sub-08). Subsequent work such as ATM \citep{li2024atm} and DreamDiffusion \citep{bai2023dreamdiffusion} coupled temporal transformers or masked autoencoders with diffusion backbones \citep{rombach2022ldm} to synthesize natural photographs. However, standard EEG-diffusion pipelines typically optimize either a single semantic pathway across full epochs, rely on pre-packaged 100 Hz derivatives without training-only MVNN leakage isolation, evaluate reconstruction using the same CLIP family targeted during training, or omit matched shuffled-label generative controls.
+
+\subsection{High-Field 7T fMRI Diffusion vs. Millisecond Scalp EEG}\label{sec_rel_fmri}
+In functional MRI, \citet{takagi2023high}, Brain-Diffuser \citep{ozcelik2023braindiffuser}, and MindEye / MindEye2 \citep{scotti2023mindeye,scotti2024mindeye2} established high-fidelity reconstruction by mapping thousands of voxel activations onto Stable Diffusion VAE latents and OpenCLIP diffusion priors. Because 7T fMRI integrates hemodynamic responses over 1--2 seconds per volume, spatially localized voxels naturally preserve retinotopic geometry at the expense of temporal dissection. Conversely, scalp EEG resolves millisecond feedforward sweeps (P100 vs. N170) at the cost of skull volume conduction. NeuroAlign-LDM adapts the dual-pathway philosophy \citep{ozcelik2023braindiffuser,scotti2023mindeye} explicitly to cortical electrophysiology---splitting [50, 250] ms retinotopic channels from [0, 600] ms semantic transformers rather than spatial fMRI ROI masks.
+
+\subsection{Contrastive Priors, Attribution Controls, and Uncertainty}\label{sec_rel_audit}
+Recent representation-learning theory shows that contrastive InfoNCE losses \citep{oord2018cpc,radford2021clip} optimize hyperspherical alignment and uniformity \citep{wang2020hypersphere}, often collapsing effective spectral rank relative to generative diffusion conditions. Rather than iterative DDPM/DDIM diffusion priors \citep{song2021ddim}, we adopt straight-line Rectified Flow matching \citep{liu2023rectified,lipman2023flow} with Classifier-Free Guidance \citep{ho2022cfg} and SDEdit initialization \citep{meng2022sdedit}. Crucially, \Cref{tab_related} contrasts NeuroAlign-LDM against five foundational reference lines across experimental isolation, causality controls, and failure calibration.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Methodological positioning of NeuroAlign-LDM against prior visual EEG and fMRI decoding frameworks.}\label{tab_related}
+\begin{tabular}{p{0.26\textwidth} c c c c c c}
+\toprule
+\textbf{Method / Framework} & \textbf{Modality} & \textbf{Zero-Shot Concept Disjoint} & \textbf{Dual Pathways} & \textbf{Non-Circular Eval} & \textbf{Causal Control (BAG)} & \textbf{Calibrated Failure UQ} \\
+\midrule
+THINGS-EEG2 \citep{gifford2022things} & 63-ch EEG & Yes (200 test) & No (RSA only) & N/A (linear RSA) & No & No \\
+NICE-EEG \citep{song2024nice} & 63-ch EEG & Yes (13.80\%) & No (spatial attn) & Retrieval only & No & No \\
+ATM / DreamDiffusion \citep{li2024atm,bai2023dreamdiffusion} & 63--128 ch EEG & Concept-disjoint (ATM) & Single / prior & Mixed CLIP checks & No formal BAG & No \\
+MindEye / Brain-Diffuser \citep{scotti2023mindeye,scotti2024mindeye2,ozcelik2023braindiffuser} & 7T fMRI (NSD) & Image-split & Yes (VAE + CLIP) & Full non-circular & Ablation only & Low-level / none \\
+\textbf{NeuroAlign-LDM (Ours)} & \textbf{63-ch EEG (200 Hz)} & \textbf{Yes (44.50\% / 80.54\%)} & \textbf{Yes (50--250 / 0--600 ms)} & \textbf{Strict (ViT-H withheld)} & \textbf{Yes (BAG=0.613 / 0.925)} & \textbf{Yes (u$_{img}$ AUROC 0.810)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{Foundational Neuroscience Primer (Theoretical Framework)}\label{sec_neuro}
+\subsection{Cortical Visual Processing Hierarchy: Retina to Ventral Stream (0--600 ms)}\label{sec_neuro_hierarchy}
+Human visual perception unfolds across anatomically segregated cortical stages along two canonical latencies, summarized schematically in \Cref{fig_cascade}. Between 0 and 50 ms after stimulus onset, retinal photoreceptors convert luminance into spiking trains routed through the optic nerve and lateral geniculate nucleus (LGN) of the thalamus. Around 60--100 ms, feedforward volleys reach primary visual cortex (V1) along the calcarine sulcus directly beneath occipital electrodes O1, Oz, and O2. Like early convolutional filters, V1 neurons preserve a 2-D retinotopic spatial map sensitive to local orientation, spatial frequency, silhouette edges, and global luminance contrast \citep{luck2014erp}.
+
+Between 100 and 150 ms, extrastriate areas V2, V3, and V4 integrate local contours into curvature, surface textures, and figure-ground boundaries. From 150 to 350 ms, neural activity sweeps anteriorly into the ventral occipitotemporal 'What' pathway beneath lateral electrodes PO7, PO8, P7, and P8, engaging specialized regions including the Fusiform Face Area (FFA) and Parahippocampal Place Area (PPA) that encode view-invariant object identity \citep{kriegeskorte2008rsa}. Finally, central-parietal electrodes (Cz, Pz, CP1, CP2) reflect P300 / Late Positive Complex semantic integration across 300--600 ms. This strict coarse-to-fine temporal cascade motivates routing early windows (50--250 ms) into spatial layout regression and 0--600 ms EEG into Brain-CLIP semantic alignment.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/research_paper/generated_diagrams/fig01_neuro_visual_cascade.png}
+\caption{\textbf{Cortical visual cascade (0--600 ms) and 4-zone 63-channel scalp montage.} Visual Key: Retinal/LGN onset feeds occipital V1 (P100) before sweeping anteriorly into ventral occipitotemporal IT cortex (N170) and central parietal integration (P300). Takeaway: Temporal segregation directly motivates routing early [50, 250] ms activity to spatial layout reconstruction and [0, 600] ms trajectories to semantic Brain-CLIP.}\label{fig_cascade}
+\end{figure}
+\subsection{Biophysics of Scalp EEG, Volume Conduction, and Electrode Taxonomy}\label{sec_neuro_biophysics}
+Synchronous post-synaptic potentials across tens of thousands of parallel cortical pyramidal neurons summate to produce macroscopic scalp voltage fluctuations sampled across 63 Ag/AgCl electrodes positioned under the standardized 10-10 (standard\_1005) layout \citep{luck2014erp,gramfort2013mne}. Because electrical currents traverse cerebrospinal fluid, skull bone, and scalp tissue---a biophysical low-pass phenomenon termed volume conduction---localized cortical dipoles smear spatially across adjacent sensors and induce strong off-diagonal inter-channel covariance \citep{guggenmos2018mvnn}. \Cref{tab_taxonomy} categorizes the functional zones audited in this study.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Functional anatomical taxonomy of the 63-channel standard\_1005 EEG array partitioned across NeuroAlign-LDM audits.}\label{tab_taxonomy}
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Scalp Zone} & \textbf{Key Electrodes} & \textbf{Underlying Cortical Substrates} & \textbf{Primary Visual Role \& Artifacts} \\
+\midrule
+Occipital Pole & O1, Oz, O2 & Primary \& early extrastriate V1--V3 & P100 peak (~100--110 ms); retinotopic edges, luminance, layout. \\
+Parieto-Occipital / Temporal & PO7, PO8, PO3, PO4, P7, P8 & Ventral occipitotemporal (IT / FFA / PPA) & N170 peak (~170 ms); invariant object identity \& category semantics. \\
+Central-Parietal & Cz, Pz, CP1, CP2, P1--P6 & Dorsal parietal \& associative cortex & P300 (250--600 ms); attention allocation \& semantic recognition. \\
+Frontal / Prefrontal & Fp1, Fp2, Fz, F3, F4, AF7/8 & Prefrontal cortex + ocular muscles & Severe EOG blink dipole (~10\(\times\) ERP amp); baseline \& ICA target. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Event-Related Potentials (P100, N170, P300) and Averaging Physics}\label{sec_neuro_erps}
+Individual stimulus-evoked Event-Related Potentials (ERPs) typically span 2--15 \(\mu\)V, whereas background spontaneous alpha/beta oscillations measure 30--80 \(\mu\)V \citep{luck2014erp}. Averaging EEG epochs strictly time-locked to R identical or condition-matched repetitions attenuates zero-mean background noise according to \Cref{eq_snr_scaling}:
+
+\begin{equation}\label{eq_snr_scaling}
+\mathrm{SNR}(R) = \mathrm{SNR}_{1}\,\sqrt{R}
+\end{equation}
+Three canonical visual ERP deflections anchor our biological validation: (i) the P100 occipital positive deflection near 100 ms indexing stimulus contrast and layout geometry; (ii) the N170 lateral occipitotemporal negativity near 170 ms reflecting structural object encoding; and (iii) the P300 parietal positivity across 300--600 ms quantified spatially via Global Field Power (GFP) \citep{lehmann1980gfp}.
+
+\subsection{Cognitive Neuroscience of 5 Hz RSVP and Four Fundamental Bottlenecks}\label{sec_neuro_rsvp}
+Rapid Serial Visual Presentation (RSVP) pushes the human visual hierarchy close to its physiological temporal limit \citep{gifford2022things}. When photographs flash every 200 ms (100 ms ON, 100 ms blank ISI at 5 Hz), feedforward activation triggered by stimulus k reaches V1 near 80 ms, reaches inferior temporal object patches near 150--250 ms, and begins to overlap temporally with early P100 transients from stimulus k + 1 at +200 ms. This cadence induces mild forward masking and backward retinotopic overwriting after ~280--350 ms, motivating our explicit Probe D neighbour contamination test (\Cref{sec_p3}).
+
+Consequently, four physical and cognitive bottlenecks govern our design: (1) Single-Trial SNR \& Train/Test Mismatch --- THINGS-EEG2 provides R = 4 repetitions in training/validation versus R = 80 at locked test, requiring repetition sub-averaging k in {1, 2, 3, 4} and post-averaging standardization; (2) Skull Volume Conduction --- spatial low-pass filtering limits pixel-wise regression and necessitates training-only MVNN \citep{guggenmos2018mvnn}; (3) Ocular Artifacts --- eyeblinks create large frontal potentials requiring conservative FastICA \citep{hyvarinen2000ica}; and (4) Cross-Subject Variability --- anatomical skull geometry and 10--30 ms latency shifts demand dedicated lightweight per-subject adapters \citep{perez2018film}.
+
+\section{Dataset, Acquisition Protocol, and Zero-Leakage Design}\label{sec_dataset}
+\subsection{THINGS-EEG2 RSVP Protocol and Selection Rationale}\label{sec_data_rsvp}
+We selected THINGS-EEG2 \citep{gifford2022things,hebart2019things} because it uniquely pairs conceptual breadth (1,854 natural object categories), a standardized zero-shot 200-concept test split \citep{song2024nice}, millisecond resolution across 10 human observers, and raw 1,000 Hz public availability. As depicted in \Cref{fig_rsvp}, each 20-image RSVP burst begins with a 750 ms neutral-gray fixation interval, presents 20 photographs at 5 Hz (100 ms ON, 100 ms blank ISI), pauses for 750 ms, and opens a 2,000 ms blink and behavioral response window. Rare odd-ball catch trials (event code 99999) are excluded before preprocessing. Slicing [-200, +800] ms around each non-catch onset yields 82,160 raw epochs per participant across 4 recording sessions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/research_paper/generated_diagrams/fig02_rsvp_data_collection.png}
+\caption{\textbf{THINGS-EEG2 Rapid Serial Visual Presentation (RSVP) acquisition and epoch structure.} Visual Key: 20-stimulus 5 Hz bursts interleaved with post-burst blink windows isolate stimulus-locked epochs while stripping code 99999 catch trials. Takeaway: Yields 82,160 clean raw epochs per subject (1,454 train \(\times\) 40 + 200 val \(\times\) 40 + 200 test \(\times\) 80) across four sessions.}\label{fig_rsvp}
+\end{figure}
+\subsection{Concept-Disjoint Frozen Splits and Cryptographic SHA-256 Lock}\label{sec_data_splits}
+All modeling obeys a concept-disjoint partition (splits.json, fixed seed = 42): Training comprises 1,454 object concepts (14,540 unique images \(\times\) 4 reps = 58,160 trials/subject); Validation holds 200 strictly unseen concepts (2,000 images \(\times\) 4 reps = 8,000 trials/subject); and the Locked Test set holds 200 distinct unseen concepts (200 images \(\times\) 80 reps = 16,000 trials/subject). Unit tests (tests/test\_splits.py) verify zero concept overlap before preprocessing. Prior to Phase 4 model training, the SHA-256 digest of sub-08/test\_eeg.npy (0b0100913788be7beb8c53ffd8448688f64afce59054137eb7785d5e61c6daa9) was recorded and checked at the end of Phases 4--7 and before/after Phase 8. Note transparently that Phase 3 linear Ridge Probes A--C inspected test\_eeg.npy strictly as a one-off biological diagnostic to verify pre-0 ms noise floor and k=80 asymptotes; zero neural weights, whiteners, or hyperparameters were fitted or tuned on test data prior to Phase 8.
+
+\section{Methodology and Chronological System Architecture}\label{sec_method}
+Before detailing Phases 1--8 sequentially, \Cref{tab_notation} defines every formal mathematical symbol shared across preprocessing, neural encoding, flow transport, diffusion sampling, causal attribution, and uncertainty estimation.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Formal summary of mathematical notation used across NeuroAlign-LDM.}\label{tab_notation}
+\begin{tabular}{l c c}
+\toprule
+\textbf{Symbol} & \textbf{Domain / Value} & \textbf{Definition and Operational Role in NeuroAlign-LDM} \\
+\midrule
+X$_{s}$ & R$^{63 × 200}$ & Session-s bandpass-filtered, ICA-cleaned, baseline-corrected EEG epoch tensor sampled at 200 Hz. \\
+\(\Sigma\)$_{s}$$^{-1/2}$ & R$^{63 × 63}$ SPD & Training-only Ledoit-Wolf shrinkage MVNN whitening operator with eigenvalues floored at 10$^{-5}$ (\Cref{eq_mvnn}). \\
+r$_{SB}$(t) & R & 20-split 40-vs-40 Spearman-Brown split-half EEG reliability noise ceiling at latency t (\Cref{eq_spearman_brown}). \\
+\(\tau\) & exp(-logit\_scale) & Learnable Brain-CLIP contrastive softmax temperature constrained above 0.01 (\Cref{eq_brain_clip}). \\
+s$_{coord}$ & 32 / 22.20 = 1.4414 & Isotropic coordinate scaling harmonizing OpenCLIP ViT-H/14 target vectors with N(0, I) ODE source noise (\Cref{eq_coord_scale}). \\
+\(\sigma\)$_{cond}$ & 0.02121 & Calibrated Gaussian conditioning perturbation bridging train-to-val EEG cosine decay during Flow Prior training. \\
+t$_{init}$ & 0.85 (Dual) / 1.00 (Sem) & SDEdit diffusion initiation strength governing structural layout preservation vs. semantic freedom (\Cref{eq_sdedit}). \\
+w$_{prior}$ & 1.5 & Rectified Flow Prior Classifier-Free Guidance weight applied over K=8 stochastic ODE samples (\Cref{eq_flow_ode}). \\
+w$_{sd}$ & 7.0 & Frozen Stable Diffusion 1.5 Classifier-Free Guidance scale under empty text prompt conditioning (\Cref{eq_sd_cfg}). \\
+BAG(M) & R (Oracle = 1.0) & Brain-Attributable Gain normalizing metric M between Shuffled EEG control and Oracle CLIP ceiling (\Cref{eq_bag}). \\
+u$_{pred}$ & 1 - mean cos & Five-seed bootstrap Brain-CLIP ensemble disagreement across L2-normalized EEG embeddings (\Cref{eq_uncertainty}). \\
+u$_{flow}$ & 1 - mean cos & K=8 stochastic Rectified Flow ODE trajectory dispersion given fixed Brain-CLIP condition c$_{eeg}$ (\Cref{eq_uncertainty}). \\
+u$_{img}$ & 1 - mean \(\phi\)$_{L}$ & Eight-seed downstream OpenAI CLIP ViT-L/14 generative image dispersion used to flag failures (\Cref{eq_uncertainty}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+\Cref{fig_master_arch} illustrates the complete dual-pathway architecture, while \Cref{fig_timeline} documents the chronological progression and GPU memory footprint across Phases 1--8 and validation gates Gates A--E.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/research_paper/generated_diagrams/fig04_neuroalign_master_architecture.png}
+\caption{\textbf{End-to-end dual-pathway NeuroAlign-LDM system architecture.} Visual Key: Shows exact tensor shapes, trainable parameter counts, Anomaly-AE diagnostic monitor, excluded Noise2Noise DAE branch, Rectified Flow Prior, and frozen SD 1.5 + IP-Adapter synthesis. Takeaway: Routes early [50, 250] ms layout and [0, 600] ms semantic priors independently into diffusion before non-circular BAG evaluation.}\label{fig_master_arch}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/research_paper/generated_diagrams/fig05_chronological_engineering_timeline.png}
+\caption{\textbf{Chronological engineering progression across Phases 1--8 and Quality Gates A--E.} Visual Key: Top track maps validation-locked checkpoints and gates; bottom bar chart tracks measured RTX 4050 peak VRAM per stage beneath the 5.20 GB software budget. Takeaway: Every hyperparameter freeze precedes locked test opening, while end-to-end inference peaks at 3.93 GB VRAM.}\label{fig_timeline}
+\end{figure}
+\subsection{Phase 1: Target Caching, SD 1.5 Benchmarking, and Gate A}\label{sec_p1}
+Phase 1 precomputed OpenCLIP ViT-H/14 embeddings \citep{cherti2023openclip} and froze Stable Diffusion 1.5 (runwayml/stable-diffusion-v1-5) + IP-Adapter \citep{rombach2022ldm,ye2023ipadapter} under a 5.20 GB VRAM limit on an RTX 4050 GPU. Using CLIPImageProcessor when h94/IP-Adapter omitted preprocessor\_config.json revealed unnormalized target L2 norms of 22.2000 \(\pm\) 1.1509 (range 18.2732--26.8553), explaining why naive unit-norm contrastive embeddings under-drive IP-Adapter cross-attention by 22\(\times\). Simultaneously, 512\(\times\)512 SD-VAE latents \citep{kingma2014vae} (scaled by 0.18215 and 4\(\times\)4 average-pooled to 4\(\times\)16\(\times\)16 = 1,024-D) were cached; reducing extraction batch size from 32 to 8 eliminated 30 s/batch host-RAM paging (37\(\times\) speedup). Training-only PCA(256) preserved 92.62\% variance.
+
+During diffusers==0.41.0 benchmarking (src/eval/bench\_sd15.py), disabling enable\_attention\_slicing() in favor of VAE slicing and native PyTorch SDPA (IPAdapterAttnProcessor2\_0) alongside batched IP-Adapter tensor patching fixed cross-sample embedding duplication under CFG. Offloading the empty-text encoder after initial encoding reduced inference latency from 4.54 s/img (1.79 GB VRAM) to 2.88 s/img at 2.78 GB peak VRAM (batch\_size = 4; \Cref{fig_p1_oracle}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase1_oracle_benchmark.png}
+\caption{\textbf{Phase 1 Gate A Oracle benchmark on THINGS validation photographs.} Visual Key: Ground-truth images (top) paired with frozen SD 1.5 + IP-Adapter reconstructions driven directly by true OpenCLIP ViT-H/14 vectors (bottom). Takeaway: Confirms faithful semantic reconstruction ceiling under empty text prompts within 2.78 GB VRAM.}\label{fig_p1_oracle}
+\end{figure}
+\subsection{Phase 2: Zero-Leakage 8-Stage Raw 63-Channel EEG Preprocessing}\label{sec_p2}
+Phase 2 re-processed all 10 participants from ~12 GB raw 1,000 Hz recordings down to ~1.6 GB compact epoch tensors across 8 strictly leak-free stages (\Cref{fig_prep}, \Cref{tab_prep}) implemented with MNE-Python \citep{gramfort2013mne}. After verifying microvolt scaling and standard\_1005 coordinates, zero-phase 50/100 Hz notch filters remove mains harmonics and a zero-phase 0.1--40.0 Hz FIR bandpass attenuates slow sweat drifts, high-frequency EMG, and Nyquist aliasing prior to downsampling.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/research_paper/generated_diagrams/fig03_eeg_preprocessing_pipeline.png}
+\caption{\textbf{Zero-leakage 8-stage raw 63-channel EEG preprocessing pipeline.} Visual Key: Transforms 1,000 Hz raw sessions through notch/bandpass filtering, CAR, pre-ICA blink archival, guarded FastICA, 200 Hz resampling, and training-only MVNN. Takeaway: Eliminates val/test distribution leakage and archives up to 500 authentic biological blink epochs per subject for anomaly testing.}\label{fig_prep}
+\end{figure}
+Channels exceeding 4.0\(\times\) or falling below 0.1\(\times\) median channel standard deviation undergo spherical spline interpolation, followed by Common Average Referencing (CAR) per \Cref{eq_car}:
+
+\begin{equation}\label{eq_car}
+x_{c}^{\mathrm{CAR}}(t) = x_{c}(t) - \frac{1}{C}\sum_{j=1}^{C} x_{j}(t), \qquad C = 63
+\end{equation}
+Before ocular artifact rejection, up to 500 high-frontal-variance blink epochs per subject are archived in pre\_ica\_sample.npy so Phase 4's Anomaly Autoencoder can be validated against real eye blinks. FastICA \citep{hyvarinen2000ica} (20 components on a temporary 1 Hz high-pass copy) excludes 1--3 Fp1/Fp2-correlated components, followed by [-0.2, +0.8] s epoching, [-0.2, 0.0] s baseline correction, and 200 Hz resampling (63 \(\times\) 200). Finally, session-wise MVNN \citep{guggenmos2018mvnn} fits shrinkage covariance \(\Sigma\)$_{s}$ via LedoitWolf \citep{ledoit2004well} strictly on training trials in session s and applies its rank-floored inverse square root across train, val, and test trials via \Cref{eq_mvnn}:
+
+\begin{equation}\label{eq_mvnn}
+\Sigma_{s}^{-1/2} = Q\,\mathrm{diag}\!\left(\max(\lambda_{i},\,10^{-5})^{-1/2}\right)Q^{\top}, \qquad \tilde{X}_{s} = \Sigma_{s}^{-1/2} X_{s}
+\end{equation}
+Flooring eigenvalues at 10$^{-5}$ prevents singular inversion across CAR/ICA rank deficiency. Across all 40 subject-sessions, automated unit tests (tests/test\_preprocessing.py, 4/4 passed) confirmed symmetric positive definiteness (sub-08 minimum MVNN eigenvalue = 24,382.2).
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Summary of the 8-stage raw EEG preprocessing pipeline across all 10 subjects.}\label{tab_prep}
+\begin{tabular}{l c c}
+\toprule
+\textbf{Stage} & \textbf{Operation \& Parameters (configs/preprocess.yaml)} & \textbf{Neuroscience / Leakage Safeguard} \\
+\midrule
+1--2 & \(\mu\)V\(\rightarrow\)V check (std > 1e-2), standard\_1005 montage, 50/100 Hz notch & Removes European 50 Hz mains hum and 2nd harmonic cleanly. \\
+3 & Zero-phase FIR band-pass 0.1--40.0 Hz (applied at 1,000 Hz) & Prevents aliasing before 200 Hz resampling; removes EMG noise. \\
+4 & Bad-ch interp (>4.0\(\times\) or <0.1\(\times\) std) + CAR; save pre\_ica\_sample.npy & Archives up to 500 authentic eye blinks prior to ICA removal. \\
+5 & FastICA (20 comps on 1 Hz HP copy), cap 1--3 Fp1/Fp2 rejections & Removes ocular spikes while protecting occipital visual dipoles. \\
+6 & Epoch [-0.2, +0.8] s, drop code 99999, baseline [-0.2, 0.0] s, 200 Hz & Aligns stimulus onset and removes slow DC offset drifts. \\
+7--8 & Train-only session LedoitWolf MVNN (eig\_floor 1e-5) \(\rightarrow\) fp16/fp32 & Decorrelates skull volume conduction with zero val/test leakage. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Phase 3: Biological Signal Audit, EDA, and Decision Locking (Gate B)}\label{sec_p3}
+Before training neural decoders, Phase 3 audited biological validity on sub-08 (src/eval/stage1\_audit.py). Posterior ERPs across O1, Oz, O2, PO7, and PO8 exhibit crisp visual evoked waveforms (\Cref{fig_p3_erp}), with Global Field Power (GFP) \citep{lehmann1980gfp} peaking at 0.244 at 110 ms (P100) and occipital scalp topographies across 100, 170, and 300 ms alongside flat baseline activity at 0 ms.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/sub-08_phase3_erp_topomaps.png}
+\caption{\textbf{Phase 3 biological ERP and GFP verification on sub-08.} Visual Key: Grand-average occipito-parietal waveforms, GFP peak at 110 ms, and voltage topomaps across 0, 100, 170, and 300 ms. Takeaway: Verifies authentic occipital P100/N170 visual responses (GFP 0.244) with flat zero pre-stimulus onset baseline.}\label{fig_p3_erp}
+\end{figure}
+To benchmark preprocessing variants quantitatively, we computed 20-split 40-vs-40 Spearman-Brown split-half reliability \citep{spearman1910reliability,brown1910estimation} per \Cref{eq_spearman_brown} across variants under audit\_variants/ (\Cref{fig_p3_ceil}):
+
+\begin{equation}\label{eq_spearman_brown}
+r_{\mathrm{SB}}(t) = \frac{2\,r_{A,B}(t)}{1 + \max(r_{A,B}(t),\, -0.95)}
+\end{equation}
+The default pipeline (ICA + baseline + MVNN) peaked at r$_{SB}$ = 0.3917 at 175 ms (N170) with pre-stimulus baseline averaging -0.0167. Removing ICA or baseline reduced peak reliability to 0.3738 and 0.3702. Notably, disabling MVNN yielded an apparent peak of 0.7507, yet Probe B proved this inflation stems from unwhitened volume-conduction smearing: MVNN doubles Probe B test k=80 Top-5 from 7.00\% to 14.00\% and raises val CV Top-1 from 0.78\% to 1.20\%. Manifold inspection (\Cref{fig_p3_man}) revealed non-trivial 63\(\times\)63 sensor covariance (mean |r| = 0.025 vs. 0.001 Gaussian), compact rank (PCA k$_{90}$ = 54, k$_{95}$ = 57), and unimodal BIC Gaussian mixtures (K = 1) \citep{schwarz1978bic}, guiding our compact 1--3M-parameter encoder design.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/sub-08_phase3_noise_ceiling.png}
+\caption{\textbf{Spearman-Brown split-half noise ceiling curves across preprocessing variants.} Visual Key: Compares default MVNN+ICA+baseline against No-MVNN, No-ICA, and No-Baseline variants over [-200, 800] ms. Takeaway: Pre-0 ms curves sit cleanly at zero (-0.017); unwhitened EEG inflates r$_{SB}$ (0.751) via volume conduction while hurting linear decoding.}\label{fig_p3_ceil}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/sub-08_phase3_manifold.png}
+\caption{\textbf{Phase 3 sensor covariance and manifold dimensionality audit on sub-08.} Visual Key: Off-diagonal channel correlation distribution versus i.i.d. Gaussian floor alongside PCA explained variance and GMM BIC scores. Takeaway: Compact effective dimensionality (k$_{90}$ = 54, k$_{95}$ = 57) and unimodal BIC (K=1) favor low-variance parameterizations.}\label{fig_p3_man}
+\end{figure}
+Four RidgeCV probes (\Cref{fig_p3_ridge}, \Cref{tab_probes}) locked our temporal windows strictly on SNR-matched val k=4 luminance/contrast R$^{2}$ and evaluated a 50/50 concept-disjoint ses-01 triplet partition for Probe D RSVP carryover.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/sub-08_phase3_sliding_ridge.png}
+\caption{\textbf{Sliding 50 ms RidgeCV Probe A and anatomical channel Probe C (Gate B).} Visual Key: Time-resolved luminance R$^{2}$ (val/test k=4) and CLIP retrieval alongside Posterior-17 vs. All-63 linear benchmarks. Takeaway: Pre-0 ms chance performance (0.50\% / R$^{2}$=-0.005) rules out trigger leaks; luminance peaks at [50, 250] ms and semantics at [150, 350] ms.}\label{fig_p3_ridge}
+\end{figure}
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Phase 3 biological sanity probes locking preprocessing settings and temporal windows (Gate B Passed).}\label{tab_probes}
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Probe} & \textbf{Diagnostic Comparison} & \textbf{Measured Metrics (sub-08)} & \textbf{Locked Pipeline Decision} \\
+\midrule
+Probe A (Timing) & Pre-0 ms vs [50, 250] Lum vs [150, 350] CLIP & Pre-0 Top-1 = 0.50\% (Lum R$^{2}$ = -0.005); Val k4 Lum = 0.337 & early\_window = [50, 250] ms; late probe = [150, 350] ms. \\
+Probe B (Preproc) & Default vs No-MVNN vs No-ICA vs No-Base & Default valCV 1.20\% / Top-5 14.0\% > No-MVNN 0.78\% / 7.0\% & Lock ICA = True, Baseline = True, MVNN = True. \\
+Probe C (Channels) & Posterior-17 vs All-63 vs Lum Floor (0--600 ms) & Test k=80 diag: 17-ch 9.00\% > 63-ch 6.00\%; Lum floor 0.50\% & Signal proven cortical visual, not brightness or EOG. \\
+Probe D (RSVP) & ses-01 Triplets prev(k-1) / curr(k) / next(k+1) & 200-way Top-1: 0.56\% / 0.62\% / 0.62\% (200--800 ms window) & Documents mild neighbour leakage in extended late times. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Phase 4 \& 4.5: Pilot sub-08 Models and 8/8 Validation Audit (Gate C)}\label{sec_p4}
+Phase 4 enforced strict train/validation discipline on sub-08 (src/data/dataloader.py; tests/test\_dataloader.py 4/4 passed). Random sub-averaging k in {1, 2, 3, 4} bridges noisy single-trial acquisitions to multi-rep test averages, followed after averaging by per-trial, per-channel standardization in \Cref{eq_trial_std}:
+
+\begin{equation}\label{eq_trial_std}
+\hat{x}_{c,t}^{(k)} = \frac{\bar{x}_{c,t}^{(k)} - \mu_{c}^{(k)}}{\max(\sigma_{c}^{(k)},\, 10^{-6})}, \qquad \bar{x}_{c,t}^{(k)} = \frac{1}{k}\sum_{r \in S_{k}} x_{c,t}^{(r)}
+\end{equation}
+ConceptUniqueBatchSampler prevents duplicate concepts within contrastive batches, while RAM preloading eliminates <= 40\% disk memmap starvation.
+
+\subsubsection{Part 4A: Hygiene Autoencoders and Why Denoising Was Excluded (Check G)}\label{sec_p4a}
+A 94,623-parameter Noise2Noise 1D-Conv DAE \citep{lehtinen2018noise2noise} trained via \Cref{eq_n2n} reduced validation MSE from 1.9005 (-2.79 dB) to 0.9492 (+3.01 dB gain over noisy EEG and +2.95 dB over linear PCA-32):
+
+\begin{equation}\label{eq_n2n}
+\mathcal{L}_{\mathrm{N2N}}(\phi) = \left\| f_{\phi}\!\left(x^{(r)}\right) - \frac{1}{R-1}\sum_{j \neq r} x^{(j)} \right\|_{2}^{2}
+\end{equation}
+Concurrently, a 96,927-parameter Artifact Anomaly Autoencoder fit on clean training epochs achieved ROC-AUC = 0.9908 separating clean validation trials (0.65\% flagged) from authentic pre\_ica\_sample.npy blinks (94.20\% flagged at q99 threshold 0.9246). However, Gate C Check G proved that passing DAE-smoothed waveforms to Brain-CLIP crashed k=1 validation Top-1 from 10.83\% to 2.13\% (-8.70 pp). We therefore excluded Noise2Noise DAE from inference and kept Anomaly AE strictly as a non-destructive monitor.
+
+\subsubsection{Part 4B: Early-EEG Structural Layout Regression ([50, 250] ms)}\label{sec_p4b}
+Across 17 posterior visual channels in [50, 250] ms (40 samples; \Cref{fig_p4b}), visual17\_mlp\_pca256 (547,152 params) outperformed Ridge and 63-ch alternatives (val MSE = 0.3866, cosine = 0.4456), achieving 10-image SD-VAE decoded PixCorr = 0.2540 (SSIM 0.3412) vs. Oracle 4\(\times\)16\(\times\)16 VAE ceiling 0.9175 / 0.6260. Convolutional 64\(\times\)64 Beta-VAE models (2.96M params; beta in {0.5, 1.0, 4.0}) \citep{higgins2017betavae,kingma2014vae} likewise produced coarse spatial envelopes (val PixCorr 0.2539--0.2756), confirming early EEG best serves as an SDEdit spatial prior.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/sub-08_phase4b_layout_val.png}
+\caption{\textbf{Phase 4B early-EEG structural layout evaluation ([50, 250] ms [Val]).} Visual Key: Compares Visual-17 vs. All-63 layout predictors alongside decoded SD-VAE spatial reconstructions and Oracle 4\(\times\)16\(\times\)16 ceilings. Takeaway: Visual-17 MLP PCA-256 recovers coarse brightness/silhouette geometry (val cos 0.4456) suitable for SDEdit spatial anchoring.}\label{fig_p4b}
+\end{figure}
+\subsubsection{Part 4C \& Phase 4.5: Pilot Brain-CLIP and 8/8 Validation Audit}\label{sec_p4c}
+Brain-CLIP pairs a 2.53M-parameter temporal-patch 1D-Conv stem with a 3-layer pre-norm Transformer \citep{vaswani2017attention} over 0--600 ms (samples [40:160], AdamW \citep{loshchilov2019adamw}, weight\_decay = 0.05, dropout = 0.30, bfloat16 AMP) trained via Masked Concept-Unique InfoNCE \citep{oord2018cpc} plus 0.1 auxiliary cosine alignment (\Cref{eq_brain_clip}, masked\_cos0.1 winning \Cref{tab_p4c} at 21.73\% val k=4 Top-1 / 51.35\% Top-5; \Cref{fig_p4c}):
+
+\begin{equation}\label{eq_brain_clip}
+\mathcal{L}_{\mathrm{BrainCLIP}} = -\frac{1}{B}\sum_{i=1}^{B}\log\frac{\exp(s_{ii}/\tau)}{\exp(s_{ii}/\tau) + \sum_{j:\,c_{j}\neq c_{i}}\exp(s_{ij}/\tau)} + 0.1\,\left(1 - \frac{1}{B}\sum_{i=1}^{B} \hat{z}_{i}^{\top}\hat{y}_{i}\right)
+\end{equation}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/sub-08_phase4c_learning_curves.png}
+\caption{\textbf{Phase 4C Brain-CLIP learning trajectories and objective ablation on sub-08 [Validation].} Visual Key: Loss/accuracy curves across hard, masked, and soft InfoNCE variants, auxiliary cosine weights, and Visual-17 vs. All-63 inputs. Takeaway: Masked InfoNCE + 0.1 cosine alignment achieves 21.73\% (k=4) and 10.75\% (k=1) 200-way retrieval, 5.8\(\times\) linear Ridge.}\label{fig_p4c}
+\end{figure}
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Phase 4C objective, channel-masking, and temporal jitter ablation on sub-08 [Validation].}\label{tab_p4c}
+\begin{tabular}{p{0.26\textwidth} c c c c}
+\toprule
+\textbf{Run Configuration} & \textbf{Channel Mode \& Aug} & \textbf{Val k=4 Top-1 (\%)} & \textbf{Val k=4 Top-5 (\%)} & \textbf{Val k=1 Top-1 (\%)} \\
+\midrule
+hard\_cos0.0 & all63 (jit=0) & 21.25 & 50.33 & 10.85 \\
+hard\_cos0.1 & all63 (jit=0) & 20.07 & 48.35 & 9.47 \\
+masked\_cos0.0 & all63 (jit=0) & 20.05 & 49.08 & 9.78 \\
+\textbf{masked\_cos0.1} & \textbf{all63 (jit=0)} & \textbf{21.73} & \textbf{51.35} & \textbf{10.75} \\
+soft\_cos0.0 & all63 (jit=0) & 19.50 & 48.00 & 9.45 \\
+soft\_cos0.1 & all63 (jit=0) & 20.75 & 49.73 & 9.55 \\
+all63\_mild & all63 (jit=1) & 19.00 & 47.45 & 9.12 \\
+visual17\_none & visual17 (jit=0) & 21.10 & 51.27 & 9.68 \\
+visual17\_mild & visual17 (jit=1) & 18.95 & 46.73 & 8.78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Phase 4.5 ran 8/8 theoretical audits on val\_eeg.npy. Gradient saliency \(\times\) input (Check A; \Cref{fig_ca}) proved occipital dominance (posterior-17/frontal-6 ratio = 2.32\(\times\)) and occlusion localized 100--400 ms (17.70\% Top-1 drop at 100--200 ms). Geometry diagnostics (Check B; \Cref{fig_cb}, \Cref{eq_wang_isola}) measured alignment (1.627) and uniformity (-3.421) \citep{wang2020hypersphere}, revealing effective spectral rank = 35.1 vs. 239.0 targets---motivating Phase 6's Flow Prior.
+
+\begin{equation}\label{eq_wang_isola}
+\mathcal{L}_{\mathrm{align}} = \mathbb{E}\!\left[\|\hat{z} - \hat{y}\|_{2}^{2}\right], \qquad \mathcal{L}_{\mathrm{unif}} = \log\,\mathbb{E}_{i \neq j}\!\left[\exp\!\left(-2\|\hat{z}_{i} - \hat{z}_{j}\|_{2}^{2}\right)\right]
+\end{equation}
+Negative controls (Check C) collapsed 200-way Top-1 from 21.78\% to 0.65\% (shuffled) and 0.60\% (Gaussian noise). Repetition scaling (Check D; \Cref{fig_cd}) climbed from 11.30\% (k=1) \(\rightarrow\) 21.50\% (k=4) at stable pre-L2 norms (~10.84). Semantic distance quartiles (Check E/F; \Cref{fig_ce}, \Cref{fig_ch}) showed Spearman rho = -0.018 (p = 0.804) on Top-1 across Q1--Q4 (23.20\% vs. 21.20\%) and 93.55\% proximity over random validation trials, passing Gate C.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/pilot_bundle_sub08_phase1_to_4/figures/check_a_saliency_occlusion.png}
+\caption{\textbf{Gate C Check A [Val]: Posterior saliency dominance and temporal occlusion.} Visual Key: Scalp gradient attribution map and sliding-window occlusion accuracy drops across 0--600 ms. Takeaway: Posterior-17 electrodes hold 2.32\(\times\) higher saliency than frontal sensors, with 100--400 ms driving concept identity.}\label{fig_ca}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/pilot_bundle_sub08_phase1_to_4/figures/check_b_geometry_rank.png}
+\caption{\textbf{Gate C Check B [Val]: Contrastive uniformity and spectral rank compression.} Visual Key: Singular value spectrum and pairwise cosine histogram comparing Brain-CLIP embeddings against OpenCLIP targets. Takeaway: Hyperspherical uniformity (-3.421) avoids mode collapse yet compresses rank (35.1 vs. 239.0), requiring Phase 6 manifold restoration.}\label{fig_cb}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/pilot_bundle_sub08_phase1_to_4/figures/check_d_rep_scaling.png}
+\caption{\textbf{Gate C Check D [Val]: Monotonic repetition scaling across k = 1..4.} Visual Key: 200-way accuracy trajectory and pre-normalization L2 norms across repetition sub-averages. Takeaway: Top-1 climbs cleanly from 11.30\% to 21.50\% with stable norm ratio (1.009).}\label{fig_cd}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/pilot_bundle_sub08_phase1_to_4/figures/check_e_semantic_distance.png}
+\caption{\textbf{Gate C Check E [Val]: Zero-shot accuracy across semantic distance quartiles.} Visual Key: Top-1 and Top-5 retrieval binned by minimum CLIP cosine distance to the nearest training category. Takeaway: Accuracy remains stable from Q1 (23.20\%) to Q4 (21.20\%, Spearman rho = -0.018, p = 0.804), ruling out nearest-neighbor memorization.}\label{fig_ce}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/pilot_bundle_sub08_phase1_to_4/figures/check_h_val_retrieval_showcase.png}
+\caption{\textbf{Gate C Check H [Val]: Qualitative validation retrieval showcase.} Visual Key: Ground-truth validation images alongside Top-3 retrieved object candidates and honest visual-similarity misses. Takeaway: Brain-CLIP retrieves exact categories or semantically/visually proximal distractors on unseen validation stimuli.}\label{fig_ch}
+\end{figure}
+\subsection{Phase 5: 10-Subject Scaling, Cyclic Latin Batching, LOSO, and Ensemble}\label{sec_p5}
+Scaling across sub-01 through sub-10 (~13.6 GB float16 EEG) initially risked RAM exhaustion and uneven mini-batches. Streaming worker throttling (4 \(\rightarrow\) 2 workers on sub-09/10) stabilized memory, while throughput profiling selected batch size = 512 at 5777.3 samples/s (0.98 GB VRAM). Crucially, greedy batch sampling skewed subject representation; \Cref{alg_latin} formalizes our exact O(N) Cyclic Latin SubjectBalancedConceptUniqueSampler guaranteeing zero duplicate concepts per batch and subject count balance |count\_max - count\_min| <= 1 across all epochs (tests/test\_multisubject.py, 4/4 passed).
+
+\begin{algorithm}[htbp]
+\DontPrintSemicolon
+\caption{O(N) Cyclic Latin Subject-Balanced Concept-Unique Batch Sampler}\label{alg_latin}
+\KwIn{Concept IDs C in {0..1453}, Subject IDs S in {0..9}, repetitions R = 4, batch size B = 512, epoch seed s}
+\KwOut{Epoch sequence of batches M\_1..M\_K with zero concept duplicates and |count\_max - count\_min| <= 1 per subject}
+Partition all trial indices into buckets B[c, s] for each concept c and subject s; shuffle within each bucket using seed s.\;
+Set g \(\leftarrow\) gcd(|C|, |S|) and block\_passes \(\leftarrow\) |S| / g; generate independent random permutations pi\_C of C and pi\_S of S.\;
+Initialize cursor matrix cursors[c, s] \(\leftarrow\) 0.\;
+For phase = 0 to g - 1 do: for step t = 0 to (R * block\_passes * |C|) - 1 do:\;
+    Assign c\_t \(\leftarrow\) pi\_C[t mod |C|] and s\_t \(\leftarrow\) pi\_S[(t + phase) mod |S|] (cyclic coprime traversal covers every (c, s) cell exactly once per pass).\;
+    Emit stream[t] \(\leftarrow\) B[c\_t, s\_t][cursors[c\_t, s\_t]]; increment cursors[c\_t, s\_t] \(\leftarrow\) cursors[c\_t, s\_t] + 1.\;
+Slice stream[0..T) into contiguous chunks of size B = 512 (guaranteed unique concepts because B <= |C|), shuffle intra-batch order, then shuffle batch order.\;
+\end{algorithm}
+To absorb cross-subject anatomy and latency shifts without diluting shared semantics, each subject receives a zero-residual SpatiotemporalSubjectAdapter (depthwise k=5 temporal conv + 1\(\times\)1 spatial mixer; 4,284 params). For low-trial few-shot adaptation, we further evaluate LowRankResidualAdapter (504 params) and FiLMAdapter (126 params; \citep{perez2018film}) per \Cref{eq_adapters}:
+
+\begin{equation}\label{eq_adapters}
+W_{\mathrm{low}} = I + B A\;(B \in \mathbb{R}^{63\times 4},\,A \in \mathbb{R}^{4\times 63}), \qquad \mathrm{FiLM}(x) = (1 + \gamma)\odot x + \beta
+\end{equation}
+Unified 10-subject training (\Cref{fig_p5u}, 2.64 GB VRAM) lifted 10-subject mean validation retrieval to 22.64\% Top-1 / 51.34\% Top-5 (k=1: 10.72\%), and lifted sub-08 by +8.27 pp from 21.73\% pilot to 29.68\% unified and 30.00\% after 5-epoch fine-tuning (60.95\% Top-5, k=1: 14.85\%). Cross-subject Representational Similarity Analysis (RSA) \citep{kriegeskorte2008rsa} averaged 0.5173, confirming shared semantic organization across observers. Because multi-subject layout regression (sub-08 PixCorr 0.1885) underperformed Phase 4B's single-subject visual17\_mlp\_pca256 (0.2540), single-subject layout remained locked for sub-08.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase5_unified_learning_curves.png}
+\caption{\textbf{Phase 5 unified 10-subject Brain-CLIP validation learning curves.} Visual Key: 10-subject mean and sub-08 Top-1 validation trajectories versus single-subject pilot and fine-tuning gain. Takeaway: Pooling 10 participants improves sub-08 k=4 Top-1 by +8.27 pp (21.73\% \(\rightarrow\) 30.00\%) with convergent cross-subject RSA (0.5173).}\label{fig_p5u}
+\end{figure}
+In 9-vs-1 Leave-One-Subject-Out (LOSO) evaluation on held-out sub-10 (\Cref{fig_p5l}), zero-shot transfer reached 9.90\% (Identity) and 10.75\% (MeanAdapter, 21.5\(\times\) chance). Few-shot calibration across 3 seeded draws with fresh Ledoit-Wolf MVNN exposed an important finite-sample trap at K=20 trials: noisy 63\(\times\)63 covariance estimation depressed FiLM Top-1 to 7.36\% (LowRank 5.83\%) before recovering at K=50 (10.58\%) and reaching 12.88\% at K=200. Meanwhile, a 5-seed concept-bootstrapped ensemble \citep{efron1993bootstrap} (80\% concept draws = 1,163 concepts/member; \Cref{fig_p5e}) improved 10-sub mean from 19.00\% \(\rightarrow\) 21.26\% (sub-08: 26.95\%, 2-way 93.34\%), though ensemble disagreement u$_{pred}$ weakly anticipated failure (AUROC = 0.512).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase5_loso_calibration_curve.png}
+\caption{\textbf{Phase 5 held-out sub-10 LOSO transfer and few-shot calibration.} Visual Key: Zero-shot Identity/MeanAdapter baselines versus K in {20, 50, 200} FiLM, LowRank, and Spatiotemporal calibration curves. Takeaway: Zero-shot generalizes at 21.5\(\times\) chance (10.75\%), whereas K=20 shrinkage estimation causes overfitting unless K >= 50.}\label{fig_p5l}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase5_ensemble_uncertainty_val.png}
+\caption{\textbf{Phase 5 5-seed concept-bootstrapped ensemble validation profile.} Visual Key: Single-seed vs. 5-seed ensemble Top-1 accuracy across 10 subjects paired with ensemble disagreement u$_{pred}$ separation. Takeaway: Ensembling raises mean accuracy by +2.26 pp, while discriminative u$_{pred}$ remains near chance (AUROC 0.512) for predicting image failures.}\label{fig_p5e}
+\end{figure}
+\subsection{Phase 6: Noise-Regularized Rectified Flow Prior \& Iterative Fixes (Gate D)}\label{sec_p6}
+Contrastive Brain-CLIP embeddings inhabit the unit hypersphere (norm 1.0, effective rank ~35.1--48.9), whereas SD 1.5 IP-Adapter expects unnormalized OpenCLIP ViT-H/14 features with mean L2 norm 22.2000 \(\pm\) 1.1509 and effective rank 232.1. To restore target geometry and match N(0, I) noise scale under Rectified Flow matching \citep{liu2023rectified,lipman2023flow} z$_{t}$ = (1 - t)x$_{0}$ + t z$_{1}$$^{scaled}$, \Cref{eq_coord_scale} applies exact isotropic coordinate scaling:
+
+\begin{equation}\label{eq_coord_scale}
+s_{\mathrm{coord}} = \frac{\sqrt{1024}}{\bar{\mu}_{\mathrm{raw}}} = \frac{32}{22.2000} = 1.441440, \qquad z_{1}^{\mathrm{scaled}} = s_{\mathrm{coord}}\,z_{1}^{\mathrm{raw}}
+\end{equation}
+A 10,920,192-parameter Residual-MLP RectifiedFlowPrior (depth = 6, hidden = 1024, bottleneck = 320, cond\_drop = 0.10, logit-normal t) was trained for 35 epochs on 581,600 multi-subject embeddings. Because unseen EEG conditioning decays in cosine similarity (val k=4: 0.12288; k=1: 0.10498) compared to training pairs (0.13779), solving for empirical Gaussian conditioning noise sigma$_{cond}$ = 0.02121 (aligning train cosine at 0.11402) improved held-out sub-08 retrieval from 10.95\% to 11.57\% [Validation] (\Cref{fig_p6lc}).
+
+Three critical training safeguards resolved divergence: (1) adding centered Masked-InfoNCE (0.55) + centered direction loss (1.00) in \Cref{eq_flow_loss} plus spherical averaging prevented Euclidean norm shrinkage (24.1 \(\rightarrow\) 17.7) and retrieval collapse (22.65\% \(\rightarrow\) 8.88\%); (2) predicting bounded velocity v$_{theta}$ avoided (1 - t)$^{-1}$ division explosions observed under direct z$_{1}$ regression (norm 52.56); and (3) step-wise CFG norm-rescaling \citep{ho2022cfg} (factor 0.85, 15 Euler steps) prevented guidance overshoot per \Cref{eq_flow_ode}:
+
+\begin{equation}\label{eq_flow_loss}
+\mathcal{L}_{\mathrm{Flow}}(\theta) = \mathbb{E}_{t,x_{0},z_{1},\eta}\!\left[\left\| v_{\theta}(z_{t}, t, c_{\mathrm{eeg}} + \sigma_{\mathrm{cond}}\eta) - (z_{1}^{\mathrm{scaled}} - x_{0}) \right\|_{2}^{2}\right] + 0.55\,\mathcal{L}_{\mathrm{NCE}}^{\mathrm{ctr}} + 1.0\,\mathcal{L}_{\mathrm{cos}}^{\mathrm{ctr}}
+\end{equation}
+\begin{equation}\label{eq_flow_ode}
+v_{\mathrm{cfg}} = v_{\mathrm{uncond}} + w_{\mathrm{prior}}\!\left(v_{\mathrm{cond}} - v_{\mathrm{uncond}}\right), \qquad \hat{v} = v_{\mathrm{cfg}} \cdot \frac{\|v_{\mathrm{cond}}\|_{2}}{\|v_{\mathrm{cfg}}\|_{2}}, \qquad z_{\mathrm{raw}} = \frac{z_{1}^{\mathrm{ODE}}}{s_{\mathrm{coord}}}
+\end{equation}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase6_flow_prior_learning_curves.png}
+\caption{\textbf{Phase 6 Rectified Flow Prior optimization and noise calibration curves.} Visual Key: Velocity MSE / contrastive trajectory losses alongside conditioning perturbation calibration sigma$_{cond}$ = 0.02121. Takeaway: Noise regularization + centered contrastive flow prevents norm collapse and improves held-out validation retrieval.}\label{fig_p6lc}
+\end{figure}
+Across Gate D (18/18 tests passed), the prior lifted effective spectral rank from 48.9 \(\rightarrow\) 65.2 and slashed Fréchet CLIP Distance (FCD) \citep{heusel2017fid} from 634.8 \(\rightarrow\) 279.6 (\Cref{fig_p6norm}), obeyed EEG conditioning cleanly (Real 18.88\% vs. Shuffled 0.42\% vs. Noise 0.38\%), stratified retrieval confidence monotonically via K=8 ODE variance u$_{flow}$ (\Cref{fig_p6unc}, AUROC = 0.611), and boosted a 6-image validation SD 1.5 smoke check (\Cref{fig_p6smoke}) in independent CLIP cosine from 0.128 \(\rightarrow\) 0.456.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/pilot_bundle_phase6_flow_prior/figures/check3_norm_rank_restoration.png}
+\caption{\textbf{Gate D Check 3 [Val]: Pareto restoration of OpenCLIP norm and manifold rank.} Visual Key: Compares Raw Brain-CLIP versus Rectified Flow Prior outputs on target L2 norm (~22.2), effective rank, and FCD. Takeaway: Restores target cone norm and raises spectral rank (48.9 \(\rightarrow\) 65.2), cutting Fréchet CLIP Distance in half (634.8 \(\rightarrow\) 279.6).}\label{fig_p6norm}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/pilot_bundle_phase6_flow_prior/figures/check5_prior_uncertainty.png}
+\caption{\textbf{Gate D Check 5 [Val]: Flow ODE trajectory dispersion u$_{flow}$ validation.} Visual Key: Validation 200-way retrieval stratified across quintiles of K=8 Euler ODE sample spread u$_{flow}$. Takeaway: Retrieval accuracy declines monotonically from 33.33\% (Q1) to 13.01\% (Q5) with AUROC = 0.611.}\label{fig_p6unc}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/pilot_bundle_phase6_flow_prior/figures/check6_val_prior_sd15_smoke.png}
+\caption{\textbf{Gate D Check 6 [Val]: Qualitative 6-image validation SD 1.5 smoke comparison.} Visual Key: Ground truth alongside Raw Brain-CLIP direct renders versus Rectified Flow Prior conditioned generations. Takeaway: Eliminates blurry mode collapse and elevates independent CLIP cosine from 0.128 to 0.456.}\label{fig_p6smoke}
+\end{figure}
+\subsection{Phase 7: Dual-Pathway SD 1.5 + IP-Adapter + SDEdit \& Non-Circular Tuning}\label{sec_p7}
+To eliminate evaluation circularity completely, IndependentImageEvaluator (src/eval/metrics.py) withholds OpenCLIP ViT-H/14 entirely and scores 512\(\times\)512 images across PixCorr$_{64}$, PixCorr$_{425}$, SSIM \citep{wang2004ssim}, OpenAI CLIP ViT-L/14 \citep{radford2021clip}, Inception-v3 \citep{szegedy2016inception}, AlexNet layers 2/5 \citep{krizhevsky2012alexnet}, EfficientNet-B1 \citep{tan2019efficientnet}, and ResNet50\_ImageNetV2 \citep{he2016resnet} (substituting for offline torch.hub SwAV weights \citep{caron2020swav}). Note per src/eval/generate\_ldm.py that EarlyLayoutMLP predicts z$_{lay}$$^{(4×16×16)}$ directly inside pre-scaled SD-VAE space (scaling factor 0.18215 already applied at caching), so bilinear upsampling to 64\(\times\)64 enters SDEdit \citep{meng2022sdedit} directly (\Cref{eq_sdedit}) alongside empty-text Classifier-Free Guidance \citep{ho2022cfg,song2021ddim} (\Cref{eq_sd_cfg}):
+
+\begin{equation}\label{eq_sdedit}
+z_{t_{0}} = \sqrt{\bar{\alpha}_{t_{0}}}\,\mathrm{Up}_{64\times 64}\!\left(\hat{z}_{\mathrm{lay}}^{(4\times 16\times 16)}\right) + \sqrt{1 - \bar{\alpha}_{t_{0}}}\,\epsilon, \qquad \epsilon \sim \mathcal{N}(0, I)
+\end{equation}
+\begin{equation}\label{eq_sd_cfg}
+\tilde{\epsilon}_{\psi}(z_{\tau}, \tau, c_{\mathrm{prior}}) = \epsilon_{\psi}(z_{\tau}, \tau, \emptyset) + w_{\mathrm{sd}}\!\left(\epsilon_{\psi}(z_{\tau}, \tau, c_{\mathrm{prior}}) - \epsilon_{\psi}(z_{\tau}, \tau, \emptyset)\right)
+\end{equation}
+Stratified 50-concept validation sweeps (val\_sweep\_50, Q1--Q4 balanced across semantic distance; 22/22 unit tests) locked three frozen parameters strictly prior to test evaluation: (1) w$_{prior}$ = 1.5, K = 8, norm\_mode = 'raw' (78.78\% ViT-L/14 2-way); (2) SDEdit initiation t$_{init}$ = 0.85 (\Cref{fig_p7t}, PixCorr$_{64}$ 0.1614, SSIM 0.3089, ViT-L/14 77.27\%) alongside t$_{init}$ = 1.00 semantic optimum (78.78\%); and (3) SD 1.5 CFG w$_{sd}$ = 7.0, ip\_adapter\_scale = 1.0 (\Cref{fig_p7cfg}, 78.86\% ViT-L/14). \Cref{alg_infer} formalizes the full frozen dual-pathway generation and 8-seed ambiguity protocol, feeding Brain-Attributable Gain (\Cref{eq_bag}) and our three uncertainty metrics (\Cref{eq_uncertainty}):
+
+\begin{algorithm}[htbp]
+\DontPrintSemicolon
+\caption{Dual-Pathway NeuroAlign-LDM Inference \& 8-Seed Ambiguity Estimation (u\_img)}\label{alg_infer}
+\KwIn{Clean EEG epoch X in R$^{63×200}$, fine-tuned BrainCLIP f$_{eeg}$, EarlyLayoutMLP + PCA$^{-1}$, FlowPrior v$_{theta}$, frozen SD 1.5 + IP-Adapter, S=8 seeds}
+\KwOut{Reconstructed image set {I\_1..I\_S}, semantic ambiguity score u$_{img}$, flow spread u$_{flow}$, spatial variance heatmap V(H,W)}
+Late Semantic Stream (0--600 ms): Compute normalized Brain-CLIP embedding c$_{eeg}$ \(\leftarrow\) f$_{eeg}$(X[:, 40:160]) in S$^{1023}$.\;
+Sample K = 8 Gaussian priors x\_0$^{(k)}$ ~ N(0, I$_{1024}$) and integrate 15-step norm-rescaled CFG Euler ODE (\Cref{eq_flow_ode}) with w$_{prior}$=1.5 to obtain z\_1$^{(k)}$ = z\_1$^{ODE}$/s$_{coord}$.\;
+Compute trajectory dispersion u$_{flow}$ \(\leftarrow\) 1 - (1/K) sum\_k (c\_hat\_k^T c\_bar), and spherical-mean raw prior condition c$_{prior}$ \(\leftarrow\) ||c\_bar||$^{-1}$ c\_bar * mean(||z\_1$^{(k)}$||\_2).\;
+Early Layout Stream ([50, 250] ms, 17 posterior ch): Predict z$_{lay}$ \(\leftarrow\) PCA$_{256}$$^{-1}$(MLP(X$_{vis17, 50:90}$)) and bilinearly upsample to z$_{64}$ in R$^{4×64×64}$.\;
+If t$_{init}$ < 1.0 (deployed 0.85), initialize noisy latent z$_{t_0}$ \(\leftarrow\) sqrt(alpha\_bar$_{t_0}$) z$_{64}$ + sqrt(1 - alpha\_bar$_{t_0}$) eps\_s via DDIM scheduler at active step index floor((1 - t$_{init}$)*25).\;
+Run 25-step DDIM denoising (empty text prompt CFG w$_{sd}$ = 7.0, IP-Adapter scale = 1.0) across S = 8 seeds s in {1000..1007} and decode RGB images I\_s.\;
+Withhold training ViT-H/14; compute 8 OpenAI CLIP ViT-L/14 unit embeddings phi\_L(I\_s) and return u$_{img}$ = 1 - (1/S) sum\_s phi\_L(I\_s)^T phi\_bar plus pixel-wise variance V(H,W).\;
+\end{algorithm}
+\begin{equation}\label{eq_bag}
+\mathrm{BAG}(M) = \frac{M_{\mathrm{real}} - M_{\mathrm{shuffled}}}{M_{\mathrm{oracle}} - M_{\mathrm{shuffled}}}
+\end{equation}
+\begin{equation}\label{eq_uncertainty}
+u_{\mathrm{pred}} = \frac{1}{5}\sum_{m=1}^{5}\left(1 - \hat{z}_{m}^{\top}\bar{z}\right), \qquad u_{\mathrm{flow}} = \frac{1}{K}\sum_{k=1}^{K}\left(1 - \hat{c}_{k}^{\top}\bar{c}\right), \qquad u_{\mathrm{img}} = 1 - \frac{1}{S}\sum_{s=1}^{S}\phi_{\mathrm{L}}(\hat{I}_{s})^{\top}\bar{\phi}_{\mathrm{L}}
+\end{equation}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase7_sdedit_tinit_sweep.png}
+\caption{\textbf{Phase 7 Stage 7.2 SDEdit initiation strength sweep [Validation].} Visual Key: Structural PixCorr/SSIM versus independent ViT-L/14 and Inception-v3 2-way accuracy across t$_{init}$ in [0.55, 1.00]. Takeaway: Locks t$_{init}$ = 0.85 as the dual-pathway structural-semantic elbow alongside unconstrained semantic t$_{init}$ = 1.00.}\label{fig_p7t}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase7_cfg_sweep.png}
+\caption{\textbf{Phase 7 Stage 7.3 SD 1.5 Classifier-Free Guidance sweep [Validation].} Visual Key: Independent semantic and pixel fidelity curves across w$_{sd}$ in {1.5, 3.0, 5.0, 7.0}. Takeaway: Locks w$_{sd}$ = 7.0 and ip\_adapter\_scale = 1.0 cleanly prior to opening the locked test set.}\label{fig_p7cfg}
+\end{figure}
+Across the 6-way val\_sweep\_50 attribution ladder (\Cref{fig_p7grid}), locked NeuroAlign achieved 79.31\% OpenAI ViT-L/14 2-way (BAG = 0.604, Wilcoxon p = 1.39\(\times\)10$^{-6}$). Across 400 validation renders (8 seeds; \Cref{fig_p7amb}, \Cref{fig_p7unc}), 8-seed u$_{img}$ achieved failure AUROC = 0.769 (r = -0.431, p = 0.0018), outperforming u$_{flow}$ (0.676) and u$_{pred}$ (0.570).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase7_val_attribution_grid.png}
+\caption{\textbf{Phase 7 Gate E 6-way validation visual attribution grid.} Visual Key: Side-by-side comparison spanning Ground Truth, Early Layout VAE, No-Prior, Locked NeuroAlign, Shuffled/Noise controls, and Oracle CLIP. Takeaway: Visually confirms semantic object recovery strictly on real EEG conditioning versus incoherent shuffled and noise floors.}\label{fig_p7grid}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase7_val_ambiguity_maps.png}
+\caption{\textbf{Phase 7 8-seed pixel variance ambiguity maps [Validation].} Visual Key: Multi-seed spatial standard deviation heatmaps distinguishing stable object layout from stochastic background hallucination. Takeaway: Confident neural predictions stay visually consistent across seeds, whereas ambiguous trials show high structural divergence.}\label{fig_p7amb}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase7_uncertainty_downstream.png}
+\caption{\textbf{Phase 7 downstream reconstruction failure calibration [Validation].} Visual Key: ROC curves and scatter correlations comparing u$_{pred}$, u$_{flow}$, and u$_{img}$ for detecting bottom-25\% validation failures. Takeaway: 8-seed generative spread u$_{img}$ (AUROC = 0.769) substantially outperforms discriminative u$_{pred}$ (0.570).}\label{fig_p7unc}
+\end{figure}
+\subsection{Phase 8: Locked One-Shot 200-Concept Test Protocol}\label{sec_p8}
+With all parameters frozen and sub-08/test\_eeg.npy SHA-256 verified unchanged, Phase 8 ran a single-pass audit: (1) matched k in {1, 4, 16, 80} multi-subject retrieval, held-out sub-10 LOSO transfer, semantic quartile stratification, Posterior-17 masking, gradient saliency, and 16,000-trial Anomaly-AE screening; (2) the 10-rung 200-concept reconstruction ladder with 1,000-bootstrap 95\% confidence intervals \citep{efron1993bootstrap} and two-sided paired Wilcoxon tests \citep{wilcoxon1945individual}; and (3) 8-seed ambiguity maps, SNR decoupling audits, and 14,540-image anti-memorization checks.
+
+\section{Comprehensive Results (Pre-Lock Validation vs. Locked Test)}\label{sec_results}
+\subsection{Pre-Lock Validation Ladder (val\_sweep\_50, N = 50)}\label{sec_res_val}
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Pre-lock 6-way non-circular validation attribution ladder on sub-08 val\_sweep\_50 (k=4, N=50).}\label{tab_val_ladder}
+\begin{tabular}{p{0.26\textwidth} c c c c c c}
+\toprule
+\textbf{Validation Condition (val\_sweep\_50, N=50)} & \textbf{PixCorr$_{64}$} & \textbf{SSIM} & \textbf{ViT-L/14 2-Way (\%)} & \textbf{Inception 2-Way (\%)} & \textbf{AlexNet(5) 2-Way (\%)} & \textbf{EffNet-B1 Dist} \\
+\midrule
+1. Early Layout VAE Only & 0.3339 & 0.4626 & 51.22 & 50.61 & 54.94 & 1.0002 \\
+2. Raw Brain-CLIP Direct (No Prior) & 0.0293 & 0.2240 & 61.22 & 55.39 & 79.84 & 0.9555 \\
+\textbf{3. Locked NeuroAlign (val\_sweep\_50)} & \textbf{0.0700} & \textbf{0.2692} & \textbf{79.31} & \textbf{62.57} & \textbf{85.80} & \textbf{0.9056} \\
+4. Shuffled EEG Control & 0.0071 & 0.2427 & 50.45 & 50.08 & 51.06 & 0.9848 \\
+5. Noise EEG Control & -0.0621 & 0.4071 & 48.53 & 46.04 & 51.55 & 0.9972 \\
+6. Oracle OpenCLIP ViT-H/14 Bound & 0.2131 & 0.2742 & 98.24 & 97.63 & 99.59 & 0.4962 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Locked One-Shot 200-Concept Test Retrieval \& Biological Specificity}\label{sec_res_test_ret}
+As summarized in \Cref{tab_test_ret} and \Cref{fig_p8rep}, locked 200-way test retrieval scales consistently from single-trial k=1 through full k=80 repetition averages (sub-08: 10.70\% \(\rightarrow\) 23.80\% \(\rightarrow\) 38.60\% \(\rightarrow\) 44.50\% via the 5-seed ensemble, 89.0\(\times\) chance and >3.2\(\times\) the 13.80\% NICE test reference \citep{song2024nice}). The single fine-tuned 10-subject model reaches 42.00\% Top-1 (76.00\% Top-5, 97.38\% 2-way). On held-out LOSO sub-10, zero-shot identity achieves 7.00\% (k=4) and 13.00\% (k=80), while spatiotemporal calibration (K=200) reaches 16.50\% Top-1 (44.50\% Top-5).
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Zero-shot 200-concept locked test retrieval scaling across repetition averages k in {1, 4, 16, 80} (N = 200 concepts).}\label{tab_test_ret}
+\begin{tabular}{p{0.26\textwidth} c c c c c c}
+\toprule
+\textbf{Rep Count (k)} & \textbf{10-Sub Ens Mean} & \textbf{sub-08 Ridge-63} & \textbf{sub-08 Pilot (1-Sub)} & \textbf{sub-08 Fine-Tuned} & \textbf{sub-08 5-Seed Ens} & \textbf{sub-08 FT Top-5 / 2-Way} \\
+\midrule
+k=1 & 8.23\% & 1.00\% & 6.00\% & 12.00\% & 10.70\% & 32.50\% / 89.02\% \\
+k=4 & 18.35\% & 2.00\% & 22.00\% & 27.00\% & 23.80\% & 55.50\% / 94.56\% \\
+k=16 & 27.79\% & 4.00\% & 28.00\% & 42.00\% & 38.60\% & 69.00\% / 96.82\% \\
+\textbf{k=80} & \textbf{31.80\%} & \textbf{5.00\%} & \textbf{35.00\%} & \textbf{42.00\%} & \textbf{44.50\%} & \textbf{76.00\% / 97.38\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase8_test_rep_sweep.png}
+\caption{\textbf{Locked test 200-way retrieval scaling across k in {1, 4, 16, 80}.} Visual Key: Multi-model retrieval curves with 95\% bootstrap confidence intervals plotted against the 13.80\% NICE ICLR 2024 benchmark. Takeaway: The deployed 5-seed ensemble reaches 44.50\% Top-1 at k=80 (89\(\times\) chance), more than tripling the published NICE baseline.}\label{fig_p8rep}
+\end{figure}
+Biological test audits confirm genuine occipital cortex grounding (\Cref{fig_p8sal}): test gradient saliency yields a Posterior-17 to Frontal-6 ratio of 3.33\(\times\); masking inference strictly to 17 visual channels preserves 32.50\% Top-1 / 65.00\% Top-5 at k=80; and Anomaly-AE flags 2.59\% (414/16,000) single trials without altering aggregate k=80 or k=1 accuracy (42.00\% vs. 42.00\%; 11.50\% vs. 11.50\%). Semantic distance stratification (\Cref{fig_p8dist}) yields Spearman rho$_{top1}$ = -0.063 (N = 200, p = 0.3742) on retrieval (Q1: 54.00\% vs. Q4: 44.00\%) and rho$_{cos}$ = -0.330 (N = 200, p = 1.85\(\times\)10$^{-6}$) on ViT-L/14 cosine (2-way: 89.92\% Q1 vs. 74.43\% Q4), proving non-trivial generalization even to semantically remote holdout objects.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase8_test_scalp_saliency.png}
+\caption{\textbf{Locked test scalp gradient saliency topography on sub-08.} Visual Key: Channel-wise normalized gradient saliency across all 63 sensors mapped atop standard\_1005 scalp coordinates. Takeaway: Posterior-17 occipito-parietal electrodes carry 3.33\(\times\) stronger attribution than frontal eye-blink sensors.}\label{fig_p8sal}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase8_test_semantic_distance.png}
+\caption{\textbf{Locked test accuracy across Q1--Q4 semantic distance quartiles.} Visual Key: Retrieval Top-1 and ViT-L/14 reconstruction accuracy binned from nearest (Q1) to farthest (Q4) unseen test concepts. Takeaway: Farthest unseen objects (Q4) still maintain 44.00\% Top-1 retrieval (rho = -0.063, p = 0.374) and 74.43\% ViT-L/14 2-way accuracy.}\label{fig_p8dist}
+\end{figure}
+\subsection{Master 10-Rung Causal Reconstruction Ladder (N = 200 Locked Test)}\label{sec_res_test_rec}
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Master 10-rung progressive ablation and honesty control ladder on locked test concepts (N = 200; OpenCLIP ViT-H/14 strictly withheld).}\label{tab_test_ladder}
+\begin{tabular}{p{0.26\textwidth} c c c c c c c}
+\toprule
+\textbf{Condition (N=200 Unseen Test)} & \textbf{PixCorr$_{64}$} & \textbf{SSIM} & \textbf{ViT-L/14 2-Way [95\% CI]} & \textbf{Inc-v3 2-Way} & \textbf{AlexNet(5) 2-Way} & \textbf{EffNet d} & \textbf{ResNet50 d} \\
+\midrule
+1. Early Layout VAE Only & 0.353 & 0.471 & 51.62\% [47.6, 55.6] & 50.31\% & 55.80\% & 1.001 & 0.984 \\
+2. Raw Brain-CLIP Direct (No Prior) & 0.065 & 0.216 & 61.32\% [57.1, 65.2] & 57.32\% & 81.86\% & 0.950 & 0.923 \\
+3. Phase 4 Pilot (1-Sub) + Flow Prior & 0.103 & 0.289 & 80.19\% [76.6, 83.5] & 65.66\% & 88.85\% & 0.894 & 0.808 \\
+4. Phase 5 Unified (10-Sub) + Flow Prior & 0.127 & 0.291 & 80.63\% [77.4, 83.8] & 69.59\% & 92.34\% & 0.871 & 0.798 \\
+5. NeuroAlign Semantic (t=1.00, k=80) & 0.131 & 0.293 & 80.34\% [77.1, 83.6] & 68.26\% & 92.26\% & 0.875 & 0.792 \\
+\textbf{6. NeuroAlign Dual SDEdit (t=0.85, k=80)} & \textbf{0.179} & \textbf{0.323} & \textbf{80.54\% [77.3, 83.8]} & \textbf{66.67\%} & \textbf{92.31\%} & \textbf{0.878} & \textbf{0.798} \\
+7. NeuroAlign Matched k=4 (t=1.00) & 0.130 & 0.285 & 72.76\% [68.5, 76.9] & 63.32\% & 87.13\% & 0.902 & 0.847 \\
+8. Shuffled EEG Control (Derangement) & 0.051 & 0.254 & 49.41\% [45.2, 53.8] & 49.02\% & 47.43\% & 0.992 & 0.970 \\
+9. Gaussian Noise EEG Control & -0.076 & 0.408 & 51.35\% [47.2, 55.7] & 51.41\% & 51.74\% & 0.986 & 0.961 \\
+10. Oracle OpenAI/CLIP Upper Bound & 0.189 & 0.281 & 99.87\% [99.7, 100.0] & 98.32\% & 99.06\% & 0.495 & 0.382 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\Cref{tab_test_ladder} alongside \Cref{fig_p8hero} and \Cref{fig_p8bag} establish rigorous causal attribution: omitting the Flow Prior drops ViT-L/14 2-way from 80.34\% to 61.32\% (p = 1.82\(\times\)10$^{-19}$), while Shuffled and Noise controls drop strictly to 49.41\% and 51.35\% chance. Brain-Attributable Gain reaches BAG = 0.613 on ViT-L/14 2-way (two-sided paired Wilcoxon N = 200, p = 7.83\(\times\)10$^{-28}$ vs. Shuffled; p = 1.83\(\times\)10$^{-28}$ vs. Noise), 0.868 on AlexNet(5) (p = 1.26\(\times\)10$^{-31}$), and 0.390 on Inception-v3 (p = 1.19\(\times\)10$^{-20}$). Adding Early Layout SDEdit (t$_{init}$ = 0.85) lifts PixCorr$_{64}$ significantly from 0.1308 to 0.1790 (BAG = 0.925, Wilcoxon p = 2.72\(\times\)10$^{-7}$ vs. t=1.00) and SSIM from 0.2934 to 0.3232 (p = 2.37\(\times\)10$^{-15}$) while keeping 80.54\% ViT-L/14 2-way.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase8_test_hero_grid.png}
+\caption{\textbf{Locked test reconstruction comparisons across representative unseen concepts.} Visual Key: Ground Truth, Early Layout, No-Prior, NeuroAlign Semantic \& Dual SDEdit, Shuffled/Noise controls, and Oracle upper bound. Takeaway: Dual SDEdit combines semantic object identity from Late Brain-CLIP + Flow Prior with spatial composition from Early Layout EEG.}\label{fig_p8hero}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase8_test_bag_summary.png}
+\caption{\textbf{Locked test Brain-Attributable Gain (BAG) and 95\% confidence intervals.} Visual Key: Normalized neural attribution fraction (Shuffled = 0.0, Oracle = 1.0) across all non-circular low- and high-level vision judges. Takeaway: Proves statistically robust brain-driven signal across every independent backbone (BAG 0.613 semantic, 0.925 PixCorr$_{64}$, p <= 10$^{-7}$).}\label{fig_p8bag}
+\end{figure}
+Uncertainty and novelty audits (\Cref{fig_p8amb}, \Cref{fig_p8unc}, \Cref{fig_p8mem}) show that 8-seed image spread u$_{img}$ (N = 40) strongly anticipates weak reconstructions (Spearman r = -0.628, p = 1.43\(\times\)10$^{-5}$, AUROC = 0.810), and u$_{flow}$ (N = 200) achieves AUROC = 0.757 (Spearman r = -0.437, p = 9.43\(\times\)10$^{-11}$), yet split-half trial SNR does not predict u$_{flow}$ (r = 0.003, p = 0.971). Across 14,540 training images, only 11/200 test generations exceeded 0.75 nearest-train PixCorr.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase8_test_ambiguity_maps.png}
+\caption{\textbf{Locked test 8-seed pixel variance ambiguity heatmaps.} Visual Key: Paired reconstructions and spatial dispersion maps contrast confident decodes against high-ambiguity candidates. Takeaway: Visualizes diffusion stochasticity per pixel so reviewers separate grounded contours from generative texture fill-in.}\label{fig_p8amb}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase8_test_uncertainty_snr.png}
+\caption{\textbf{Locked test failure detection AUROC and EEG SNR decoupling.} Visual Key: ROC curves for u$_{pred}$, u$_{flow}$, and u$_{img}$ alongside u$_{flow}$ scatter against split-half EEG reliability. Takeaway: Generative spread (AUROC = 0.810) reliably catches bad generations while remaining orthogonal to raw sensor SNR (r = 0.003).}\label{fig_p8unc}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/phase8_test_memorization_check.png}
+\caption{\textbf{Locked test anti-memorization audit against 14,540 training photos.} Visual Key: Compares test reconstructions against true unseen stimuli and closest-pixel/closest-CLIP training exemplars. Takeaway: Only 11/200 generations exceed 0.75 PixCorr to nearest training neighbors (mean true PixCorr 0.1308 vs. 0.5132 NN), confirming novel composition.}\label{fig_p8mem}
+\end{figure}
+\section{Four Empirical Design Laws and Honest Limitations}\label{sec_laws}
+\subsection{Four Empirical Design Laws from Negative Findings}\label{sec_four_laws}
+Rather than burying negative ablations, we formalize four generalizable engineering design laws uncovered during validation and verified on locked test data:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+  \item \textbf{Law I --- The MVNN Repeatability Paradox.} Unwhitened scalp EEG artificially inflates Spearman-Brown split-half correlation (r$_{SB}$ = 0.7507 vs. 0.3917 under MVNN) because skull volume conduction smears correlated noise spatially across sensors. Optimizing preprocessing blindly for raw waveform repeatability degrades semantic decoding: training-only MVNN doubles linear Probe B k=80 Top-5 retrieval (7.00\% \(\rightarrow\) 14.00\%) and raises val CV Top-1 (0.78\% \(\rightarrow\) 1.20\%).
+  \item \textbf{Law II --- The Waveform-vs-Semantics Denoising Trap.} Although Noise2Noise 1D-Conv DAE improves held-out EEG MSE SNR by +3.01 dB over raw epochs (and +2.95 dB over PCA-32), MSE regression toward repetition averages acts as an aggressive low-pass temporal smoother that erases discriminative phase/high-frequency ERP cues, crashing k=1 Brain-CLIP validation Top-1 from 10.83\% to 2.13\% (-8.70 pp). Self-supervised waveform denoising must always be audited directly on downstream contrastive retrieval.
+  \item \textbf{Law III --- LOSO Small-Sample Covariance Instability (K >= 50 Floor).} Fitting a full 63\(\times\)63 Ledoit-Wolf noise covariance whitener \citep{ledoit2004well} on K = 20 calibrating single trials introduces finite-sample estimation variance that pulls held-out sub-10 LOSO Top-1 below uncalibrated zero-shot transfer (7.36\% vs. 10.75\% [Validation]; 6.00\% vs. 8.50\% [Locked Test k=4]). Reliable per-subject adapter calibration therefore requires K >= 50 trials (reaching 10.58\% at K=50 and 12.88\% / 16.50\% at K=200).
+  \item \textbf{Law IV --- Discriminative Ensemble Confidence vs. Generative Seed Dispersion.} Five-seed contrastive bootstrap disagreement (u$_{pred}$) plateaus near random guess (AUROC = 0.512 val / 0.579 test, p = 0.260) because bootstrapped classifiers align along correlated subspaces. Conversely, generative ambiguity metrics u$_{flow}$ (AUROC = 0.757, p = 9.43\(\times\)10$^{-11}$) and 8-seed image spread u$_{img}$ (AUROC = 0.810, p = 1.43\(\times\)10$^{-5}$) diagnose semantic drift accurately while decoupling from EEG trial SNR (r = 0.003, p = 0.971).
+\end{itemize}
+\subsection{Physical, Statistical, and Pretraining Limitations}\label{sec_limits}
+Four additional constraints delimit practical interpretation: (1) Repetition Averaging Dependence --- single-trial k=1 Top-1 (12.00\% FT) trails k=80 averages (42.00\% FT / 44.50\% Ens), reflecting low single-trial evoked SNR; (2) Skull Spatial Resolution Ceiling --- Dual SDEdit PixCorr$_{64}$ = 0.1790 and SSIM = 0.3232 remain fundamentally coarser than invasive grids or 7T fMRI due to skull attenuation; (3) Cone Anisotropy \& Hallucination --- OpenAI ViT-L/14 raw cosine exhibits narrow background cone bias under unconditioned Gaussian noise (making paired 2-way accuracy 80.54\% vs. 51.35\% essential alongside 8-seed ambiguity maps); and (4) Offline Evaluation Substitution \& Shared Priors --- offline torch.hub restrictions required replacing SwAV weights \citep{caron2020swav} cleanly with torchvision ResNet50\_ImageNetV2 \citep{he2016resnet}, while internet-scale pretraining overlap across OpenCLIP and SD 1.5 explains why transparent near-copy auditing (11/200 > 0.75 PixCorr) remains indispensable.
+
+\section{Applications, Neuro-Ethics, and Cognitive Privacy}\label{sec_ethics}
+Validated scientific uses fall into three immediate pillars: (i) Millisecond Visual Neuroscience Assays probing feedforward V1 contour buildup (50--250 ms) versus ventral object emergence (>150 ms) without MRI infrastructure; (ii) Standardized Hallucination Auditing establishing BAG, deranged-label controls, and non-circular backbone batteries as a reusable stress test for neural generative models; and (iii) Educational Outreach via zero-server offline evaluation dashboards and interactive RSVP cognitive demos.
+
+Clinically, assistive communication or post-stroke cortical visual screening remains premature until passive-viewing encoders generalize to covert mental imagery and low-density wearable caps. Because continuous scalp EEG encodes unique biometric traits and private attentional fluctuations, responsible deployment requires explicit informed consent, strictly local on-device execution (demonstrated comfortably within a 3.93 GB memory envelope), zero unconsented cloud transmission of raw neural time series, and verifiable cryptographic right-to-delete data governance.
+
+\section{Future Work}\label{sec_future}
+Four concrete extensions emerge from our findings: (1) testing privileged THINGS-fMRI voxel teacher distillation (src/models/fmri\_teacher.py) to sharpen early spatial latents without requiring MRI at inference; (2) shrinking few-shot K=20 target noise covariances dynamically toward a pooled 9-subject MVNN prior to prevent small-sample covariance instability; (3) replacing hard [50, 250] ms and [0, 600] ms window boundaries with learnable sparse temporal attention gates; and (4) conducting blinded human 2-alternative forced-choice perceptual psychophysics alongside closed-loop imagery paradigms.
+
+\section{Conclusion}\label{sec_conclusion}
+NeuroAlign-LDM demonstrates that rigorous biological auditing, zero-leakage raw EEG preprocessing, and strictly non-circular generative evaluation can coexist cleanly inside a reproducible, memory-frugal workflow (peak 3.93 GB VRAM). Pairing cortical visual dynamics ([50, 250] ms spatial layout and [0, 600] ms Brain-CLIP semantics) with a noise-regularized Rectified Flow Prior achieves 44.50\% unseen 200-way test retrieval (89\(\times\) chance), 80.54\% non-circular ViT-L/14 reconstruction accuracy (BAG = 0.613, p = 7.83\(\times\)10$^{-28}$; PixCorr$_{64}$ BAG = 0.925, p = 2.72\(\times\)10$^{-7}$), 3.33\(\times\) posterior cortical grounding, and calibrated failure detection (AUROC = 0.810).
+
+\section*{CRediT Author Contributions}\label{sec_credit}
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+  \item \textbf{Kush Bhattacharya (First \& Corresponding Author):} Conceptualization, Methodology, Software Architecture (Phases 1--8), Preprocessing \& MVNN Engineering, Rectified Flow Prior \& Dual-Pathway LDM Implementation, Statistical Validation, Visualization, and Writing --- Original Draft \& Review/Editing.
+  \item \textbf{Srivalli Peripyde (Co-Author):} Experimental Validation, Biological \& Neuroethics Analysis, Literature Positioning, Manuscript Review \& Editing, and Reproducibility Auditing.
+\end{itemize}
+\section*{Suggested Citation}\label{sec_citation}
+\noindent\textbf{APA Citation:} Bhattacharya, K., \& Peripyde, S. (2026). NeuroAlign-LDM: Decoding Unseen Visual Concepts from 63-Channel Scalp EEG with Causal Controls and Calibrated Uncertainty. Working Paper / Preprint (November 2026).\par
+\begin{verbatim}
+@misc{bhattacharya2026neuroalign,
+  author       = {Bhattacharya, Kush and Peripyde, Srivalli},
+  title        = {NeuroAlign-LDM: Decoding Unseen Visual Concepts from 63-Channel Scalp EEG with Causal Controls and Calibrated Uncertainty},
+  year         = {2026},
+  month        = {November},
+  note         = {Working Paper, Preprint. Version 2.0},
+}
+\end{verbatim}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Master Hyperparameter and Architecture Ledger}\label{sec_app_a}
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Master configuration, trainable parameter counts, and measured peak memory across Phases 1--8.}\label{tab_app_a}
+\begin{tabular}{l c c}
+\toprule
+\textbf{Phase / Config File} & \textbf{Verified Hyperparameters \& Parameter Counts} & \textbf{Peak VRAM} \\
+\midrule
+Preprocessing (preprocess.yaml) & 1,000\(\rightarrow\)200 Hz, 50/100 Hz notch, 0.1--40 Hz FIR, FastICA 20 (cap 1--3), [-0.2, 0.8] s, MVNN floor 1e-5 & ~1.6 GB/sub \\
+Hygiene \& Layout (stage\_hygiene\_layout.yaml) & N2N DAE (94.6k, ep=30), Anomaly AE (96.9k, q99=0.9246), EarlyLayoutMLP (547.2k, [50,250]ms, PCA-256) & 0.19 / 0.81 GB \\
+Brain-CLIP (stage\_brain\_clip.yaml) & 2.53M Conv-Transformer, [40:160] 0--600 ms, all 63 ch, masked InfoNCE + 0.1 cos, ep=40, wd=0.05 & 0.38 GB \\
+10-Sub \& Ensemble (stage\_multisubject.yaml) & SpatiotemporalAdapter (4,284/sub), Cyclic Latin bs=512, 35 ep + 5 FT ep, 5-Ens (80\% concepts) & 2.64 / 0.98 GB \\
+Flow Prior (stage\_flow\_prior.yaml) & 10.92M Res-MLP (d=6, bneck=320), 581,600 pairs, sigma$_{cond}$=0.02121, 15 Euler steps, scale=1.4414 & 2.91 GB \\
+SD 1.5 Generation (stage\_generation\_eval.yaml) & runwayml/sd-v1-5 fp16, w$_{prior}$=1.5, k=8, raw, t$_{init}$=1.00/0.85, w$_{sd}$=7.0, ip\_scale=1.0, 25 steps & 2.78 / 3.93 GB \\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{Complete 10-Subject QC and Per-Subject Locked Test Breakdown}\label{sec_app_b}
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Per-subject signal hygiene diagnostics and locked test k=80 200-way/2-way retrieval across all 10 THINGS-EEG2 participants.}\label{tab_app_b}
+\begin{tabular}{p{0.26\textwidth} c c c c c c c c}
+\toprule
+\textbf{Subject} & \textbf{SNR Rank} & \textbf{Val Peak r$_{SB}$} & \textbf{Min MVNN Eig} & \textbf{Interp Ch (4 ses)} & \textbf{ICA Rej} & \textbf{Unified k=80 Top-1} & \textbf{5-Ens k=80 Top-1} & \textbf{5-Ens 2-Way} \\
+\midrule
+sub-01 & 6 & 0.0643 & 18,253.1 & 3 & 6 & 35.0\% & 31.5\% & 95.91\% \\
+sub-02 & 8 & 0.0615 & 27,735.2 & 13 & 5 & 28.0\% & 30.0\% & 96.05\% \\
+sub-03 & 9 & 0.0553 & 32,678.9 & 16 & 5 & 35.5\% & 33.5\% & 96.11\% \\
+sub-04 & 7 & 0.0618 & 24,642.2 & 15 & 8 & 32.0\% & 29.0\% & 95.73\% \\
+sub-05 & 5 & 0.0676 & 31,879.8 & 2 & 6 & 25.5\% & 24.5\% & 95.26\% \\
+sub-06 & 3 & 0.0697 & 53,585.2 & 8 & 5 & 32.5\% & 33.0\% & 96.66\% \\
+sub-07 & 4 & 0.0679 & 25,023.1 & 4 & 6 & 32.5\% & 31.0\% & 95.38\% \\
+\textbf{sub-08} & \textbf{1} & \textbf{0.0918} & \textbf{24,382.2} & \textbf{1} & \textbf{6} & \textbf{43.0\%} & \textbf{44.5\%} & \textbf{97.33\%} \\
+sub-09 & 10 & 0.0511 & 36,967.3 & 9 & 6 & 31.0\% & 32.0\% & 95.56\% \\
+sub-10 & 2 & 0.0826 & 28,301.1 & 5 & 6 & 35.0\% & 29.0\% & 96.71\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{Extended Causal Attribution (BAG) and Wilcoxon Test Ledger}\label{sec_app_c}
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Complete non-circular Brain-Attributable Gain (BAG) and two-sided paired Wilcoxon p-values (N = 200 locked test concepts).}\label{tab_app_c}
+\begin{tabular}{p{0.26\textwidth} c c c c c c}
+\toprule
+\textbf{Non-Circular Judge Metric} & \textbf{BAG Sem (t=1.00)} & \textbf{BAG Dual (t=0.85)} & \textbf{p (vs Shuffled)} & \textbf{p (vs Noise)} & \textbf{p (vs No-Prior)} & \textbf{p (Dual vs Sem)} \\
+\midrule
+PixCorr$_{64}$ (\(\uparrow\)) & 0.578 & 0.925 & 3.04e-05 & 4.42e-21 & 5.84e-08 & 2.72e-07 \\
+PixCorr$_{425}$ (\(\uparrow\)) & 0.581 & 0.922 & 3.21e-05 & 1.06e-20 & 6.01e-09 & 9.00e-07 \\
+SSIM (\(\uparrow\)) & 1.457 & 2.565 & 1.46e-02 & 3.51e-29 & 3.84e-19 & 2.37e-15 \\
+ViT-L/14 Cosine (\(\uparrow\)) & 0.239 & 0.238 & 1.40e-24 & 2.98e-06 & 1.16e-22 & 6.04e-01 \\
+ViT-L/14 2-Way (\(\uparrow\)) & 0.613 & 0.617 & 7.83e-28 & 1.83e-28 & 1.82e-19 & 4.75e-01 \\
+Inception-v3 Cosine (\(\uparrow\)) & 0.193 & 0.186 & 1.35e-15 & 3.09e-24 & 4.92e-17 & 6.72e-01 \\
+Inception-v3 2-Way (\(\uparrow\)) & 0.390 & 0.358 & 1.19e-20 & 1.41e-17 & 3.29e-09 & 4.60e-01 \\
+AlexNet(2) 2-Way (\(\uparrow\)) & 0.826 & 0.810 & 2.50e-29 & 8.09e-27 & 3.11e-07 & 3.00e-01 \\
+AlexNet(5) 2-Way (\(\uparrow\)) & 0.868 & 0.869 & 1.26e-31 & 1.59e-30 & 1.81e-09 & 4.61e-01 \\
+EfficientNet-B1 Dist (\(\downarrow\)) & 0.235 & 0.229 & 5.14e-27 & 8.38e-27 & 6.88e-19 & 5.36e-01 \\
+ResNet50\_V2 Dist (\(\downarrow\)) & 0.302 & 0.291 & 5.35e-32 & 2.60e-31 & 1.95e-27 & 3.33e-01 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{Chronological Engineering Error, Root-Cause, and Resolution Log}\label{sec_app_d}
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Chronological debugging, bug isolation, and resolution log across Phases 1--8.}\label{tab_app_d}
+\begin{tabular}{l c c}
+\toprule
+\textbf{Phase} & \textbf{Observed Bug / Failure Mode} & \textbf{Verified Root-Cause Fix} \\
+\midrule
+Phase 1 & pytest==9.2.0 NodeId INTERNALERROR \& IP-Adapter missing preprocessor\_config & Pinned pytest==8.3.5; added CLIPImageProcessor() default fallback. \\
+Phase 1 & SD-VAE 512\(\times\)512 bs=32 RAM paging (~30 s) \& diffusers batched IP-Adapter repeat bug & Lowered to bs=8 (37\(\times\) faster); patched prepare\_ip\_adapter\_image\_embeds. \\
+Phase 3 & Probe A k=80 variance spike \& Probe D <100 triplets & Switched Probe A early lock to k=4 SNR match; enforced 50/50 ses-01 split. \\
+Phase 4 & Per-item memmap GPU starvation (<=40\%) \& train\_layout missing Path / 4D slice & Added optional RAM preload; fixed Path import \& 4D tensor indexing. \\
+Phase 5 & Greedy batch sampler subject skew \& streaming RAM pressure on sub-09/10 & Implemented O(N) Cyclic Latin sampler; reduced workers 4 \(\rightarrow\) 2 cleanly. \\
+Phase 6 & Pure MSE flow norm shrinkage (24.1\(\rightarrow\)17.7) \& z\_1 parameterization explosion (52.6) & Switched to bounded v$_{theta}$, centered InfoNCE/cos losses, spherical avg, 0.85 rescale. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{Reproducibility Checklist and Unit Test Registry}\label{sec_app_e}
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Complete automated verification suite guaranteeing split integrity, preprocessing hygiene, and artifact parity.}\label{tab_app_e}
+\begin{tabular}{l c}
+\toprule
+\textbf{Automated Pytest Suite (30 Tests Total)} & \textbf{Verified Scientific \& Engineering Invariant} \\
+\midrule
+tests/test\_splits.py (3 tests) & Cryptographic zero-concept-overlap across 1,454/200/200 splits \& image existence. \\
+tests/test\_preprocessing.py (4 tests) & Epoch shapes, finite voltage bounds, 63 channel order, and SPD MVNN whiteners. \\
+tests/test\_dataloader.py (4 tests) & Concept-unique batch sampling, post-averaging standardization, and 63/17-ch shapes. \\
+tests/test\_multisubject.py (4 tests) & Zero-residual adapter param counts/init, Cyclic Latin balance, and leak-free LOSO K-shot. \\
+tests/test\_flow\_prior.py (3 tests) & Coord scale invertibility, velocity gradients, and CFG conditioning obedience. \\
+tests/test\_generation.py (2 tests) & Raw/match\_target norm consistency and scaled SD-VAE 0.18215 alignment. \\
+tests/test\_metrics.py (2 tests) & Vectorized 2-way identification math, BAG invariants, and non-circular judge isolation. \\
+tests/test\_demo\_offline.py (1 test) & Offline demo bundle completeness and zero external network requirements. \\
+tests/test\_valli\_demo\_bundle.py (4 tests) & Present-final HTML offline bundle size, 512 px trial strips, and SHA-256 lock. \\
+tests/test\_research\_paper.py (3 tests) & Diagram existence, DOCX/PDF typography \& zero raw LaTeX tokens, and SHA-256 check. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{Software Environment, Seeds, and Reproducibility CLI}\label{sec_app_f}
+Environment \& Determinism: Python 3.10.0, PyTorch 2.6.0+cu124, diffusers 0.41.0, transformers 5.20.2, mne 1.12.1, scikit-learn 1.7.2. Canonical random seeds are locked identically across runs: data splits seed = 42, 5-seed bootstrap seeds = [42, 43, 44, 45, 46], multi-seed ambiguity base seed = 1000..1007, and test EEG lock sub-08/test\_eeg.npy SHA-256 = 0b0100913788be7beb8c53ffd8448688f64afce59054137eb7785d5e61c6daa9.
+
+Full Reproduction CLI Sequence: python -m src.data.make\_splits \(\rightarrow\) python -m src.data.cache\_targets \(\rightarrow\) python -m src.data.preprocess\_subject \(\rightarrow\) python -m src.eval.stage1\_audit \(\rightarrow\) python -m src.train.train\_hygiene / train\_layout / train\_brain\_clip \(\rightarrow\) python -m src.eval.pilot\_full\_audit \(\rightarrow\) python -m src.train.train\_multisubject / train\_loso / train\_flow\_prior \(\rightarrow\) python -m src.eval.run\_phase7\_sweep \(\rightarrow\) python -m src.eval.evaluate\_test.
+
+\end{document}

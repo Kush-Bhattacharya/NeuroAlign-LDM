@@ -1,0 +1,413 @@
+{
+  "subject": "sub-08",
+  "python_version": "3.10.0",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "torch_version": "2.6.0+cu124",
+  "cuda_version": "12.4",
+  "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "configs": {
+    "preprocess": {
+      "seed": 42,
+      "sfreq_raw": 1000,
+      "sfreq_target": 200,
+      "notch_freqs": [
+        50.0,
+        100.0
+      ],
+      "bandpass": [
+        0.1,
+        40.0
+      ],
+      "tmin": -0.2,
+      "tmax": 0.8,
+      "baseline": [
+        -0.2,
+        0.0
+      ],
+      "bad_ch_high_factor": 4.0,
+      "bad_ch_low_factor": 0.1,
+      "ica_n_components": 20,
+      "ica_max_exclude": 3,
+      "mvnn_eig_floor": 1e-05,
+      "catch_event_code": 99999
+    },
+    "stage_hygiene_layout": {
+      "seed": 42,
+      "subject": "sub-08",
+      "use_ica": true,
+      "use_baseline": true,
+      "early_window_ms": [
+        50.0,
+        250.0
+      ],
+      "early_sample_slice": [
+        50,
+        90
+      ],
+      "visual_17_chs": [
+        "O1",
+        "Oz",
+        "O2",
+        "PO7",
+        "PO3",
+        "POz",
+        "PO4",
+        "PO8",
+        "P7",
+        "P5",
+        "P3",
+        "P1",
+        "Pz",
+        "P2",
+        "P4",
+        "P6",
+        "P8"
+      ],
+      "hygiene_dae": {
+        "epochs": 30,
+        "batch_size": 1024,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "base_channels": 64,
+        "latent_channels": 32,
+        "pca_components": 32,
+        "amp_dtype": "bfloat16"
+      },
+      "anomaly_ae": {
+        "epochs": 30,
+        "batch_size": 1024,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "base_channels": 48,
+        "latent_dim": 64,
+        "flag_quantile": 0.99,
+        "amp_dtype": "bfloat16"
+      },
+      "layout_regressor": {
+        "latent_shape": [
+          4,
+          16,
+          16
+        ],
+        "ridge_alphas": [
+          10.0,
+          100.0,
+          1000.0,
+          10000.0,
+          100000.0,
+          1000000.0
+        ],
+        "mlp_hidden_dim": 512,
+        "mlp_dropout": 0.3,
+        "epochs": 40,
+        "batch_size": 256,
+        "lr": 0.0005,
+        "weight_decay": 0.05,
+        "amp_dtype": "bfloat16",
+        "n_decode_samples": 10
+      },
+      "beta_vae": {
+        "image_size": [
+          64,
+          64
+        ],
+        "latent_dim": 128,
+        "betas": [
+          0.5,
+          1.0,
+          4.0
+        ],
+        "epochs": 25,
+        "batch_size": 1024,
+        "lr": 0.001,
+        "regressor_epochs": 30,
+        "amp_dtype": "bfloat16"
+      }
+    },
+    "stage_brain_clip": {
+      "seed": 42,
+      "pilot_subject": "sub-08",
+      "use_ica": true,
+      "use_baseline": true,
+      "window": {
+        "post_stim_ms": [
+          0.0,
+          600.0
+        ],
+        "sample_slice": [
+          40,
+          160
+        ]
+      },
+      "visual_17_chs": [
+        "O1",
+        "Oz",
+        "O2",
+        "PO7",
+        "PO3",
+        "POz",
+        "PO4",
+        "PO8",
+        "P7",
+        "P5",
+        "P3",
+        "P1",
+        "Pz",
+        "P2",
+        "P4",
+        "P6",
+        "P8"
+      ],
+      "model": {
+        "d_model": 256,
+        "n_heads": 4,
+        "n_layers": 3,
+        "dim_feedforward": 512,
+        "dropout": 0.3,
+        "out_dim": 1024,
+        "patch_kernel": 5,
+        "patch_stride": 3,
+        "init_temperature": 0.07
+      },
+      "training": {
+        "batch_size": 512,
+        "epochs": 40,
+        "patience": 10,
+        "lr": 0.0005,
+        "min_lr": 1e-05,
+        "weight_decay": 0.05,
+        "grad_clip": 1.0,
+        "amp_dtype": "bfloat16",
+        "k_choices": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "num_workers": 0
+      },
+      "ablations": {
+        "soft_alpha": 0.15,
+        "soft_temperature": 0.07,
+        "sim_mask_threshold": 0.85,
+        "aux_cos_weights": [
+          0.0,
+          0.1
+        ],
+        "losses": [
+          "hard",
+          "masked",
+          "soft"
+        ],
+        "channels": [
+          "all63",
+          "visual17"
+        ],
+        "augmentations": [
+          {
+            "name": "none",
+            "time_jitter": 0,
+            "ch_dropout": 0.0
+          },
+          {
+            "name": "mild",
+            "time_jitter": 1,
+            "ch_dropout": 0.1
+          }
+        ]
+      }
+    },
+    "stage_generation_eval": {
+      "seed": 42,
+      "diffusion": {
+        "model_id": "runwayml/stable-diffusion-v1-5",
+        "dtype": "float16",
+        "sdedit_t_init": 0.75,
+        "cfg_scale": 7.5,
+        "num_inference_steps": 25,
+        "batch_size": 2
+      },
+      "evaluation": {
+        "test_concepts": 200,
+        "controls": [
+          "real",
+          "shuffled",
+          "noise",
+          "oracle"
+        ]
+      },
+      "benchmark": {
+        "batch_size": 2,
+        "s_per_img": 2.9004,
+        "peak_vram_gb": 2.267,
+        "num_inference_steps": 25
+      }
+    }
+  },
+  "locked_phase3_4_decisions": {
+    "use_ica": true,
+    "use_baseline": true,
+    "early_window_ms": [
+      50.0,
+      250.0
+    ],
+    "late_window_ms": [
+      150.0,
+      350.0
+    ],
+    "brain_clip_window_ms": [
+      0.0,
+      600.0
+    ],
+    "best_brain_clip_run": "masked_cos0.1",
+    "best_layout_model": "visual17_mlp_pca256"
+  },
+  "models": {
+    "BrainCLIP": {
+      "config": {
+        "in_channels": 63,
+        "d_model": 256,
+        "n_heads": 4,
+        "n_layers": 3,
+        "dim_feedforward": 512,
+        "dropout": 0.3,
+        "out_dim": 1024,
+        "patch_kernel": 5,
+        "patch_stride": 3,
+        "n_times": 120,
+        "init_temperature": 0.07
+      },
+      "params": 2527104
+    },
+    "EarlyLayoutMLP": {
+      "channel_mode": "visual17",
+      "early_sample_slice": [
+        50,
+        90
+      ]
+    },
+    "Noise2NoiseDAE": {
+      "class": "Noise2NoiseDAE"
+    },
+    "ArtifactAnomalyAE": {
+      "class": "ArtifactAnomalyAE"
+    }
+  },
+  "requirements_txt": [
+    "# PyTorch CUDA 12.4 wheels (install via: pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124)",
+    "--extra-index-url https://download.pytorch.org/whl/cu124",
+    "torch==2.6.0+cu124",
+    "torchvision==0.21.0+cu124",
+    "mne==1.12.1",
+    "numpy==2.2.6",
+    "scipy==1.15.3",
+    "scikit-learn==1.7.2",
+    "pandas==2.3.3",
+    "matplotlib==3.10.9",
+    "seaborn==0.13.2",
+    "pyyaml==6.0.4",
+    "joblib==1.6.0",
+    "pillow==12.3.0",
+    "tqdm==4.70.1",
+    "diffusers==0.41.0",
+    "transformers==5.20.2",
+    "accelerate==1.15.0",
+    "safetensors==0.8.0",
+    "pytest==8.3.5",
+    "streamlit==1.65.0"
+  ],
+  "data_and_checkpoint_hashes": {
+    "data": {
+      "splits_json": {
+        "path": "data/targets/splits.json",
+        "size_bytes": 1211199,
+        "sha256": "6a655a3b4eea6fe86ea7057e88f4c3e8faf11c59f2f9f262826c8bb82396e9dc"
+      },
+      "clip_vith14_norm_stats": {
+        "path": "data/targets/clip_vith14_norm_stats.json",
+        "size_bytes": 121,
+        "sha256": "23ad2982d857cdcefb77b089528cd2de4888ce2d9eaa82538f8b0ea4d8bc4e4a"
+      },
+      "train_eeg": {
+        "shape": [
+          14540,
+          4,
+          63,
+          200
+        ],
+        "dtype": "float16",
+        "size_mb": 1397.736,
+        "sha256": "25051367d4073f5897fa07aa9566b47867cd2e8dce19a474ede6e0b5c7d17726"
+      },
+      "val_eeg": {
+        "shape": [
+          2000,
+          4,
+          63,
+          200
+        ],
+        "dtype": "float32",
+        "size_mb": 384.522,
+        "sha256": "92f2c4879871ce08a085db03a63dfbf255e9460901117faca0a772b55ab3e68a"
+      },
+      "test_eeg": {
+        "shape": [
+          200,
+          80,
+          63,
+          200
+        ],
+        "dtype": "float32",
+        "size_mb": 769.043,
+        "sha256": "0b0100913788be7beb8c53ffd8448688f64afce59054137eb7785d5e61c6daa9"
+      },
+      "pre_ica_sample": {
+        "shape": [
+          500,
+          63,
+          200
+        ],
+        "dtype": "float32",
+        "size_mb": 24.033,
+        "sha256": "c738806a15fede9278d2689fbee6e34c4ba7de001b47fbc600be5164c7fe3035"
+      }
+    },
+    "checkpoints": {
+      "brain_clip_pilot": {
+        "path": "outputs/checkpoints/brain_clip_pilot/sub-08_best.pt",
+        "size_mb": 9.656,
+        "sha256": "3aba9e8855e942cbf255791c3de5752fc41541e2a802dd46dafb5ac89c53c5ae"
+      },
+      "layout_best": {
+        "path": "outputs/checkpoints/layout/sub-08_best_layout.pt",
+        "size_mb": 2.091,
+        "sha256": "b8f5528f0b376686e247d75390c0be0d66e3af129c9d09bfa9dce0f6f9e0788c"
+      },
+      "n2n_dae": {
+        "path": "outputs/checkpoints/hygiene/sub-08_n2n_dae.pt",
+        "size_mb": 0.368,
+        "sha256": "7dd00c9946a28aa95be59042440c1731fefda870a652060a3089aa6d877568b1"
+      },
+      "anomaly_ae": {
+        "path": "outputs/checkpoints/hygiene/sub-08_anomaly_ae.pt",
+        "size_mb": 0.378,
+        "sha256": "bb53d3abeab2e94cc563f83f23222a62609852ef39e8d679cc5b68592d2513e1"
+      },
+      "beta_vae_0.5": {
+        "path": "outputs/checkpoints/layout/sub-08_beta_vae_b0.5.pt",
+        "size_mb": 11.309,
+        "sha256": "94adac8f2304078683533d711a97dd1a744b0db491676e8c0e12962ae94a12f2"
+      },
+      "beta_vae_1.0": {
+        "path": "outputs/checkpoints/layout/sub-08_beta_vae_b1.0.pt",
+        "size_mb": 11.309,
+        "sha256": "cf61fd4a718c1771e9cb8f796aff662fd1f96b731083659d088ca524a8f6c70a"
+      },
+      "beta_vae_4.0": {
+        "path": "outputs/checkpoints/layout/sub-08_beta_vae_b4.0.pt",
+        "size_mb": 11.309,
+        "sha256": "4c68056ca523da4bf79077da77153908f83e30f487fdf1edae6e0f8ee6ae037b"
+      }
+    }
+  }
+}

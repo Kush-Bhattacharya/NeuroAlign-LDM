@@ -1,0 +1,37 @@
+seed: 42
+subjects:
+- sub-01
+- sub-02
+- sub-03
+- sub-04
+- sub-05
+- sub-06
+- sub-07
+- sub-08
+- sub-09
+- sub-10
+bootstrap_seeds:
+- 42
+- 43
+- 44
+- 45
+- 46
+loso:
+  calibration_k:
+  - 20
+  - 50
+  - 200
+  adapter_type: low_rank_film
+fmri_optional:
+  enabled: false
+  n_subjects: 3
+hardware:
+  optimal_batch_size: 512
+  fastest_raw_batch_size: 768
+  use_ram_preload: true
+  pin_memory: true
+  amp_dtype: bfloat16
+  preproc_workers: 4
+  mne_n_jobs: 4
+  peak_vram_gb: 0.979
+  samples_per_sec: 5777.3

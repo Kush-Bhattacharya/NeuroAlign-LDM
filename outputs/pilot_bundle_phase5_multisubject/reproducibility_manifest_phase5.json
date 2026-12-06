@@ -1,0 +1,39 @@
+{
+  "phase": "Phase 5: 10-Subject Unified, Ensemble Uncertainty, & LOSO",
+  "python": "3.10.0",
+  "torch": "2.6.0+cu124",
+  "sub08_test_eeg_sha256_locked": "0b0100913788be7beb8c53ffd8448688f64afce59054137eb7785d5e61c6daa9",
+  "sub08_test_lock_verified": true,
+  "pytest_returncode": 0,
+  "pytest_summary": "...............                                                          [100%]\n15 passed in 11.64s",
+  "checkpoint_sha256": {
+    "outputs/checkpoints/brain_clip_10sub/sub-08_finetuned.pt": "4facec74858bef17634f77cdb4c0e69bc4399bd77cef5da5e475404eb37daf41",
+    "outputs/checkpoints/brain_clip_10sub/unified_best.pt": "92426e8b26adcd16de95463e43bd402320aca636e97bdbbf0812df040bc5b861",
+    "outputs/checkpoints/brain_clip_ensemble/member_0.pt": "f2981f40e935b0fe9f538b0bed8f7dc625d3ce4c8ecc4c8a3fde02aa56e00b7c",
+    "outputs/checkpoints/brain_clip_ensemble/member_1.pt": "52e29ca3274a2518d8a0cc311a4e743240ffa5f008eb55a2a8aafcd085820219",
+    "outputs/checkpoints/brain_clip_ensemble/member_2.pt": "7a26ff108648809f9db5715b7a1bb9faff547ade4ec06852d0e15011a62dd793",
+    "outputs/checkpoints/brain_clip_ensemble/member_3.pt": "9a2deab296e1e8794d071713bb07e2adb4d6045529827f2638891f45dac82b01",
+    "outputs/checkpoints/brain_clip_ensemble/member_4.pt": "4989ab3b880d0a216783752aed688d89d2bb897b73de05a65699c1ffb0992647",
+    "outputs/checkpoints/brain_clip_pilot/sub-08_best.pt": "3aba9e8855e942cbf255791c3de5752fc41541e2a802dd46dafb5ac89c53c5ae",
+    "outputs/checkpoints/hygiene/sub-08_anomaly_ae.pt": "bb53d3abeab2e94cc563f83f23222a62609852ef39e8d679cc5b68592d2513e1",
+    "outputs/checkpoints/hygiene/sub-08_n2n_dae.pt": "7dd00c9946a28aa95be59042440c1731fefda870a652060a3089aa6d877568b1",
+    "outputs/checkpoints/layout/multisubject_layout_best.pt": "4d23a0093c2a1da1c8e571a58dfbfd4fba7cc9add9bbf07b683e32e66835a242",
+    "outputs/checkpoints/layout/sub-08_best_layout.pt": "b8f5528f0b376686e247d75390c0be0d66e3af129c9d09bfa9dce0f6f9e0788c",
+    "outputs/checkpoints/layout/sub-08_beta_vae_b0.5.pt": "94adac8f2304078683533d711a97dd1a744b0db491676e8c0e12962ae94a12f2",
+    "outputs/checkpoints/layout/sub-08_beta_vae_b1.0.pt": "cf61fd4a718c1771e9cb8f796aff662fd1f96b731083659d088ca524a8f6c70a",
+    "outputs/checkpoints/layout/sub-08_beta_vae_b4.0.pt": "4c68056ca523da4bf79077da77153908f83e30f487fdf1edae6e0f8ee6ae037b",
+    "outputs/checkpoints/loso/backbone_9sub.pt": "c7b2263b3428d61708a99474d8837ef9c529899b3d8a150596ff646d6a65fa7f",
+    "outputs/checkpoints/loso/film_K20.pt": "34ef5d50a6a05d32bf69e5903dd9119c17f646c776ee9892549252cde33bdb4d",
+    "outputs/checkpoints/loso/film_K200.pt": "a3f6cb0d1b6b201b3509a595089b61f48ff6ccd97db2a037d14163be8bf26c5a",
+    "outputs/checkpoints/loso/film_K50.pt": "9e40b5505ccf856cf141369a8fee38f1b623d9425b21387737e08fcf893012e5",
+    "outputs/checkpoints/loso/lowrank_K20.pt": "a1221fcc1c9d0e35cfd910bc6c1837f9125cbfa8ee6eb1bc1346c4b0a0afd8b0",
+    "outputs/checkpoints/loso/lowrank_K200.pt": "267f298ab56b67d247216de4efb83e4f28f838ef850a38c771c13ddbc8e2090d",
+    "outputs/checkpoints/loso/lowrank_K50.pt": "6d7bf69b29f43938d889b2af53d904fef70b9d56517a45477859499f5eb233e9",
+    "outputs/checkpoints/loso/spatiotemporal_K200.pt": "fa9cbf923f5b6456b5233f2960d29ac99045b9cba16f252dae41561c8d836d66"
+  },
+  "bundle_info": {
+    "portable_dir": "outputs/pilot_bundle_phase5_multisubject/portable_cpu_models",
+    "sample_pack_mb": 0.834,
+    "demo_script": "outputs/pilot_bundle_phase5_multisubject/run_cpu_demo_phase5.py"
+  }
+}

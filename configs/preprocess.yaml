@@ -1,0 +1,15 @@
+# Preprocessing configuration (Phase 2 & 5)
+seed: 42
+sfreq_raw: 1000
+sfreq_target: 200
+notch_freqs: [50.0, 100.0]
+bandpass: [0.1, 40.0]
+tmin: -0.2
+tmax: 0.8
+baseline: [-0.2, 0.0]
+bad_ch_high_factor: 4.0
+bad_ch_low_factor: 0.1
+ica_n_components: 20
+ica_max_exclude: 3
+mvnn_eig_floor: 1.0e-5
+catch_event_code: 99999

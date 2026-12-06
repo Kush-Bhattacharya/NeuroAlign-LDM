@@ -1,0 +1,3442 @@
+{
+  "n_trials": 32,
+  "trials": [
+    {
+      "local_idx": 0,
+      "test_idx": 1,
+      "concept": "00002_antelope",
+      "folder": "trial_001_00002_antelope",
+      "has_cfg_slider": true,
+      "tags": [
+        "Showcase Hits"
+      ],
+      "reliability_tier": "High Confidence",
+      "u_flow": 0.1691,
+      "u_img": 0.0476,
+      "snr_splithalf": 0.636,
+      "vitl14_cos": 0.7881,
+      "pixcorr64": 0.65,
+      "ssim": 0.4146,
+      "nearest_train_cos": 0.8059,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00010_baton4",
+            "score": 0.1628
+          },
+          {
+            "concept": "00093_handbrake",
+            "score": 0.14
+          },
+          {
+            "concept": "00058_crow",
+            "score": 0.1376
+          },
+          {
+            "concept": "00161_seagull",
+            "score": 0.1315
+          },
+          {
+            "concept": "00127_ostrich",
+            "score": 0.127
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00002_antelope",
+            "score": 0.2133
+          },
+          {
+            "concept": "00072_elephant",
+            "score": 0.1467
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.1391
+          },
+          {
+            "concept": "00058_crow",
+            "score": 0.1391
+          },
+          {
+            "concept": "00137_piglet",
+            "score": 0.1366
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00002_antelope",
+            "score": 0.2274
+          },
+          {
+            "concept": "00058_crow",
+            "score": 0.1589
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.1554
+          },
+          {
+            "concept": "00161_seagull",
+            "score": 0.1525
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.15
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00002_antelope",
+            "score": 0.225
+          },
+          {
+            "concept": "00058_crow",
+            "score": 0.1635
+          },
+          {
+            "concept": "00161_seagull",
+            "score": 0.1623
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.1578
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.1548
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 1,
+      "test_idx": 8,
+      "concept": "00009_bassoon",
+      "folder": "trial_008_00009_bassoon",
+      "has_cfg_slider": true,
+      "tags": [
+        "Honest Failures",
+        "High Uncertainty"
+      ],
+      "reliability_tier": "Low Confidence",
+      "u_flow": 0.1761,
+      "u_img": 0.1159,
+      "snr_splithalf": 0.49,
+      "vitl14_cos": 0.5455,
+      "pixcorr64": -0.2839,
+      "ssim": 0.1635,
+      "nearest_train_cos": 0.7015,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00114_metal_detector",
+            "score": 0.1277
+          },
+          {
+            "concept": "00095_highchair",
+            "score": 0.1226
+          },
+          {
+            "concept": "00160_scooter",
+            "score": 0.1212
+          },
+          {
+            "concept": "00041_chime",
+            "score": 0.119
+          },
+          {
+            "concept": "00168_slingshot",
+            "score": 0.117
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00041_chime",
+            "score": 0.1306
+          },
+          {
+            "concept": "00196_wheat",
+            "score": 0.129
+          },
+          {
+            "concept": "00009_bassoon",
+            "score": 0.1276
+          },
+          {
+            "concept": "00139_pocketknife",
+            "score": 0.126
+          },
+          {
+            "concept": "00030_candlestick",
+            "score": 0.1248
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00014_bike",
+            "score": 0.1588
+          },
+          {
+            "concept": "00009_bassoon",
+            "score": 0.1537
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.138
+          },
+          {
+            "concept": "00160_scooter",
+            "score": 0.1351
+          },
+          {
+            "concept": "00062_dagger",
+            "score": 0.1343
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00009_bassoon",
+            "score": 0.1649
+          },
+          {
+            "concept": "00041_chime",
+            "score": 0.1369
+          },
+          {
+            "concept": "00154_sailboat",
+            "score": 0.1326
+          },
+          {
+            "concept": "00062_dagger",
+            "score": 0.1272
+          },
+          {
+            "concept": "00160_scooter",
+            "score": 0.1169
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 2,
+      "test_idx": 12,
+      "concept": "00013_bench",
+      "folder": "trial_012_00013_bench",
+      "has_cfg_slider": true,
+      "tags": [
+        "Honest Failures",
+        "High Uncertainty"
+      ],
+      "reliability_tier": "Low Confidence",
+      "u_flow": 0.1967,
+      "u_img": 0.1149,
+      "snr_splithalf": 0.582,
+      "vitl14_cos": 0.4989,
+      "pixcorr64": 0.1305,
+      "ssim": 0.069,
+      "nearest_train_cos": 0.6311,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00099_ice_pack",
+            "score": 0.1571
+          },
+          {
+            "concept": "00196_wheat",
+            "score": 0.1322
+          },
+          {
+            "concept": "00067_drum",
+            "score": 0.1245
+          },
+          {
+            "concept": "00162_seaweed",
+            "score": 0.1233
+          },
+          {
+            "concept": "00115_minivan",
+            "score": 0.1136
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00004_balance_beam",
+            "score": 0.1614
+          },
+          {
+            "concept": "00013_bench",
+            "score": 0.1543
+          },
+          {
+            "concept": "00198_windshield",
+            "score": 0.1473
+          },
+          {
+            "concept": "00115_minivan",
+            "score": 0.1414
+          },
+          {
+            "concept": "00175_submarine",
+            "score": 0.1402
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00014_bike",
+            "score": 0.1413
+          },
+          {
+            "concept": "00013_bench",
+            "score": 0.1355
+          },
+          {
+            "concept": "00198_windshield",
+            "score": 0.1348
+          },
+          {
+            "concept": "00191_unicycle",
+            "score": 0.1339
+          },
+          {
+            "concept": "00004_balance_beam",
+            "score": 0.1311
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00198_windshield",
+            "score": 0.1444
+          },
+          {
+            "concept": "00013_bench",
+            "score": 0.1437
+          },
+          {
+            "concept": "00175_submarine",
+            "score": 0.1426
+          },
+          {
+            "concept": "00014_bike",
+            "score": 0.1296
+          },
+          {
+            "concept": "00075_ferry",
+            "score": 0.12
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 3,
+      "test_idx": 13,
+      "concept": "00014_bike",
+      "folder": "trial_013_00014_bike",
+      "has_cfg_slider": true,
+      "tags": [
+        "Honest Failures",
+        "High Uncertainty"
+      ],
+      "reliability_tier": "Low Confidence",
+      "u_flow": 0.1978,
+      "u_img": 0.2178,
+      "snr_splithalf": 0.66,
+      "vitl14_cos": 0.5006,
+      "pixcorr64": -0.0452,
+      "ssim": 0.0696,
+      "nearest_train_cos": 0.5811,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00170_spatula",
+            "score": 0.1562
+          },
+          {
+            "concept": "00178_table",
+            "score": 0.1542
+          },
+          {
+            "concept": "00044_cleaver",
+            "score": 0.146
+          },
+          {
+            "concept": "00003_backscratcher",
+            "score": 0.1398
+          },
+          {
+            "concept": "00041_chime",
+            "score": 0.1386
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00189_tube_top",
+            "score": 0.1613
+          },
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.1398
+          },
+          {
+            "concept": "00191_unicycle",
+            "score": 0.1378
+          },
+          {
+            "concept": "00083_glove",
+            "score": 0.1331
+          },
+          {
+            "concept": "00014_bike",
+            "score": 0.1322
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00014_bike",
+            "score": 0.1959
+          },
+          {
+            "concept": "00062_dagger",
+            "score": 0.177
+          },
+          {
+            "concept": "00191_unicycle",
+            "score": 0.1487
+          },
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.1431
+          },
+          {
+            "concept": "00013_bench",
+            "score": 0.1342
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00115_minivan",
+            "score": 0.1619
+          },
+          {
+            "concept": "00100_jeep",
+            "score": 0.1529
+          },
+          {
+            "concept": "00014_bike",
+            "score": 0.1367
+          },
+          {
+            "concept": "00172_station_wagon",
+            "score": 0.1296
+          },
+          {
+            "concept": "00198_windshield",
+            "score": 0.1278
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 4,
+      "test_idx": 14,
+      "concept": "00015_birthday_cake",
+      "folder": "trial_014_00015_birthday_cake",
+      "has_cfg_slider": true,
+      "tags": [],
+      "reliability_tier": "Moderate",
+      "u_flow": 0.1603,
+      "u_img": 0.0984,
+      "snr_splithalf": 0.641,
+      "vitl14_cos": 0.5643,
+      "pixcorr64": 0.0337,
+      "ssim": 0.0452,
+      "nearest_train_cos": 0.7293,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00007_basil",
+            "score": 0.1387
+          },
+          {
+            "concept": "00068_duffel_bag",
+            "score": 0.1302
+          },
+          {
+            "concept": "00166_sleeping_bag",
+            "score": 0.1294
+          },
+          {
+            "concept": "00034_caterpillar",
+            "score": 0.1238
+          },
+          {
+            "concept": "00083_glove",
+            "score": 0.1189
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00032_cashew",
+            "score": 0.1364
+          },
+          {
+            "concept": "00147_radish",
+            "score": 0.1311
+          },
+          {
+            "concept": "00041_chime",
+            "score": 0.1169
+          },
+          {
+            "concept": "00158_scallion",
+            "score": 0.1167
+          },
+          {
+            "concept": "00068_duffel_bag",
+            "score": 0.1117
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00162_seaweed",
+            "score": 0.1293
+          },
+          {
+            "concept": "00015_birthday_cake",
+            "score": 0.1289
+          },
+          {
+            "concept": "00036_chain",
+            "score": 0.1207
+          },
+          {
+            "concept": "00158_scallion",
+            "score": 0.1061
+          },
+          {
+            "concept": "00041_chime",
+            "score": 0.104
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00158_scallion",
+            "score": 0.1405
+          },
+          {
+            "concept": "00015_birthday_cake",
+            "score": 0.133
+          },
+          {
+            "concept": "00122_okra",
+            "score": 0.1204
+          },
+          {
+            "concept": "00083_glove",
+            "score": 0.1165
+          },
+          {
+            "concept": "00019_bonnet",
+            "score": 0.1123
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 5,
+      "test_idx": 17,
+      "concept": "00018_bok_choy",
+      "folder": "trial_017_00018_bok_choy",
+      "has_cfg_slider": true,
+      "tags": [
+        "Showcase Hits"
+      ],
+      "reliability_tier": "High Confidence",
+      "u_flow": 0.1607,
+      "u_img": 0.0613,
+      "snr_splithalf": 0.687,
+      "vitl14_cos": 0.6879,
+      "pixcorr64": 0.0493,
+      "ssim": 0.0917,
+      "nearest_train_cos": 0.7505,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00083_glove",
+            "score": 0.1304
+          },
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.13
+          },
+          {
+            "concept": "00114_metal_detector",
+            "score": 0.1293
+          },
+          {
+            "concept": "00013_bench",
+            "score": 0.1236
+          },
+          {
+            "concept": "00055_crepe",
+            "score": 0.1172
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00083_glove",
+            "score": 0.1805
+          },
+          {
+            "concept": "00182_tiara",
+            "score": 0.1497
+          },
+          {
+            "concept": "00131_pear",
+            "score": 0.1403
+          },
+          {
+            "concept": "00034_caterpillar",
+            "score": 0.1377
+          },
+          {
+            "concept": "00174_strawberry",
+            "score": 0.1374
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00083_glove",
+            "score": 0.163
+          },
+          {
+            "concept": "00109_lettuce",
+            "score": 0.1489
+          },
+          {
+            "concept": "00034_caterpillar",
+            "score": 0.1463
+          },
+          {
+            "concept": "00065_dragonfly",
+            "score": 0.1433
+          },
+          {
+            "concept": "00182_tiara",
+            "score": 0.1402
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00083_glove",
+            "score": 0.1656
+          },
+          {
+            "concept": "00065_dragonfly",
+            "score": 0.1547
+          },
+          {
+            "concept": "00109_lettuce",
+            "score": 0.1527
+          },
+          {
+            "concept": "00034_caterpillar",
+            "score": 0.151
+          },
+          {
+            "concept": "00018_bok_choy",
+            "score": 0.1409
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 6,
+      "test_idx": 20,
+      "concept": "00021_brace",
+      "folder": "trial_020_00021_brace",
+      "has_cfg_slider": true,
+      "tags": [],
+      "reliability_tier": "High Confidence",
+      "u_flow": 0.1735,
+      "u_img": 0.0777,
+      "snr_splithalf": 0.591,
+      "vitl14_cos": 0.5922,
+      "pixcorr64": 0.5871,
+      "ssim": 0.5816,
+      "nearest_train_cos": 0.8086,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00026_bullet",
+            "score": 0.1487
+          },
+          {
+            "concept": "00184_tomato_sauce",
+            "score": 0.1486
+          },
+          {
+            "concept": "00090_grenade",
+            "score": 0.144
+          },
+          {
+            "concept": "00008_basketball",
+            "score": 0.1247
+          },
+          {
+            "concept": "00178_table",
+            "score": 0.1236
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00003_backscratcher",
+            "score": 0.1284
+          },
+          {
+            "concept": "00066_dreidel",
+            "score": 0.1278
+          },
+          {
+            "concept": "00054_creme_brulee",
+            "score": 0.1257
+          },
+          {
+            "concept": "00194_wallpaper",
+            "score": 0.1253
+          },
+          {
+            "concept": "00022_bread",
+            "score": 0.1226
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00066_dreidel",
+            "score": 0.1533
+          },
+          {
+            "concept": "00090_grenade",
+            "score": 0.1406
+          },
+          {
+            "concept": "00026_bullet",
+            "score": 0.1304
+          },
+          {
+            "concept": "00054_creme_brulee",
+            "score": 0.1294
+          },
+          {
+            "concept": "00156_sandpaper",
+            "score": 0.1287
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00066_dreidel",
+            "score": 0.1455
+          },
+          {
+            "concept": "00090_grenade",
+            "score": 0.1388
+          },
+          {
+            "concept": "00156_sandpaper",
+            "score": 0.1267
+          },
+          {
+            "concept": "00178_table",
+            "score": 0.1256
+          },
+          {
+            "concept": "00054_creme_brulee",
+            "score": 0.1253
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 7,
+      "test_idx": 21,
+      "concept": "00022_bread",
+      "folder": "trial_021_00022_bread",
+      "has_cfg_slider": true,
+      "tags": [
+        "Showcase Hits"
+      ],
+      "reliability_tier": "Moderate",
+      "u_flow": 0.1467,
+      "u_img": 0.0981,
+      "snr_splithalf": 0.576,
+      "vitl14_cos": 0.6671,
+      "pixcorr64": 0.3014,
+      "ssim": 0.1645,
+      "nearest_train_cos": 0.7745,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00033_cat",
+            "score": 0.1682
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.1642
+          },
+          {
+            "concept": "00137_piglet",
+            "score": 0.1438
+          },
+          {
+            "concept": "00189_tube_top",
+            "score": 0.1359
+          },
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.1301
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00050_cookie",
+            "score": 0.1694
+          },
+          {
+            "concept": "00156_sandpaper",
+            "score": 0.1692
+          },
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.1685
+          },
+          {
+            "concept": "00022_bread",
+            "score": 0.1646
+          },
+          {
+            "concept": "00163_seed",
+            "score": 0.1644
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.1577
+          },
+          {
+            "concept": "00050_cookie",
+            "score": 0.1559
+          },
+          {
+            "concept": "00027_bun",
+            "score": 0.1464
+          },
+          {
+            "concept": "00157_sausage",
+            "score": 0.1422
+          },
+          {
+            "concept": "00163_seed",
+            "score": 0.139
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.1708
+          },
+          {
+            "concept": "00156_sandpaper",
+            "score": 0.1597
+          },
+          {
+            "concept": "00050_cookie",
+            "score": 0.1561
+          },
+          {
+            "concept": "00027_bun",
+            "score": 0.1513
+          },
+          {
+            "concept": "00022_bread",
+            "score": 0.1457
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 8,
+      "test_idx": 35,
+      "concept": "00036_chain",
+      "folder": "trial_035_00036_chain",
+      "has_cfg_slider": true,
+      "tags": [
+        "High Uncertainty"
+      ],
+      "reliability_tier": "Low Confidence",
+      "u_flow": 0.1812,
+      "u_img": 0.1039,
+      "snr_splithalf": 0.635,
+      "vitl14_cos": 0.6116,
+      "pixcorr64": 0.4898,
+      "ssim": 0.2128,
+      "nearest_train_cos": 0.7663,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00026_bullet",
+            "score": 0.129
+          },
+          {
+            "concept": "00066_dreidel",
+            "score": 0.1226
+          },
+          {
+            "concept": "00044_cleaver",
+            "score": 0.1222
+          },
+          {
+            "concept": "00090_grenade",
+            "score": 0.1222
+          },
+          {
+            "concept": "00160_scooter",
+            "score": 0.1209
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00042_chopsticks",
+            "score": 0.1766
+          },
+          {
+            "concept": "00036_chain",
+            "score": 0.1653
+          },
+          {
+            "concept": "00003_backscratcher",
+            "score": 0.1426
+          },
+          {
+            "concept": "00170_spatula",
+            "score": 0.138
+          },
+          {
+            "concept": "00006_baseball_bat",
+            "score": 0.1372
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00042_chopsticks",
+            "score": 0.1601
+          },
+          {
+            "concept": "00036_chain",
+            "score": 0.1593
+          },
+          {
+            "concept": "00003_backscratcher",
+            "score": 0.1567
+          },
+          {
+            "concept": "00066_dreidel",
+            "score": 0.1454
+          },
+          {
+            "concept": "00156_sandpaper",
+            "score": 0.1318
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00003_backscratcher",
+            "score": 0.1667
+          },
+          {
+            "concept": "00042_chopsticks",
+            "score": 0.1641
+          },
+          {
+            "concept": "00036_chain",
+            "score": 0.1483
+          },
+          {
+            "concept": "00170_spatula",
+            "score": 0.147
+          },
+          {
+            "concept": "00066_dreidel",
+            "score": 0.1459
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 9,
+      "test_idx": 50,
+      "concept": "00051_cordon_bleu",
+      "folder": "trial_050_00051_cordon_bleu",
+      "has_cfg_slider": true,
+      "tags": [],
+      "reliability_tier": "High Confidence",
+      "u_flow": 0.1672,
+      "u_img": 0.0658,
+      "snr_splithalf": 0.619,
+      "vitl14_cos": 0.6236,
+      "pixcorr64": -0.1423,
+      "ssim": 0.222,
+      "nearest_train_cos": 0.8556,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00074_face_mask",
+            "score": 0.1323
+          },
+          {
+            "concept": "00020_bottle_opener",
+            "score": 0.1228
+          },
+          {
+            "concept": "00047_coconut",
+            "score": 0.1101
+          },
+          {
+            "concept": "00099_ice_pack",
+            "score": 0.11
+          },
+          {
+            "concept": "00165_sled",
+            "score": 0.1099
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00055_crepe",
+            "score": 0.1557
+          },
+          {
+            "concept": "00018_bok_choy",
+            "score": 0.1392
+          },
+          {
+            "concept": "00051_cordon_bleu",
+            "score": 0.1294
+          },
+          {
+            "concept": "00123_omelet",
+            "score": 0.1282
+          },
+          {
+            "concept": "00147_radish",
+            "score": 0.1243
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00098_ice_cube",
+            "score": 0.1345
+          },
+          {
+            "concept": "00051_cordon_bleu",
+            "score": 0.133
+          },
+          {
+            "concept": "00011_batter",
+            "score": 0.1316
+          },
+          {
+            "concept": "00055_crepe",
+            "score": 0.1268
+          },
+          {
+            "concept": "00156_sandpaper",
+            "score": 0.1202
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00055_crepe",
+            "score": 0.1613
+          },
+          {
+            "concept": "00051_cordon_bleu",
+            "score": 0.1344
+          },
+          {
+            "concept": "00123_omelet",
+            "score": 0.1244
+          },
+          {
+            "concept": "00098_ice_cube",
+            "score": 0.1242
+          },
+          {
+            "concept": "00011_batter",
+            "score": 0.1203
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 10,
+      "test_idx": 51,
+      "concept": "00052_coverall",
+      "folder": "trial_051_00052_coverall",
+      "has_cfg_slider": true,
+      "tags": [
+        "Showcase Hits"
+      ],
+      "reliability_tier": "Moderate",
+      "u_flow": 0.1709,
+      "u_img": 0.079,
+      "snr_splithalf": 0.622,
+      "vitl14_cos": 0.6516,
+      "pixcorr64": -0.0971,
+      "ssim": 0.1068,
+      "nearest_train_cos": 0.6859,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00103_kettle",
+            "score": 0.1367
+          },
+          {
+            "concept": "00083_glove",
+            "score": 0.1306
+          },
+          {
+            "concept": "00007_basil",
+            "score": 0.1201
+          },
+          {
+            "concept": "00197_wheelchair",
+            "score": 0.1198
+          },
+          {
+            "concept": "00147_radish",
+            "score": 0.1142
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00052_coverall",
+            "score": 0.1533
+          },
+          {
+            "concept": "00104_kneepad",
+            "score": 0.1177
+          },
+          {
+            "concept": "00176_suit",
+            "score": 0.1171
+          },
+          {
+            "concept": "00128_pajamas",
+            "score": 0.1089
+          },
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.1035
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00052_coverall",
+            "score": 0.1387
+          },
+          {
+            "concept": "00104_kneepad",
+            "score": 0.1267
+          },
+          {
+            "concept": "00176_suit",
+            "score": 0.1227
+          },
+          {
+            "concept": "00128_pajamas",
+            "score": 0.1178
+          },
+          {
+            "concept": "00037_chaps",
+            "score": 0.1174
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00052_coverall",
+            "score": 0.143
+          },
+          {
+            "concept": "00176_suit",
+            "score": 0.1282
+          },
+          {
+            "concept": "00104_kneepad",
+            "score": 0.1263
+          },
+          {
+            "concept": "00128_pajamas",
+            "score": 0.1174
+          },
+          {
+            "concept": "00189_tube_top",
+            "score": 0.1063
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 11,
+      "test_idx": 56,
+      "concept": "00057_croissant",
+      "folder": "trial_056_00057_croissant",
+      "has_cfg_slider": true,
+      "tags": [],
+      "reliability_tier": "High Confidence",
+      "u_flow": 0.1286,
+      "u_img": 0.0431,
+      "snr_splithalf": 0.563,
+      "vitl14_cos": 0.6401,
+      "pixcorr64": 0.1835,
+      "ssim": 0.1484,
+      "nearest_train_cos": 0.8417,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00180_tape_recorder",
+            "score": 0.1299
+          },
+          {
+            "concept": "00049_coffeemaker",
+            "score": 0.1273
+          },
+          {
+            "concept": "00084_golf_cart",
+            "score": 0.1263
+          },
+          {
+            "concept": "00115_minivan",
+            "score": 0.1243
+          },
+          {
+            "concept": "00090_grenade",
+            "score": 0.1225
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00057_croissant",
+            "score": 0.1644
+          },
+          {
+            "concept": "00157_sausage",
+            "score": 0.1513
+          },
+          {
+            "concept": "00051_cordon_bleu",
+            "score": 0.1487
+          },
+          {
+            "concept": "00027_bun",
+            "score": 0.1483
+          },
+          {
+            "concept": "00195_walnut",
+            "score": 0.1435
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00057_croissant",
+            "score": 0.1752
+          },
+          {
+            "concept": "00029_calamari",
+            "score": 0.1667
+          },
+          {
+            "concept": "00195_walnut",
+            "score": 0.1488
+          },
+          {
+            "concept": "00050_cookie",
+            "score": 0.1461
+          },
+          {
+            "concept": "00032_cashew",
+            "score": 0.137
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00057_croissant",
+            "score": 0.1852
+          },
+          {
+            "concept": "00195_walnut",
+            "score": 0.1675
+          },
+          {
+            "concept": "00050_cookie",
+            "score": 0.1576
+          },
+          {
+            "concept": "00029_calamari",
+            "score": 0.1534
+          },
+          {
+            "concept": "00032_cashew",
+            "score": 0.1364
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 12,
+      "test_idx": 62,
+      "concept": "00063_dalmatian",
+      "folder": "trial_062_00063_dalmatian",
+      "has_cfg_slider": true,
+      "tags": [],
+      "reliability_tier": "Moderate",
+      "u_flow": 0.175,
+      "u_img": 0.0853,
+      "snr_splithalf": 0.687,
+      "vitl14_cos": 0.6064,
+      "pixcorr64": 0.1911,
+      "ssim": 0.2821,
+      "nearest_train_cos": 0.7195,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.1552
+          },
+          {
+            "concept": "00189_tube_top",
+            "score": 0.1338
+          },
+          {
+            "concept": "00151_robot",
+            "score": 0.1252
+          },
+          {
+            "concept": "00062_dagger",
+            "score": 0.1246
+          },
+          {
+            "concept": "00096_hoodie",
+            "score": 0.119
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.1781
+          },
+          {
+            "concept": "00014_bike",
+            "score": 0.166
+          },
+          {
+            "concept": "00062_dagger",
+            "score": 0.1563
+          },
+          {
+            "concept": "00191_unicycle",
+            "score": 0.1457
+          },
+          {
+            "concept": "00069_eagle",
+            "score": 0.1439
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.1968
+          },
+          {
+            "concept": "00033_cat",
+            "score": 0.1583
+          },
+          {
+            "concept": "00133_pheasant",
+            "score": 0.148
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.1468
+          },
+          {
+            "concept": "00014_bike",
+            "score": 0.1433
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.1928
+          },
+          {
+            "concept": "00033_cat",
+            "score": 0.1682
+          },
+          {
+            "concept": "00069_eagle",
+            "score": 0.1547
+          },
+          {
+            "concept": "00088_gorilla",
+            "score": 0.1421
+          },
+          {
+            "concept": "00137_piglet",
+            "score": 0.1412
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 13,
+      "test_idx": 71,
+      "concept": "00072_elephant",
+      "folder": "trial_071_00072_elephant",
+      "has_cfg_slider": true,
+      "tags": [],
+      "reliability_tier": "High Confidence",
+      "u_flow": 0.1519,
+      "u_img": 0.0685,
+      "snr_splithalf": 0.47,
+      "vitl14_cos": 0.6177,
+      "pixcorr64": 0.0757,
+      "ssim": 0.4059,
+      "nearest_train_cos": 0.7817,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00072_elephant",
+            "score": 0.1607
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.1593
+          },
+          {
+            "concept": "00058_crow",
+            "score": 0.1592
+          },
+          {
+            "concept": "00002_antelope",
+            "score": 0.1536
+          },
+          {
+            "concept": "00142_possum",
+            "score": 0.1512
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00002_antelope",
+            "score": 0.2082
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.1697
+          },
+          {
+            "concept": "00127_ostrich",
+            "score": 0.1692
+          },
+          {
+            "concept": "00058_crow",
+            "score": 0.1679
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.1549
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00002_antelope",
+            "score": 0.1928
+          },
+          {
+            "concept": "00137_piglet",
+            "score": 0.1676
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.157
+          },
+          {
+            "concept": "00072_elephant",
+            "score": 0.1543
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.1504
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00002_antelope",
+            "score": 0.2079
+          },
+          {
+            "concept": "00137_piglet",
+            "score": 0.1709
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.1686
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.1528
+          },
+          {
+            "concept": "00072_elephant",
+            "score": 0.151
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 14,
+      "test_idx": 74,
+      "concept": "00075_ferry",
+      "folder": "trial_074_00075_ferry",
+      "has_cfg_slider": true,
+      "tags": [
+        "Honest Failures",
+        "High Uncertainty"
+      ],
+      "reliability_tier": "Low Confidence",
+      "u_flow": 0.1978,
+      "u_img": 0.131,
+      "snr_splithalf": 0.503,
+      "vitl14_cos": 0.4653,
+      "pixcorr64": 0.2225,
+      "ssim": 0.372,
+      "nearest_train_cos": 0.6666,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00099_ice_pack",
+            "score": 0.159
+          },
+          {
+            "concept": "00074_face_mask",
+            "score": 0.1308
+          },
+          {
+            "concept": "00139_pocketknife",
+            "score": 0.1211
+          },
+          {
+            "concept": "00115_minivan",
+            "score": 0.1143
+          },
+          {
+            "concept": "00154_sailboat",
+            "score": 0.1137
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00075_ferry",
+            "score": 0.1404
+          },
+          {
+            "concept": "00085_gondola",
+            "score": 0.1248
+          },
+          {
+            "concept": "00154_sailboat",
+            "score": 0.1205
+          },
+          {
+            "concept": "00196_wheat",
+            "score": 0.1146
+          },
+          {
+            "concept": "00001_aircraft_carrier",
+            "score": 0.1133
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00064_dessert",
+            "score": 0.1435
+          },
+          {
+            "concept": "00060_crumb",
+            "score": 0.126
+          },
+          {
+            "concept": "00085_gondola",
+            "score": 0.112
+          },
+          {
+            "concept": "00075_ferry",
+            "score": 0.1091
+          },
+          {
+            "concept": "00154_sailboat",
+            "score": 0.1003
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00064_dessert",
+            "score": 0.1275
+          },
+          {
+            "concept": "00049_coffeemaker",
+            "score": 0.1235
+          },
+          {
+            "concept": "00075_ferry",
+            "score": 0.1172
+          },
+          {
+            "concept": "00192_vise",
+            "score": 0.1128
+          },
+          {
+            "concept": "00009_bassoon",
+            "score": 0.1081
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 15,
+      "test_idx": 83,
+      "concept": "00084_golf_cart",
+      "folder": "trial_083_00084_golf_cart",
+      "has_cfg_slider": true,
+      "tags": [
+        "High Uncertainty"
+      ],
+      "reliability_tier": "Low Confidence",
+      "u_flow": 0.1767,
+      "u_img": 0.1332,
+      "snr_splithalf": 0.612,
+      "vitl14_cos": 0.5658,
+      "pixcorr64": -0.039,
+      "ssim": 0.1142,
+      "nearest_train_cos": 0.7058,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00160_scooter",
+            "score": 0.1393
+          },
+          {
+            "concept": "00067_drum",
+            "score": 0.1382
+          },
+          {
+            "concept": "00103_kettle",
+            "score": 0.1161
+          },
+          {
+            "concept": "00167_slide",
+            "score": 0.1146
+          },
+          {
+            "concept": "00166_sleeping_bag",
+            "score": 0.1143
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00025_buggy",
+            "score": 0.1172
+          },
+          {
+            "concept": "00104_kneepad",
+            "score": 0.1144
+          },
+          {
+            "concept": "00151_robot",
+            "score": 0.1126
+          },
+          {
+            "concept": "00062_dagger",
+            "score": 0.1107
+          },
+          {
+            "concept": "00088_gorilla",
+            "score": 0.1088
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00104_kneepad",
+            "score": 0.1343
+          },
+          {
+            "concept": "00167_slide",
+            "score": 0.1288
+          },
+          {
+            "concept": "00099_ice_pack",
+            "score": 0.1145
+          },
+          {
+            "concept": "00155_sandal",
+            "score": 0.0941
+          },
+          {
+            "concept": "00006_baseball_bat",
+            "score": 0.0927
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00167_slide",
+            "score": 0.1149
+          },
+          {
+            "concept": "00104_kneepad",
+            "score": 0.1125
+          },
+          {
+            "concept": "00191_unicycle",
+            "score": 0.0877
+          },
+          {
+            "concept": "00114_metal_detector",
+            "score": 0.085
+          },
+          {
+            "concept": "00099_ice_pack",
+            "score": 0.0831
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 16,
+      "test_idx": 90,
+      "concept": "00091_hamburger",
+      "folder": "trial_090_00091_hamburger",
+      "has_cfg_slider": false,
+      "tags": [
+        "Showcase Hits"
+      ],
+      "reliability_tier": "High Confidence",
+      "u_flow": 0.1541,
+      "u_img": 0.0701,
+      "snr_splithalf": 0.62,
+      "vitl14_cos": 0.7098,
+      "pixcorr64": 0.3348,
+      "ssim": 0.1758,
+      "nearest_train_cos": 0.7758,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00007_basil",
+            "score": 0.1671
+          },
+          {
+            "concept": "00109_lettuce",
+            "score": 0.1411
+          },
+          {
+            "concept": "00032_cashew",
+            "score": 0.1392
+          },
+          {
+            "concept": "00057_croissant",
+            "score": 0.131
+          },
+          {
+            "concept": "00064_dessert",
+            "score": 0.13
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00007_basil",
+            "score": 0.1408
+          },
+          {
+            "concept": "00057_croissant",
+            "score": 0.1379
+          },
+          {
+            "concept": "00157_sausage",
+            "score": 0.1341
+          },
+          {
+            "concept": "00091_hamburger",
+            "score": 0.1335
+          },
+          {
+            "concept": "00174_strawberry",
+            "score": 0.133
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.1569
+          },
+          {
+            "concept": "00050_cookie",
+            "score": 0.1517
+          },
+          {
+            "concept": "00029_calamari",
+            "score": 0.1328
+          },
+          {
+            "concept": "00057_croissant",
+            "score": 0.1314
+          },
+          {
+            "concept": "00195_walnut",
+            "score": 0.1235
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00057_croissant",
+            "score": 0.1532
+          },
+          {
+            "concept": "00050_cookie",
+            "score": 0.1503
+          },
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.1452
+          },
+          {
+            "concept": "00029_calamari",
+            "score": 0.1422
+          },
+          {
+            "concept": "00051_cordon_bleu",
+            "score": 0.1415
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 17,
+      "test_idx": 92,
+      "concept": "00093_handbrake",
+      "folder": "trial_092_00093_handbrake",
+      "has_cfg_slider": false,
+      "tags": [
+        "Showcase Hits"
+      ],
+      "reliability_tier": "High Confidence",
+      "u_flow": 0.178,
+      "u_img": 0.0753,
+      "snr_splithalf": 0.41,
+      "vitl14_cos": 0.6667,
+      "pixcorr64": 0.0742,
+      "ssim": 0.3885,
+      "nearest_train_cos": 0.7862,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00093_handbrake",
+            "score": 0.1365
+          },
+          {
+            "concept": "00181_television",
+            "score": 0.1292
+          },
+          {
+            "concept": "00185_tongs",
+            "score": 0.1258
+          },
+          {
+            "concept": "00175_submarine",
+            "score": 0.1224
+          },
+          {
+            "concept": "00009_bassoon",
+            "score": 0.1221
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00093_handbrake",
+            "score": 0.1545
+          },
+          {
+            "concept": "00066_dreidel",
+            "score": 0.1235
+          },
+          {
+            "concept": "00173_stethoscope",
+            "score": 0.1218
+          },
+          {
+            "concept": "00021_brace",
+            "score": 0.1212
+          },
+          {
+            "concept": "00200_wok",
+            "score": 0.1209
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00093_handbrake",
+            "score": 0.1744
+          },
+          {
+            "concept": "00003_backscratcher",
+            "score": 0.1389
+          },
+          {
+            "concept": "00042_chopsticks",
+            "score": 0.1376
+          },
+          {
+            "concept": "00010_baton4",
+            "score": 0.1373
+          },
+          {
+            "concept": "00185_tongs",
+            "score": 0.1366
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00093_handbrake",
+            "score": 0.1822
+          },
+          {
+            "concept": "00185_tongs",
+            "score": 0.1262
+          },
+          {
+            "concept": "00042_chopsticks",
+            "score": 0.1219
+          },
+          {
+            "concept": "00173_stethoscope",
+            "score": 0.116
+          },
+          {
+            "concept": "00200_wok",
+            "score": 0.1153
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 18,
+      "test_idx": 93,
+      "concept": "00094_headscarf",
+      "folder": "trial_093_00094_headscarf",
+      "has_cfg_slider": false,
+      "tags": [],
+      "reliability_tier": "Moderate",
+      "u_flow": 0.1935,
+      "u_img": 0.1038,
+      "snr_splithalf": 0.629,
+      "vitl14_cos": 0.6441,
+      "pixcorr64": 0.2165,
+      "ssim": 0.5009,
+      "nearest_train_cos": 0.6873,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00095_highchair",
+            "score": 0.146
+          },
+          {
+            "concept": "00090_grenade",
+            "score": 0.1413
+          },
+          {
+            "concept": "00117_mosquito",
+            "score": 0.1259
+          },
+          {
+            "concept": "00183_tick",
+            "score": 0.1233
+          },
+          {
+            "concept": "00107_lampshade",
+            "score": 0.1174
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00094_headscarf",
+            "score": 0.2098
+          },
+          {
+            "concept": "00118_muff",
+            "score": 0.1243
+          },
+          {
+            "concept": "00019_bonnet",
+            "score": 0.1198
+          },
+          {
+            "concept": "00053_crab",
+            "score": 0.1088
+          },
+          {
+            "concept": "00182_tiara",
+            "score": 0.1081
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00094_headscarf",
+            "score": 0.1986
+          },
+          {
+            "concept": "00189_tube_top",
+            "score": 0.1289
+          },
+          {
+            "concept": "00019_bonnet",
+            "score": 0.109
+          },
+          {
+            "concept": "00144_pug",
+            "score": 0.1028
+          },
+          {
+            "concept": "00182_tiara",
+            "score": 0.0994
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00094_headscarf",
+            "score": 0.2112
+          },
+          {
+            "concept": "00019_bonnet",
+            "score": 0.1405
+          },
+          {
+            "concept": "00189_tube_top",
+            "score": 0.1247
+          },
+          {
+            "concept": "00144_pug",
+            "score": 0.119
+          },
+          {
+            "concept": "00053_crab",
+            "score": 0.1043
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 19,
+      "test_idx": 103,
+      "concept": "00104_kneepad",
+      "folder": "trial_103_00104_kneepad",
+      "has_cfg_slider": false,
+      "tags": [],
+      "reliability_tier": "Moderate",
+      "u_flow": 0.1707,
+      "u_img": 0.0808,
+      "snr_splithalf": 0.708,
+      "vitl14_cos": 0.5584,
+      "pixcorr64": 0.1106,
+      "ssim": 0.104,
+      "nearest_train_cos": 0.7917,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00052_coverall",
+            "score": 0.1409
+          },
+          {
+            "concept": "00037_chaps",
+            "score": 0.1335
+          },
+          {
+            "concept": "00104_kneepad",
+            "score": 0.1291
+          },
+          {
+            "concept": "00176_suit",
+            "score": 0.1166
+          },
+          {
+            "concept": "00151_robot",
+            "score": 0.1063
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00083_glove",
+            "score": 0.1685
+          },
+          {
+            "concept": "00104_kneepad",
+            "score": 0.1527
+          },
+          {
+            "concept": "00052_coverall",
+            "score": 0.1463
+          },
+          {
+            "concept": "00138_pocket",
+            "score": 0.1378
+          },
+          {
+            "concept": "00045_coat",
+            "score": 0.1375
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00037_chaps",
+            "score": 0.1877
+          },
+          {
+            "concept": "00104_kneepad",
+            "score": 0.1655
+          },
+          {
+            "concept": "00189_tube_top",
+            "score": 0.1574
+          },
+          {
+            "concept": "00052_coverall",
+            "score": 0.1289
+          },
+          {
+            "concept": "00083_glove",
+            "score": 0.1228
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00189_tube_top",
+            "score": 0.1826
+          },
+          {
+            "concept": "00037_chaps",
+            "score": 0.1768
+          },
+          {
+            "concept": "00104_kneepad",
+            "score": 0.1661
+          },
+          {
+            "concept": "00138_pocket",
+            "score": 0.1489
+          },
+          {
+            "concept": "00083_glove",
+            "score": 0.1282
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 20,
+      "test_idx": 104,
+      "concept": "00105_ladle",
+      "folder": "trial_104_00105_ladle",
+      "has_cfg_slider": false,
+      "tags": [
+        "Showcase Hits"
+      ],
+      "reliability_tier": "Moderate",
+      "u_flow": 0.1467,
+      "u_img": 0.0817,
+      "snr_splithalf": 0.467,
+      "vitl14_cos": 0.6768,
+      "pixcorr64": 0.2599,
+      "ssim": 0.5315,
+      "nearest_train_cos": 0.7736,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00010_baton4",
+            "score": 0.1621
+          },
+          {
+            "concept": "00026_bullet",
+            "score": 0.1525
+          },
+          {
+            "concept": "00066_dreidel",
+            "score": 0.1501
+          },
+          {
+            "concept": "00093_handbrake",
+            "score": 0.1387
+          },
+          {
+            "concept": "00178_table",
+            "score": 0.1294
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00026_bullet",
+            "score": 0.151
+          },
+          {
+            "concept": "00098_ice_cube",
+            "score": 0.1384
+          },
+          {
+            "concept": "00010_baton4",
+            "score": 0.1369
+          },
+          {
+            "concept": "00066_dreidel",
+            "score": 0.1326
+          },
+          {
+            "concept": "00016_blowtorch",
+            "score": 0.132
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00178_table",
+            "score": 0.1746
+          },
+          {
+            "concept": "00044_cleaver",
+            "score": 0.1504
+          },
+          {
+            "concept": "00170_spatula",
+            "score": 0.1492
+          },
+          {
+            "concept": "00105_ladle",
+            "score": 0.1399
+          },
+          {
+            "concept": "00066_dreidel",
+            "score": 0.1316
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00044_cleaver",
+            "score": 0.1863
+          },
+          {
+            "concept": "00066_dreidel",
+            "score": 0.1673
+          },
+          {
+            "concept": "00105_ladle",
+            "score": 0.1549
+          },
+          {
+            "concept": "00170_spatula",
+            "score": 0.154
+          },
+          {
+            "concept": "00178_table",
+            "score": 0.1521
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 21,
+      "test_idx": 107,
+      "concept": "00108_laundry_basket",
+      "folder": "trial_107_00108_laundry_basket",
+      "has_cfg_slider": false,
+      "tags": [
+        "Honest Failures",
+        "High Uncertainty"
+      ],
+      "reliability_tier": "Low Confidence",
+      "u_flow": 0.2123,
+      "u_img": 0.106,
+      "snr_splithalf": 0.566,
+      "vitl14_cos": 0.5281,
+      "pixcorr64": -0.1709,
+      "ssim": 0.17,
+      "nearest_train_cos": 0.6829,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00035_cd_player",
+            "score": 0.14
+          },
+          {
+            "concept": "00062_dagger",
+            "score": 0.1099
+          },
+          {
+            "concept": "00116_modem",
+            "score": 0.1091
+          },
+          {
+            "concept": "00132_pepper1",
+            "score": 0.1087
+          },
+          {
+            "concept": "00074_face_mask",
+            "score": 0.1081
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00096_hoodie",
+            "score": 0.1391
+          },
+          {
+            "concept": "00160_scooter",
+            "score": 0.122
+          },
+          {
+            "concept": "00060_crumb",
+            "score": 0.1177
+          },
+          {
+            "concept": "00035_cd_player",
+            "score": 0.1166
+          },
+          {
+            "concept": "00078_fork",
+            "score": 0.1124
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00102_jukebox",
+            "score": 0.1255
+          },
+          {
+            "concept": "00084_golf_cart",
+            "score": 0.1158
+          },
+          {
+            "concept": "00180_tape_recorder",
+            "score": 0.1091
+          },
+          {
+            "concept": "00035_cd_player",
+            "score": 0.0975
+          },
+          {
+            "concept": "00049_coffeemaker",
+            "score": 0.0963
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00084_golf_cart",
+            "score": 0.1328
+          },
+          {
+            "concept": "00102_jukebox",
+            "score": 0.1255
+          },
+          {
+            "concept": "00132_pepper1",
+            "score": 0.1063
+          },
+          {
+            "concept": "00049_coffeemaker",
+            "score": 0.1039
+          },
+          {
+            "concept": "00180_tape_recorder",
+            "score": 0.103
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 22,
+      "test_idx": 110,
+      "concept": "00111_manatee",
+      "folder": "trial_110_00111_manatee",
+      "has_cfg_slider": false,
+      "tags": [],
+      "reliability_tier": "Moderate",
+      "u_flow": 0.158,
+      "u_img": 0.0903,
+      "snr_splithalf": 0.519,
+      "vitl14_cos": 0.5624,
+      "pixcorr64": -0.0158,
+      "ssim": 0.3324,
+      "nearest_train_cos": 0.7311,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00072_elephant",
+            "score": 0.147
+          },
+          {
+            "concept": "00045_coat",
+            "score": 0.1417
+          },
+          {
+            "concept": "00136_pigeon",
+            "score": 0.1361
+          },
+          {
+            "concept": "00121_nightstand",
+            "score": 0.1324
+          },
+          {
+            "concept": "00142_possum",
+            "score": 0.129
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00161_seagull",
+            "score": 0.1687
+          },
+          {
+            "concept": "00058_crow",
+            "score": 0.1637
+          },
+          {
+            "concept": "00129_panther",
+            "score": 0.1608
+          },
+          {
+            "concept": "00088_gorilla",
+            "score": 0.1509
+          },
+          {
+            "concept": "00127_ostrich",
+            "score": 0.1485
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00111_manatee",
+            "score": 0.1844
+          },
+          {
+            "concept": "00161_seagull",
+            "score": 0.1547
+          },
+          {
+            "concept": "00088_gorilla",
+            "score": 0.1526
+          },
+          {
+            "concept": "00058_crow",
+            "score": 0.1474
+          },
+          {
+            "concept": "00127_ostrich",
+            "score": 0.1438
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00111_manatee",
+            "score": 0.1892
+          },
+          {
+            "concept": "00088_gorilla",
+            "score": 0.1604
+          },
+          {
+            "concept": "00161_seagull",
+            "score": 0.1556
+          },
+          {
+            "concept": "00058_crow",
+            "score": 0.1549
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.1457
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 23,
+      "test_idx": 112,
+      "concept": "00113_meatloaf",
+      "folder": "trial_112_00113_meatloaf",
+      "has_cfg_slider": false,
+      "tags": [],
+      "reliability_tier": "High Confidence",
+      "u_flow": 0.1585,
+      "u_img": 0.0776,
+      "snr_splithalf": 0.652,
+      "vitl14_cos": 0.6023,
+      "pixcorr64": 0.1574,
+      "ssim": 0.0544,
+      "nearest_train_cos": 0.7577,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.1886
+          },
+          {
+            "concept": "00050_cookie",
+            "score": 0.1476
+          },
+          {
+            "concept": "00163_seed",
+            "score": 0.1409
+          },
+          {
+            "concept": "00132_pepper1",
+            "score": 0.1296
+          },
+          {
+            "concept": "00029_calamari",
+            "score": 0.1264
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.1686
+          },
+          {
+            "concept": "00163_seed",
+            "score": 0.1649
+          },
+          {
+            "concept": "00132_pepper1",
+            "score": 0.1303
+          },
+          {
+            "concept": "00029_calamari",
+            "score": 0.1257
+          },
+          {
+            "concept": "00055_crepe",
+            "score": 0.1095
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.2097
+          },
+          {
+            "concept": "00055_crepe",
+            "score": 0.1982
+          },
+          {
+            "concept": "00163_seed",
+            "score": 0.1838
+          },
+          {
+            "concept": "00123_omelet",
+            "score": 0.172
+          },
+          {
+            "concept": "00050_cookie",
+            "score": 0.1638
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.2125
+          },
+          {
+            "concept": "00055_crepe",
+            "score": 0.1947
+          },
+          {
+            "concept": "00163_seed",
+            "score": 0.1703
+          },
+          {
+            "concept": "00050_cookie",
+            "score": 0.1693
+          },
+          {
+            "concept": "00029_calamari",
+            "score": 0.1611
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 24,
+      "test_idx": 116,
+      "concept": "00117_mosquito",
+      "folder": "trial_116_00117_mosquito",
+      "has_cfg_slider": false,
+      "tags": [
+        "Honest Failures"
+      ],
+      "reliability_tier": "Moderate",
+      "u_flow": 0.1659,
+      "u_img": 0.0809,
+      "snr_splithalf": 0.649,
+      "vitl14_cos": 0.5452,
+      "pixcorr64": 0.0327,
+      "ssim": 0.6498,
+      "nearest_train_cos": 0.837,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00096_hoodie",
+            "score": 0.1191
+          },
+          {
+            "concept": "00062_dagger",
+            "score": 0.1172
+          },
+          {
+            "concept": "00086_goose",
+            "score": 0.1116
+          },
+          {
+            "concept": "00076_flamingo",
+            "score": 0.1113
+          },
+          {
+            "concept": "00117_mosquito",
+            "score": 0.1096
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00191_unicycle",
+            "score": 0.1313
+          },
+          {
+            "concept": "00117_mosquito",
+            "score": 0.1309
+          },
+          {
+            "concept": "00014_bike",
+            "score": 0.13
+          },
+          {
+            "concept": "00145_punch2",
+            "score": 0.1296
+          },
+          {
+            "concept": "00062_dagger",
+            "score": 0.1263
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00062_dagger",
+            "score": 0.1346
+          },
+          {
+            "concept": "00117_mosquito",
+            "score": 0.1297
+          },
+          {
+            "concept": "00197_wheelchair",
+            "score": 0.129
+          },
+          {
+            "concept": "00145_punch2",
+            "score": 0.1281
+          },
+          {
+            "concept": "00046_cobra",
+            "score": 0.1214
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00062_dagger",
+            "score": 0.138
+          },
+          {
+            "concept": "00117_mosquito",
+            "score": 0.1354
+          },
+          {
+            "concept": "00069_eagle",
+            "score": 0.1329
+          },
+          {
+            "concept": "00136_pigeon",
+            "score": 0.13
+          },
+          {
+            "concept": "00197_wheelchair",
+            "score": 0.1278
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 25,
+      "test_idx": 124,
+      "concept": "00125_orange",
+      "folder": "trial_124_00125_orange",
+      "has_cfg_slider": false,
+      "tags": [
+        "Showcase Hits",
+        "High Uncertainty"
+      ],
+      "reliability_tier": "Low Confidence",
+      "u_flow": 0.1442,
+      "u_img": 0.1101,
+      "snr_splithalf": 0.602,
+      "vitl14_cos": 0.702,
+      "pixcorr64": 0.407,
+      "ssim": 0.2809,
+      "nearest_train_cos": 0.7841,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00090_grenade",
+            "score": 0.1421
+          },
+          {
+            "concept": "00008_basketball",
+            "score": 0.1269
+          },
+          {
+            "concept": "00124_onion",
+            "score": 0.1261
+          },
+          {
+            "concept": "00058_crow",
+            "score": 0.1224
+          },
+          {
+            "concept": "00073_espresso",
+            "score": 0.1197
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00125_orange",
+            "score": 0.1882
+          },
+          {
+            "concept": "00027_bun",
+            "score": 0.1466
+          },
+          {
+            "concept": "00184_tomato_sauce",
+            "score": 0.1324
+          },
+          {
+            "concept": "00135_pie",
+            "score": 0.1295
+          },
+          {
+            "concept": "00163_seed",
+            "score": 0.1134
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00125_orange",
+            "score": 0.1881
+          },
+          {
+            "concept": "00027_bun",
+            "score": 0.1467
+          },
+          {
+            "concept": "00163_seed",
+            "score": 0.1253
+          },
+          {
+            "concept": "00152_rooster",
+            "score": 0.1241
+          },
+          {
+            "concept": "00199_wine",
+            "score": 0.1222
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00125_orange",
+            "score": 0.1874
+          },
+          {
+            "concept": "00027_bun",
+            "score": 0.1513
+          },
+          {
+            "concept": "00163_seed",
+            "score": 0.1352
+          },
+          {
+            "concept": "00008_basketball",
+            "score": 0.1213
+          },
+          {
+            "concept": "00101_jelly_bean",
+            "score": 0.1188
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 26,
+      "test_idx": 126,
+      "concept": "00127_ostrich",
+      "folder": "trial_126_00127_ostrich",
+      "has_cfg_slider": false,
+      "tags": [
+        "High Uncertainty"
+      ],
+      "reliability_tier": "Low Confidence",
+      "u_flow": 0.1696,
+      "u_img": 0.1041,
+      "snr_splithalf": 0.603,
+      "vitl14_cos": 0.6105,
+      "pixcorr64": 0.0615,
+      "ssim": 0.4698,
+      "nearest_train_cos": 0.6968,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00185_tongs",
+            "score": 0.1426
+          },
+          {
+            "concept": "00168_slingshot",
+            "score": 0.142
+          },
+          {
+            "concept": "00055_crepe",
+            "score": 0.1381
+          },
+          {
+            "concept": "00021_brace",
+            "score": 0.1352
+          },
+          {
+            "concept": "00048_coffee_bean",
+            "score": 0.1327
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00002_antelope",
+            "score": 0.137
+          },
+          {
+            "concept": "00175_submarine",
+            "score": 0.1361
+          },
+          {
+            "concept": "00066_dreidel",
+            "score": 0.1349
+          },
+          {
+            "concept": "00089_grasshopper",
+            "score": 0.1205
+          },
+          {
+            "concept": "00010_baton4",
+            "score": 0.1185
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00161_seagull",
+            "score": 0.1777
+          },
+          {
+            "concept": "00127_ostrich",
+            "score": 0.1592
+          },
+          {
+            "concept": "00002_antelope",
+            "score": 0.1576
+          },
+          {
+            "concept": "00014_bike",
+            "score": 0.1547
+          },
+          {
+            "concept": "00053_crab",
+            "score": 0.1521
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00161_seagull",
+            "score": 0.1978
+          },
+          {
+            "concept": "00127_ostrich",
+            "score": 0.1758
+          },
+          {
+            "concept": "00058_crow",
+            "score": 0.1704
+          },
+          {
+            "concept": "00089_grasshopper",
+            "score": 0.1559
+          },
+          {
+            "concept": "00152_rooster",
+            "score": 0.1546
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 27,
+      "test_idx": 132,
+      "concept": "00133_pheasant",
+      "folder": "trial_132_00133_pheasant",
+      "has_cfg_slider": false,
+      "tags": [],
+      "reliability_tier": "High Confidence",
+      "u_flow": 0.147,
+      "u_img": 0.0549,
+      "snr_splithalf": 0.656,
+      "vitl14_cos": 0.6104,
+      "pixcorr64": 0.3233,
+      "ssim": 0.3178,
+      "nearest_train_cos": 0.735,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00058_crow",
+            "score": 0.1902
+          },
+          {
+            "concept": "00002_antelope",
+            "score": 0.1785
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.1711
+          },
+          {
+            "concept": "00152_rooster",
+            "score": 0.1506
+          },
+          {
+            "concept": "00133_pheasant",
+            "score": 0.1503
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00133_pheasant",
+            "score": 0.1568
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.1519
+          },
+          {
+            "concept": "00161_seagull",
+            "score": 0.1428
+          },
+          {
+            "concept": "00012_beaver",
+            "score": 0.1411
+          },
+          {
+            "concept": "00152_rooster",
+            "score": 0.1365
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00033_cat",
+            "score": 0.191
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.176
+          },
+          {
+            "concept": "00133_pheasant",
+            "score": 0.1745
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.1547
+          },
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.1544
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00033_cat",
+            "score": 0.1916
+          },
+          {
+            "concept": "00133_pheasant",
+            "score": 0.1898
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.1824
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.1629
+          },
+          {
+            "concept": "00127_ostrich",
+            "score": 0.1552
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 28,
+      "test_idx": 141,
+      "concept": "00142_possum",
+      "folder": "trial_141_00142_possum",
+      "has_cfg_slider": false,
+      "tags": [
+        "Showcase Hits"
+      ],
+      "reliability_tier": "High Confidence",
+      "u_flow": 0.1348,
+      "u_img": 0.0502,
+      "snr_splithalf": 0.554,
+      "vitl14_cos": 0.7289,
+      "pixcorr64": 0.2457,
+      "ssim": 0.3553,
+      "nearest_train_cos": 0.7609,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00142_possum",
+            "score": 0.1801
+          },
+          {
+            "concept": "00137_piglet",
+            "score": 0.1751
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.1728
+          },
+          {
+            "concept": "00106_lamb",
+            "score": 0.1665
+          },
+          {
+            "concept": "00072_elephant",
+            "score": 0.1538
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00137_piglet",
+            "score": 0.1851
+          },
+          {
+            "concept": "00087_gopher",
+            "score": 0.1682
+          },
+          {
+            "concept": "00142_possum",
+            "score": 0.1681
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.159
+          },
+          {
+            "concept": "00106_lamb",
+            "score": 0.154
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00087_gopher",
+            "score": 0.1792
+          },
+          {
+            "concept": "00137_piglet",
+            "score": 0.1766
+          },
+          {
+            "concept": "00142_possum",
+            "score": 0.162
+          },
+          {
+            "concept": "00002_antelope",
+            "score": 0.1599
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.1585
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00087_gopher",
+            "score": 0.1785
+          },
+          {
+            "concept": "00137_piglet",
+            "score": 0.1724
+          },
+          {
+            "concept": "00142_possum",
+            "score": 0.168
+          },
+          {
+            "concept": "00039_cheetah",
+            "score": 0.1677
+          },
+          {
+            "concept": "00106_lamb",
+            "score": 0.1514
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 29,
+      "test_idx": 150,
+      "concept": "00151_robot",
+      "folder": "trial_150_00151_robot",
+      "has_cfg_slider": false,
+      "tags": [],
+      "reliability_tier": "Moderate",
+      "u_flow": 0.1827,
+      "u_img": 0.0941,
+      "snr_splithalf": 0.743,
+      "vitl14_cos": 0.579,
+      "pixcorr64": 0.1454,
+      "ssim": 0.1788,
+      "nearest_train_cos": 0.7092,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00189_tube_top",
+            "score": 0.1663
+          },
+          {
+            "concept": "00128_pajamas",
+            "score": 0.1337
+          },
+          {
+            "concept": "00052_coverall",
+            "score": 0.1316
+          },
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.1301
+          },
+          {
+            "concept": "00100_jeep",
+            "score": 0.1249
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.1639
+          },
+          {
+            "concept": "00014_bike",
+            "score": 0.1474
+          },
+          {
+            "concept": "00161_seagull",
+            "score": 0.1408
+          },
+          {
+            "concept": "00100_jeep",
+            "score": 0.139
+          },
+          {
+            "concept": "00151_robot",
+            "score": 0.1383
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00151_robot",
+            "score": 0.1805
+          },
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.14
+          },
+          {
+            "concept": "00088_gorilla",
+            "score": 0.136
+          },
+          {
+            "concept": "00137_piglet",
+            "score": 0.125
+          },
+          {
+            "concept": "00129_panther",
+            "score": 0.1204
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00151_robot",
+            "score": 0.1873
+          },
+          {
+            "concept": "00137_piglet",
+            "score": 0.1338
+          },
+          {
+            "concept": "00088_gorilla",
+            "score": 0.1337
+          },
+          {
+            "concept": "00063_dalmatian",
+            "score": 0.1327
+          },
+          {
+            "concept": "00144_pug",
+            "score": 0.1274
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 30,
+      "test_idx": 152,
+      "concept": "00153_rug",
+      "folder": "trial_152_00153_rug",
+      "has_cfg_slider": false,
+      "tags": [
+        "Honest Failures",
+        "High Uncertainty"
+      ],
+      "reliability_tier": "Low Confidence",
+      "u_flow": 0.157,
+      "u_img": 0.1112,
+      "snr_splithalf": 0.697,
+      "vitl14_cos": 0.5332,
+      "pixcorr64": 0.3077,
+      "ssim": 0.0844,
+      "nearest_train_cos": 0.7256,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00083_glove",
+            "score": 0.1834
+          },
+          {
+            "concept": "00182_tiara",
+            "score": 0.1403
+          },
+          {
+            "concept": "00109_lettuce",
+            "score": 0.1359
+          },
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.1345
+          },
+          {
+            "concept": "00007_basil",
+            "score": 0.1301
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.1542
+          },
+          {
+            "concept": "00083_glove",
+            "score": 0.143
+          },
+          {
+            "concept": "00174_strawberry",
+            "score": 0.1337
+          },
+          {
+            "concept": "00102_jukebox",
+            "score": 0.1298
+          },
+          {
+            "concept": "00007_basil",
+            "score": 0.1226
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.201
+          },
+          {
+            "concept": "00184_tomato_sauce",
+            "score": 0.1588
+          },
+          {
+            "concept": "00027_bun",
+            "score": 0.1435
+          },
+          {
+            "concept": "00022_bread",
+            "score": 0.1273
+          },
+          {
+            "concept": "00157_sausage",
+            "score": 0.1237
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00113_meatloaf",
+            "score": 0.1515
+          },
+          {
+            "concept": "00163_seed",
+            "score": 0.1247
+          },
+          {
+            "concept": "00132_pepper1",
+            "score": 0.12
+          },
+          {
+            "concept": "00054_creme_brulee",
+            "score": 0.1184
+          },
+          {
+            "concept": "00184_tomato_sauce",
+            "score": 0.1121
+          }
+        ]
+      }
+    },
+    {
+      "local_idx": 31,
+      "test_idx": 157,
+      "concept": "00158_scallion",
+      "folder": "trial_157_00158_scallion",
+      "has_cfg_slider": false,
+      "tags": [],
+      "reliability_tier": "Moderate",
+      "u_flow": 0.1542,
+      "u_img": 0.0777,
+      "snr_splithalf": 0.633,
+      "vitl14_cos": 0.5697,
+      "pixcorr64": -0.0776,
+      "ssim": 0.1224,
+      "nearest_train_cos": 0.7658,
+      "top5_concepts_by_k": {
+        "k1": [
+          {
+            "concept": "00158_scallion",
+            "score": 0.1175
+          },
+          {
+            "concept": "00147_radish",
+            "score": 0.1119
+          },
+          {
+            "concept": "00015_birthday_cake",
+            "score": 0.1061
+          },
+          {
+            "concept": "00036_chain",
+            "score": 0.1026
+          },
+          {
+            "concept": "00114_metal_detector",
+            "score": 0.1022
+          }
+        ],
+        "k4": [
+          {
+            "concept": "00158_scallion",
+            "score": 0.1454
+          },
+          {
+            "concept": "00147_radish",
+            "score": 0.123
+          },
+          {
+            "concept": "00122_okra",
+            "score": 0.1214
+          },
+          {
+            "concept": "00186_tool",
+            "score": 0.1124
+          },
+          {
+            "concept": "00114_metal_detector",
+            "score": 0.1121
+          }
+        ],
+        "k16": [
+          {
+            "concept": "00138_pocket",
+            "score": 0.1469
+          },
+          {
+            "concept": "00158_scallion",
+            "score": 0.1418
+          },
+          {
+            "concept": "00083_glove",
+            "score": 0.125
+          },
+          {
+            "concept": "00147_radish",
+            "score": 0.1184
+          },
+          {
+            "concept": "00122_okra",
+            "score": 0.1115
+          }
+        ],
+        "k80": [
+          {
+            "concept": "00158_scallion",
+            "score": 0.1499
+          },
+          {
+            "concept": "00138_pocket",
+            "score": 0.1355
+          },
+          {
+            "concept": "00083_glove",
+            "score": 0.1269
+          },
+          {
+            "concept": "00147_radish",
+            "score": 0.1075
+          },
+          {
+            "concept": "00162_seaweed",
+            "score": 0.1067
+          }
+        ]
+      }
+    }
+  ]
+}

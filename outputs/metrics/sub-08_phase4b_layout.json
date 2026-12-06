@@ -1,0 +1,87 @@
+{
+  "subject": "sub-08",
+  "peak_vram_gb": 0.8146347999572754,
+  "early_window_ms": [
+    50.0,
+    250.0
+  ],
+  "early_sample_slice": [
+    50,
+    90
+  ],
+  "regressors": {
+    "visual17_ridge_direct1024": {
+      "val_latent_mse": 0.3895560294212417,
+      "val_latent_cosine": 0.44567773822263884
+    },
+    "visual17_ridge_pca256": {
+      "val_latent_mse": 0.38878394041755066,
+      "val_latent_cosine": 0.4472066705616785
+    },
+    "visual17_mlp_direct1024": {
+      "val_latent_mse": 0.3937210440635681,
+      "val_latent_cosine": 0.431845528705727
+    },
+    "visual17_mlp_pca256": {
+      "val_latent_mse": 0.38659027218818665,
+      "val_latent_cosine": 0.4456227017965312
+    },
+    "all63_ridge_direct1024": {
+      "val_latent_mse": 0.40324201868586595,
+      "val_latent_cosine": 0.41855905578495356
+    },
+    "all63_ridge_pca256": {
+      "val_latent_mse": 0.402114362853354,
+      "val_latent_cosine": 0.4210813509824924
+    },
+    "all63_mlp_direct1024": {
+      "val_latent_mse": 0.40756756067276,
+      "val_latent_cosine": 0.4074917136332238
+    },
+    "all63_mlp_pca256": {
+      "val_latent_mse": 0.3980044722557068,
+      "val_latent_cosine": 0.4240993320599263
+    }
+  },
+  "best_layout_model": {
+    "name": "visual17_mlp_pca256",
+    "channel_mode": "visual17",
+    "val_latent_mse": 0.38659027218818665,
+    "val_latent_cosine": 0.4456227017965312,
+    "sd_vae_decode_10": {
+      "pixcorr": 0.2540479234701476,
+      "ssim": 0.34124154299497605
+    },
+    "oracle_4x16x16_decode_10": {
+      "pixcorr": 0.9174620271086719,
+      "ssim": 0.6259905874729157
+    }
+  },
+  "beta_vae_64x64": {
+    "beta_0.5": {
+      "beta": 0.5,
+      "val_latent_mse": 1.7590572834014893,
+      "val_pixcorr_200": 0.27562124954942424,
+      "val_ssim_200": 0.33817927420139315,
+      "val_pixcorr_10": 0.25888781058774035,
+      "val_ssim_10": 0.37293531745672226
+    },
+    "beta_1.0": {
+      "beta": 1.0,
+      "val_latent_mse": 1.036834478378296,
+      "val_pixcorr_200": 0.2539112181929544,
+      "val_ssim_200": 0.33919246058911084,
+      "val_pixcorr_10": 0.15628199085806127,
+      "val_ssim_10": 0.37133166640996934
+    },
+    "beta_4.0": {
+      "beta": 4.0,
+      "val_latent_mse": 0.7946992516517639,
+      "val_pixcorr_200": 0.2714312780377585,
+      "val_ssim_200": 0.33990182224661114,
+      "val_pixcorr_10": 0.25455132075628994,
+      "val_ssim_10": 0.3715797424316406
+    }
+  },
+  "figure": "outputs/figures/sub-08_phase4b_layout_val.png"
+}

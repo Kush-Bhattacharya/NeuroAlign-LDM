@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" style="background:#0b0f17;font-family:system-ui,Segoe UI,sans-serif;">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <text x="36" y="44" fill="#ffffff" font-size="24" font-weight="800">NeuroAlign-LDM: Locked 200-Concept EEG-to-Image Architecture</text>
+  <text x="36" y="68" fill="#94a3b8" font-size="14">10 Subjects · Validation-Only Tuning · RTX 4050 Peak VRAM 3.93 GB · Replay of recorded, held-out data — not live decoding</text>
+  <line x1="190" y1="252" x2="220" y2="252" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
+<line x1="375" y1="252" x2="405" y2="252" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
+<line x1="580" y1="240" x2="615" y2="225" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
+<line x1="810" y1="195" x2="860" y2="125" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
+<line x1="810" y1="235" x2="860" y2="252" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
+<line x1="1045" y1="252" x2="1075" y2="252" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
+<line x1="580" y1="285" x2="615" y2="390" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
+<line x1="810" y1="348" x2="1075" y2="306" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
+<line x1="952" y1="305" x2="952" y2="355" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
+<line x1="1167" y1="320" x2="1167" y2="355" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <rect x="25" y="195" width="165" height="115" rx="10" fill="#182030" stroke="#38bdf8" stroke-width="2.2"/>
+<text x="107.5" y="219" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Stimulus Image</text>
+<text x="107.5" y="241" text-anchor="middle" fill="#cbd5e1" font-size="11.5">THINGS-EEG2 RSVP</text>
+<text x="107.5" y="256" text-anchor="middle" fill="#cbd5e1" font-size="11.5">1454/200/200 disjoint</text>
+<rect x="220" y="195" width="155" height="115" rx="10" fill="#182030" stroke="#38bdf8" stroke-width="2.2"/>
+<text x="297.5" y="219" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">63-Ch EEG</text>
+<text x="297.5" y="241" text-anchor="middle" fill="#cbd5e1" font-size="11.5">1000->200 Hz</text>
+<text x="297.5" y="256" text-anchor="middle" fill="#cbd5e1" font-size="11.5">10 subjects</text>
+<rect x="405" y="195" width="175" height="115" rx="10" fill="#182030" stroke="#38bdf8" stroke-width="2.2"/>
+<text x="492.5" y="219" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Preprocessing</text>
+<text x="492.5" y="241" text-anchor="middle" fill="#cbd5e1" font-size="11.5">FastICA (<=3) +</text>
+<text x="492.5" y="256" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Train-only MVNN</text>
+<text x="492.5" y="271" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Ceiling 0.392</text>
+<rect x="615" y="165" width="195" height="125" rx="10" fill="#182030" stroke="#a78bfa" stroke-width="2.2"/>
+<text x="712.5" y="189" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Brain-CLIP +</text>
+<text x="712.5" y="207" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Subject Adapters</text>
+<text x="712.5" y="229" text-anchor="middle" fill="#cbd5e1" font-size="11.5">0-600 ms · NCE+0.1cos</text>
+<text x="712.5" y="244" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Test Ens 44.5% Top-1</text>
+<rect x="860" y="75" width="185" height="100" rx="10" fill="#182030" stroke="#34d399" stroke-width="2.2"/>
+<text x="952.5" y="99" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Zero-Shot Retrieval</text>
+<text x="952.5" y="121" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Test k=80 (sub-08):</text>
+<text x="952.5" y="136" text-anchor="middle" fill="#cbd5e1" font-size="11.5">FT 42.0% Top-1</text>
+<text x="952.5" y="151" text-anchor="middle" fill="#cbd5e1" font-size="11.5">2-way 97.4%</text>
+<rect x="860" y="200" width="185" height="105" rx="10" fill="#182030" stroke="#fbbf24" stroke-width="2.2"/>
+<text x="952.5" y="224" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Rectified Flow Prior</text>
+<text x="952.5" y="246" text-anchor="middle" fill="#cbd5e1" font-size="11.5">sigma=0.02121</text>
+<text x="952.5" y="261" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Locked: w=1.5, n=8</text>
+<rect x="615" y="345" width="195" height="105" rx="10" fill="#182030" stroke="#38bdf8" stroke-width="2.2"/>
+<text x="712.5" y="369" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Early-EEG Layout</text>
+<text x="712.5" y="391" text-anchor="middle" fill="#cbd5e1" font-size="11.5">50-250 ms Vis-17</text>
+<text x="712.5" y="406" text-anchor="middle" fill="#cbd5e1" font-size="11.5">visual17_mlp_pca256</text>
+<text x="712.5" y="421" text-anchor="middle" fill="#cbd5e1" font-size="11.5">4x16x16 VAE latents</text>
+<rect x="1075" y="185" width="185" height="135" rx="10" fill="#182030" stroke="#34d399" stroke-width="2.2"/>
+<text x="1167.5" y="209" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">SD 1.5 + IP-Adapter</text>
+<text x="1167.5" y="227" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">+ SDEdit Recon</text>
+<text x="1167.5" y="249" text-anchor="middle" fill="#cbd5e1" font-size="11.5">w_sd=7.0, t=1.00 / 0.85</text>
+<text x="1167.5" y="264" text-anchor="middle" fill="#cbd5e1" font-size="11.5">ViT-L 2w: 80.3%</text>
+<text x="1167.5" y="279" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Dual PixCorr: 0.179</text>
+<rect x="1075" y="355" width="185" height="95" rx="10" fill="#182030" stroke="#fbbf24" stroke-width="2.2"/>
+<text x="1167.5" y="379" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Controls + BAG</text>
+<text x="1167.5" y="401" text-anchor="middle" fill="#cbd5e1" font-size="11.5">ViT-L BAG=0.613</text>
+<text x="1167.5" y="416" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Inception BAG=0.390</text>
+<rect x="860" y="355" width="185" height="95" rx="10" fill="#182030" stroke="#a78bfa" stroke-width="2.2"/>
+<text x="952.5" y="379" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Uncertainty & Bio</text>
+<text x="952.5" y="401" text-anchor="middle" fill="#cbd5e1" font-size="11.5">8-seed u_img AUROC 0.810</text>
+<text x="952.5" y="416" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Post-17/Front-6 3.33x</text>
+
+  <rect x="36" y="505" width="1208" height="150" rx="12" fill="#131924" stroke="#2c384e" stroke-width="1.5"/>
+  <text x="58" y="538" fill="#34d399" font-size="16" font-weight="800">LOCKED TEST SUMMARY (sub-08, N=200 unseen test concepts, SHA-256 verified)</text>
+  <text x="58" y="570" fill="#eef2f8" font-size="14">1. Zero-Shot Retrieval: 10-Sub Ensemble Top-1 = 31.80% (k=80) | sub-08 Ensemble = 44.50% | LOSO sub-10 = 16.50%</text>
+  <text x="58" y="598" fill="#eef2f8" font-size="14">2. Non-Circular Reconstruction: ViT-L/14 2-Way = 80.34% (Shuffled 49.41%, BAG=0.613, p=7.83e-28)</text>
+  <text x="58" y="626" fill="#eef2f8" font-size="14">3. Dual-Pathway &amp; Honesty: SDEdit (t=0.85) PixCorr64 = 0.1790 | 8-Seed u_img Failure AUROC = 0.810 | Anti-Mem Copies &gt;0.75 = 11/200</text>
+</svg>

@@ -1,0 +1,53 @@
+{
+  "cpu_logical": 24,
+  "ram_total_gb": 47.73,
+  "ram_avail_gb": 32.02,
+  "preproc_workers": 4,
+  "mne_n_jobs": 4,
+  "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "use_ram_preload": true,
+  "pin_memory": true,
+  "amp_dtype": "bfloat16",
+  "optimal_batch_size": 512,
+  "fastest_raw_batch_size": 768,
+  "samples_per_sec": 5777.3,
+  "peak_vram_gb": 0.979,
+  "batch_sweep": [
+    {
+      "batch_size": 256,
+      "samples_per_sec": 5515.5,
+      "data_wait_pct": 17.1,
+      "compute_pct": 82.9,
+      "peak_allocated_gb": 0.427,
+      "peak_reserved_gb": 0.525,
+      "within_vram_cap": true
+    },
+    {
+      "batch_size": 512,
+      "samples_per_sec": 5777.3,
+      "data_wait_pct": 18.3,
+      "compute_pct": 81.7,
+      "peak_allocated_gb": 0.785,
+      "peak_reserved_gb": 0.979,
+      "within_vram_cap": true
+    },
+    {
+      "batch_size": 768,
+      "samples_per_sec": 5813.7,
+      "data_wait_pct": 19.58,
+      "compute_pct": 80.42,
+      "peak_allocated_gb": 1.163,
+      "peak_reserved_gb": 1.459,
+      "within_vram_cap": true
+    },
+    {
+      "batch_size": 1024,
+      "samples_per_sec": 4198.9,
+      "data_wait_pct": 25.36,
+      "compute_pct": 74.64,
+      "peak_allocated_gb": 1.52,
+      "peak_reserved_gb": 1.916,
+      "within_vram_cap": true
+    }
+  ]
+}

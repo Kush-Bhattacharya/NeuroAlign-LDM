@@ -1,0 +1,41 @@
+seed: 42
+target:
+  norm_stats_path: data/targets/clip_vith14_norm_stats.json
+  dim: 1024
+model:
+  dim: 1024
+  hidden_dim: 1024
+  bottleneck_dim: 320
+  depth: 6
+  cond_proj_dim: 384
+  time_embed_dim: 128
+  dropout: 0.15
+  cond_drop_prob: 0.1
+extraction:
+  draws_per_trial: 4
+  k_choices:
+  - 1
+  - 2
+  - 3
+  - 4
+  batch_size: 2048
+training:
+  batch_size: 2048
+  epochs: 35
+  warmup_epochs: 2
+  lr: 0.0006
+  min_lr: 1.0e-05
+  weight_decay: 0.01
+  grad_clip: 1.0
+  ema_decay: 0.999
+  logit_normal_mean: 0.0
+  logit_normal_std: 1.0
+  aux_nce_weight: 0.55
+  aux_cos_weight: 1.0
+  amp_dtype: bfloat16
+  sigma_cond: 0.02121
+inference:
+  solver: euler
+  ode_steps: 15
+  w_prior: 3.0
+  n_samples: 8

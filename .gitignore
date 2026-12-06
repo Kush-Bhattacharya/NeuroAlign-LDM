@@ -1,0 +1,32 @@
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+~$*
+*.bak
+
+# Python / Packaging / Tests
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Raw & Preprocessed Multi-GB Datasets (exceed GitHub 100 MB file / 2 GB repo limits)
+data/raw_scratch/*
+!data/raw_scratch/.gitkeep
+data/imgs/*
+data/processed/*
+data/resting_optional/*
+!data/resting_optional/.gitkeep
+data/fmri_optional/*
+!data/fmri_optional/.gitkeep
+data/targets/*.npy
+
+# Large Reconstruction Caches (contains 165 MB .npz >100 MB limit & ~826 MB raw renders)
+# Showcase WebP trials are preserved in outputs/demo_cache/ and outputs/final_bundle_phase8_test/
+outputs/reconstructions/
+
+# Redundant zip archive (unzipped contents live in outputs/model_dashboard/)
+outputs/model_dashboard.zip

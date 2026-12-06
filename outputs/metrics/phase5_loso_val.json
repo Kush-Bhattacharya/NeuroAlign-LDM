@@ -1,0 +1,642 @@
+{
+  "heldout": "sub-10",
+  "train_subjects": [
+    "sub-01",
+    "sub-02",
+    "sub-03",
+    "sub-04",
+    "sub-05",
+    "sub-06",
+    "sub-07",
+    "sub-08",
+    "sub-09"
+  ],
+  "best_epoch_9sub": 28,
+  "val_9sub": {
+    "mean_k4": {
+      "top1": 20.380555555555553,
+      "top5": 48.84166666666667,
+      "cosine": 0.13240768180953133
+    },
+    "mean_k1": {
+      "top1": 10.077777777777776,
+      "top5": 28.430555555555557,
+      "cosine": 0.11247420476542579
+    },
+    "per_subject": {
+      "sub-01": {
+        "k4": {
+          "top1": 20.2,
+          "top5": 50.475,
+          "cosine": 0.13280393183231354
+        },
+        "k1": {
+          "top1": 10.775,
+          "top5": 28.5,
+          "cosine": 0.11375554651021957
+        }
+      },
+      "sub-02": {
+        "k4": {
+          "top1": 17.725,
+          "top5": 44.55,
+          "cosine": 0.12909887731075287
+        },
+        "k1": {
+          "top1": 7.7,
+          "top5": 23.1,
+          "cosine": 0.10835180431604385
+        }
+      },
+      "sub-03": {
+        "k4": {
+          "top1": 21.125,
+          "top5": 50.5,
+          "cosine": 0.13391505181789398
+        },
+        "k1": {
+          "top1": 10.275,
+          "top5": 28.175,
+          "cosine": 0.11364800482988358
+        }
+      },
+      "sub-04": {
+        "k4": {
+          "top1": 21.8,
+          "top5": 49.125,
+          "cosine": 0.13249486684799194
+        },
+        "k1": {
+          "top1": 10.2,
+          "top5": 28.825,
+          "cosine": 0.11221548169851303
+        }
+      },
+      "sub-05": {
+        "k4": {
+          "top1": 15.6,
+          "top5": 40.55,
+          "cosine": 0.12581148743629456
+        },
+        "k1": {
+          "top1": 6.975,
+          "top5": 22.575,
+          "cosine": 0.10615179687738419
+        }
+      },
+      "sub-06": {
+        "k4": {
+          "top1": 20.975,
+          "top5": 51.3,
+          "cosine": 0.13344916701316833
+        },
+        "k1": {
+          "top1": 11.525,
+          "top5": 31.5,
+          "cosine": 0.11437498778104782
+        }
+      },
+      "sub-07": {
+        "k4": {
+          "top1": 20.55,
+          "top5": 49.075,
+          "cosine": 0.1337847113609314
+        },
+        "k1": {
+          "top1": 11.6,
+          "top5": 32.6,
+          "cosine": 0.11586320400238037
+        }
+      },
+      "sub-08": {
+        "k4": {
+          "top1": 27.35,
+          "top5": 57.525,
+          "cosine": 0.1399715542793274
+        },
+        "k1": {
+          "top1": 13.925,
+          "top5": 37.1,
+          "cosine": 0.11965726315975189
+        }
+      },
+      "sub-09": {
+        "k4": {
+          "top1": 18.1,
+          "top5": 46.475,
+          "cosine": 0.13033948838710785
+        },
+        "k1": {
+          "top1": 7.725,
+          "top5": 23.5,
+          "cosine": 0.10824975371360779
+        }
+      }
+    }
+  },
+  "peak_vram_reserved_gb": 0.984,
+  "zero_shot": {
+    "identity": {
+      "k4": {
+        "top1": 9.9,
+        "top5": 26.2,
+        "cosine": 0.11399345844984055
+      },
+      "k1": {
+        "top1": 4.2,
+        "top5": 13.55,
+        "cosine": 0.10003475099802017
+      }
+    },
+    "mean_adapter": {
+      "k4": {
+        "top1": 10.75,
+        "top5": 28.2,
+        "cosine": 0.11274203658103943
+      },
+      "k1": {
+        "top1": 6.75,
+        "top5": 17.25,
+        "cosine": 0.10215631127357483
+      }
+    }
+  },
+  "calibration": {
+    "film_K20": {
+      "adapter_type": "film",
+      "k_shots": 20,
+      "k4_top1_mean": 7.358333333333333,
+      "k4_top1_std": 0.6124858275004322,
+      "k4_top5_mean": 23.174999999999997,
+      "k1_top1_mean": 3.6583333333333337,
+      "k1_top1_std": 0.27713815247193163,
+      "draws": [
+        {
+          "draw_seed": 42,
+          "whitener_stats": {
+            "n_samples_used": 16000,
+            "cov_min_eig": 0.015798961379371403,
+            "whitener_min_eig": 0.6422612409798735,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 8.175,
+            "top5": 24.95,
+            "cosine": 0.10822680592536926
+          },
+          "k1": {
+            "top1": 3.975,
+            "top5": 13.85,
+            "cosine": 0.09626133739948273
+          }
+        },
+        {
+          "draw_seed": 142,
+          "whitener_stats": {
+            "n_samples_used": 16000,
+            "cov_min_eig": 0.016319098742666415,
+            "whitener_min_eig": 0.1997393387149251,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 7.2,
+            "top5": 24.025,
+            "cosine": 0.10629376024007797
+          },
+          "k1": {
+            "top1": 3.7,
+            "top5": 12.35,
+            "cosine": 0.09179305285215378
+          }
+        },
+        {
+          "draw_seed": 242,
+          "whitener_stats": {
+            "n_samples_used": 16000,
+            "cov_min_eig": 0.016197206338514812,
+            "whitener_min_eig": 0.6269095582807293,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 6.7,
+            "top5": 20.55,
+            "cosine": 0.10400146245956421
+          },
+          "k1": {
+            "top1": 3.3,
+            "top5": 11.4,
+            "cosine": 0.09144049882888794
+          }
+        }
+      ]
+    },
+    "film_K50": {
+      "adapter_type": "film",
+      "k_shots": 50,
+      "k4_top1_mean": 10.583333333333334,
+      "k4_top1_std": 0.48705463987341535,
+      "k4_top5_mean": 28.483333333333334,
+      "k1_top1_mean": 4.741666666666666,
+      "k1_top1_std": 0.3959868123505574,
+      "draws": [
+        {
+          "draw_seed": 42,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.021390251877572323,
+            "whitener_min_eig": 0.5886834152957864,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 10.4,
+            "top5": 27.925,
+            "cosine": 0.11284461617469788
+          },
+          "k1": {
+            "top1": 5.3,
+            "top5": 17.2,
+            "cosine": 0.10011325776576996
+          }
+        },
+        {
+          "draw_seed": 142,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.02315966746774574,
+            "whitener_min_eig": 0.5428896424076475,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 11.25,
+            "top5": 30.775,
+            "cosine": 0.11637438833713531
+          },
+          "k1": {
+            "top1": 4.425,
+            "top5": 15.75,
+            "cosine": 0.09912607073783875
+          }
+        },
+        {
+          "draw_seed": 242,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.02464357692517808,
+            "whitener_min_eig": 0.6329421976754277,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 10.1,
+            "top5": 26.75,
+            "cosine": 0.11395727097988129
+          },
+          "k1": {
+            "top1": 4.5,
+            "top5": 15.125,
+            "cosine": 0.09970356523990631
+          }
+        }
+      ]
+    },
+    "film_K200": {
+      "adapter_type": "film",
+      "k_shots": 200,
+      "k4_top1_mean": 11.316666666666668,
+      "k4_top1_std": 0.5835713800003867,
+      "k4_top5_mean": 31.641666666666666,
+      "k1_top1_mean": 5.249999999999999,
+      "k1_top1_std": 0.3082207001484488,
+      "draws": [
+        {
+          "draw_seed": 42,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.038471127204887844,
+            "whitener_min_eig": 0.6635283812796274,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 11.15,
+            "top5": 31.225,
+            "cosine": 0.11870777606964111
+          },
+          "k1": {
+            "top1": 5.3,
+            "top5": 17.6,
+            "cosine": 0.10247724503278732
+          }
+        },
+        {
+          "draw_seed": 142,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.04192719629342334,
+            "whitener_min_eig": 0.6512089078912049,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 10.7,
+            "top5": 31.275,
+            "cosine": 0.11798727512359619
+          },
+          "k1": {
+            "top1": 4.85,
+            "top5": 16.45,
+            "cosine": 0.10254884511232376
+          }
+        },
+        {
+          "draw_seed": 242,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.04405793827422996,
+            "whitener_min_eig": 0.6542899212438928,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 12.1,
+            "top5": 32.425,
+            "cosine": 0.11972874402999878
+          },
+          "k1": {
+            "top1": 5.6,
+            "top5": 17.125,
+            "cosine": 0.10349772870540619
+          }
+        }
+      ]
+    },
+    "lowrank_K20": {
+      "adapter_type": "lowrank",
+      "k_shots": 20,
+      "k4_top1_mean": 5.825,
+      "k4_top1_std": 0.568257570707744,
+      "k4_top5_mean": 19.650000000000002,
+      "k1_top1_mean": 3.25,
+      "k1_top1_std": 0.320806275915336,
+      "draws": [
+        {
+          "draw_seed": 42,
+          "whitener_stats": {
+            "n_samples_used": 16000,
+            "cov_min_eig": 0.015798961379371403,
+            "whitener_min_eig": 0.6422612409798735,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 5.2,
+            "top5": 19.225,
+            "cosine": 0.09874925017356873
+          },
+          "k1": {
+            "top1": 3.075,
+            "top5": 12.0,
+            "cosine": 0.09041837602853775
+          }
+        },
+        {
+          "draw_seed": 142,
+          "whitener_stats": {
+            "n_samples_used": 16000,
+            "cov_min_eig": 0.016319098742666415,
+            "whitener_min_eig": 0.1997393387149251,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 5.7,
+            "top5": 18.35,
+            "cosine": 0.0948498547077179
+          },
+          "k1": {
+            "top1": 2.975,
+            "top5": 11.275,
+            "cosine": 0.08589596301317215
+          }
+        },
+        {
+          "draw_seed": 242,
+          "whitener_stats": {
+            "n_samples_used": 16000,
+            "cov_min_eig": 0.016197206338514812,
+            "whitener_min_eig": 0.6269095582807293,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 6.575,
+            "top5": 21.375,
+            "cosine": 0.10070859640836716
+          },
+          "k1": {
+            "top1": 3.7,
+            "top5": 11.75,
+            "cosine": 0.09014973789453506
+          }
+        }
+      ]
+    },
+    "lowrank_K50": {
+      "adapter_type": "lowrank",
+      "k_shots": 50,
+      "k4_top1_mean": 7.691666666666667,
+      "k4_top1_std": 0.28674417556808757,
+      "k4_top5_mean": 23.516666666666666,
+      "k1_top1_mean": 3.3166666666666664,
+      "k1_top1_std": 0.2771381524719316,
+      "draws": [
+        {
+          "draw_seed": 42,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.021390251877572323,
+            "whitener_min_eig": 0.5886834152957864,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 7.325,
+            "top5": 22.45,
+            "cosine": 0.10117480158805847
+          },
+          "k1": {
+            "top1": 2.925,
+            "top5": 11.875,
+            "cosine": 0.08935612440109253
+          }
+        },
+        {
+          "draw_seed": 142,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.02315966746774574,
+            "whitener_min_eig": 0.5428896424076475,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 8.025,
+            "top5": 24.8,
+            "cosine": 0.10184625536203384
+          },
+          "k1": {
+            "top1": 3.525,
+            "top5": 13.525,
+            "cosine": 0.08934347331523895
+          }
+        },
+        {
+          "draw_seed": 242,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.02464357692517808,
+            "whitener_min_eig": 0.6329421976754277,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 7.725,
+            "top5": 23.3,
+            "cosine": 0.10179208219051361
+          },
+          "k1": {
+            "top1": 3.5,
+            "top5": 12.9,
+            "cosine": 0.0898125022649765
+          }
+        }
+      ]
+    },
+    "lowrank_K200": {
+      "adapter_type": "lowrank",
+      "k_shots": 200,
+      "k4_top1_mean": 10.425,
+      "k4_top1_std": 0.25495097567963926,
+      "k4_top5_mean": 29.96666666666667,
+      "k1_top1_mean": 4.925,
+      "k1_top1_std": 0.4247548312458219,
+      "draws": [
+        {
+          "draw_seed": 42,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.038471127204887844,
+            "whitener_min_eig": 0.6635283812796274,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 10.775,
+            "top5": 30.5,
+            "cosine": 0.1135031133890152
+          },
+          "k1": {
+            "top1": 5.25,
+            "top5": 17.6,
+            "cosine": 0.09883194416761398
+          }
+        },
+        {
+          "draw_seed": 142,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.04192719629342334,
+            "whitener_min_eig": 0.6512089078912049,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 10.325,
+            "top5": 28.25,
+            "cosine": 0.11046572774648666
+          },
+          "k1": {
+            "top1": 5.2,
+            "top5": 16.0,
+            "cosine": 0.09673673659563065
+          }
+        },
+        {
+          "draw_seed": 242,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.04405793827422996,
+            "whitener_min_eig": 0.6542899212438928,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 10.175,
+            "top5": 31.15,
+            "cosine": 0.11316577345132828
+          },
+          "k1": {
+            "top1": 4.325,
+            "top5": 17.05,
+            "cosine": 0.09789656102657318
+          }
+        }
+      ]
+    },
+    "spatiotemporal_K200": {
+      "adapter_type": "spatiotemporal",
+      "k_shots": 200,
+      "k4_top1_mean": 12.883333333333335,
+      "k4_top1_std": 0.5621140651346683,
+      "k4_top5_mean": 33.18333333333334,
+      "k1_top1_mean": 5.866666666666667,
+      "k1_top1_std": 0.24523231615936922,
+      "draws": [
+        {
+          "draw_seed": 42,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.038471127204887844,
+            "whitener_min_eig": 0.6635283812796274,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 13.55,
+            "top5": 35.725,
+            "cosine": 0.1178320050239563
+          },
+          "k1": {
+            "top1": 6.175,
+            "top5": 18.975,
+            "cosine": 0.10108500719070435
+          }
+        },
+        {
+          "draw_seed": 142,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.04192719629342334,
+            "whitener_min_eig": 0.6512089078912049,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 12.175,
+            "top5": 31.725,
+            "cosine": 0.11321590095758438
+          },
+          "k1": {
+            "top1": 5.575,
+            "top5": 18.825,
+            "cosine": 0.09860391169786453
+          }
+        },
+        {
+          "draw_seed": 242,
+          "whitener_stats": {
+            "n_samples_used": 20000,
+            "cov_min_eig": 0.04405793827422996,
+            "whitener_min_eig": 0.6542899212438928,
+            "whitener_sym_err": 0.0
+          },
+          "k4": {
+            "top1": 12.925,
+            "top5": 32.1,
+            "cosine": 0.11456147581338882
+          },
+          "k1": {
+            "top1": 5.85,
+            "top5": 18.525,
+            "cosine": 0.09924875199794769
+          }
+        }
+      ]
+    }
+  }
+}

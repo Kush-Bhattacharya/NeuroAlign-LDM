@@ -1,0 +1,17 @@
+# Optional path overrides (e.g., if moving data or outputs to an external SSD).
+# Relative paths resolve against PROJECT_ROOT in src/utils/paths.py.
+
+data_root: data
+imgs_dir: data/imgs
+raw_scratch_dir: data/raw_scratch
+targets_dir: data/targets
+processed_dir: data/processed
+resting_optional_dir: data/resting_optional
+fmri_optional_dir: data/fmri_optional
+
+outputs_root: outputs
+checkpoints_dir: outputs/checkpoints
+figures_dir: outputs/figures
+metrics_dir: outputs/metrics
+reconstructions_dir: outputs/reconstructions
+demo_cache_dir: outputs/demo_cache

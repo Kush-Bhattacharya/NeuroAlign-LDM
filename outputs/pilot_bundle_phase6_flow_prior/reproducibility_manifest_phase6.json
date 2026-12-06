@@ -1,0 +1,176 @@
+{
+  "phase": "Phase 6: Noise-Regularized Conditional Rectified Flow Prior",
+  "python": "3.10.0",
+  "torch": "2.6.0+cu124",
+  "configs": {
+    "stage_flow_prior": {
+      "seed": 42,
+      "target": {
+        "norm_stats_path": "data/targets/clip_vith14_norm_stats.json",
+        "dim": 1024
+      },
+      "model": {
+        "dim": 1024,
+        "hidden_dim": 1024,
+        "bottleneck_dim": 320,
+        "depth": 6,
+        "cond_proj_dim": 384,
+        "time_embed_dim": 128,
+        "dropout": 0.15,
+        "cond_drop_prob": 0.1
+      },
+      "extraction": {
+        "draws_per_trial": 4,
+        "k_choices": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "batch_size": 2048
+      },
+      "training": {
+        "batch_size": 2048,
+        "epochs": 35,
+        "warmup_epochs": 2,
+        "lr": 0.0006,
+        "min_lr": 1e-05,
+        "weight_decay": 0.01,
+        "grad_clip": 1.0,
+        "ema_decay": 0.999,
+        "logit_normal_mean": 0.0,
+        "logit_normal_std": 1.0,
+        "aux_nce_weight": 0.55,
+        "aux_cos_weight": 1.0,
+        "amp_dtype": "bfloat16",
+        "sigma_cond": 0.02121
+      },
+      "inference": {
+        "solver": "euler",
+        "ode_steps": 15,
+        "w_prior": 3.0,
+        "n_samples": 8
+      }
+    },
+    "stage_multisubject": {
+      "seed": 42,
+      "subjects": [
+        "sub-01",
+        "sub-02",
+        "sub-03",
+        "sub-04",
+        "sub-05",
+        "sub-06",
+        "sub-07",
+        "sub-08",
+        "sub-09",
+        "sub-10"
+      ],
+      "bootstrap_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "loso": {
+        "calibration_k": [
+          20,
+          50,
+          200
+        ],
+        "adapter_type": "low_rank_film"
+      },
+      "fmri_optional": {
+        "enabled": false,
+        "n_subjects": 3
+      },
+      "hardware": {
+        "optimal_batch_size": 512,
+        "fastest_raw_batch_size": 768,
+        "use_ram_preload": true,
+        "pin_memory": true,
+        "amp_dtype": "bfloat16",
+        "preproc_workers": 4,
+        "mne_n_jobs": 4,
+        "peak_vram_gb": 0.979,
+        "samples_per_sec": 5777.3
+      }
+    },
+    "preprocess": {
+      "seed": 42,
+      "sfreq_raw": 1000,
+      "sfreq_target": 200,
+      "notch_freqs": [
+        50.0,
+        100.0
+      ],
+      "bandpass": [
+        0.1,
+        40.0
+      ],
+      "tmin": -0.2,
+      "tmax": 0.8,
+      "baseline": [
+        -0.2,
+        0.0
+      ],
+      "bad_ch_high_factor": 4.0,
+      "bad_ch_low_factor": 0.1,
+      "ica_n_components": 20,
+      "ica_max_exclude": 3,
+      "mvnn_eig_floor": 1e-05,
+      "catch_event_code": 99999
+    }
+  },
+  "architecture": {
+    "class": "RectifiedFlowPrior",
+    "model_config": {
+      "dim": 1024,
+      "hidden_dim": 1024,
+      "bottleneck_dim": 320,
+      "depth": 6,
+      "cond_proj_dim": 384,
+      "time_embed_dim": 128,
+      "dropout": 0.15,
+      "cond_drop_prob": 0.1,
+      "target_mean_norm": 22.20002555847168
+    },
+    "n_params": 10920192,
+    "coord_scale": 1.441439781937034,
+    "target_norm_stats": {
+      "mean": 22.20002555847168,
+      "std": 1.1509194374084473,
+      "min": 18.273212432861328,
+      "max": 26.8553409576416
+    },
+    "noise_calibration": {
+      "cos_train_clean": 0.13779,
+      "cos_val_k4_mean": 0.12288,
+      "cos_val_k1_mean": 0.10498,
+      "target_midpoint_cos": 0.11393,
+      "calibrated_sigma_cond": 0.02121,
+      "cos_train_after_sigma": 0.11402
+    },
+    "locked_inference": {
+      "solver": "euler",
+      "ode_steps": 15,
+      "w_prior": 3.0,
+      "cfg_rescale": 0.85,
+      "n_samples": 8
+    }
+  },
+  "training_peak_vram_gb": 2.906,
+  "sub08_test_eeg_sha256_locked": "0b0100913788be7beb8c53ffd8448688f64afce59054137eb7785d5e61c6daa9",
+  "checkpoint_sha256": {
+    "outputs/checkpoints/flow_prior/flow_prior_best.pt": "2db43fd59d232842591642e0cbd32e107b89302b7b7e3bedde5a6d6b46e481be",
+    "outputs/checkpoints/brain_clip_10sub/unified_best.pt": "92426e8b26adcd16de95463e43bd402320aca636e97bdbbf0812df040bc5b861",
+    "outputs/checkpoints/brain_clip_10sub/sub-08_finetuned.pt": "4facec74858bef17634f77cdb4c0e69bc4399bd77cef5da5e475404eb37daf41"
+  },
+  "bundle_info": {
+    "pack_path": "outputs/pilot_bundle_phase6_flow_prior/sample_val_pack_phase6.npz",
+    "sample_pack_mb": 2.342,
+    "demo_script": "outputs/pilot_bundle_phase6_flow_prior/run_cpu_demo_phase6.py",
+    "bundle_size_mb": 76.131
+  }
+}

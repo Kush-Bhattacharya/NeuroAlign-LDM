@@ -1,0 +1,68 @@
+# Hygiene AEs and Early-EEG Layout VAE configuration (Phase 4)
+seed: 42
+subject: sub-08
+use_ica: true
+use_baseline: true
+early_window_ms: [50.0, 250.0]
+early_sample_slice: [50, 90]  # 50..250 ms at 200 Hz (tmin=-200 ms)
+
+visual_17_chs:
+  - O1
+  - Oz
+  - O2
+  - PO7
+  - PO3
+  - POz
+  - PO4
+  - PO8
+  - P7
+  - P5
+  - P3
+  - P1
+  - Pz
+  - P2
+  - P4
+  - P6
+  - P8
+
+hygiene_dae:
+  epochs: 30
+  batch_size: 1024
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  base_channels: 64
+  latent_channels: 32
+  pca_components: 32
+  amp_dtype: bfloat16
+
+anomaly_ae:
+  epochs: 30
+  batch_size: 1024
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  base_channels: 48
+  latent_dim: 64
+  flag_quantile: 0.99
+  amp_dtype: bfloat16
+
+layout_regressor:
+  latent_shape: [4, 16, 16]
+  ridge_alphas: [10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0]
+  mlp_hidden_dim: 512
+  mlp_dropout: 0.3
+  epochs: 40
+  batch_size: 256
+  lr: 5.0e-4
+  weight_decay: 5.0e-2
+  amp_dtype: bfloat16
+  n_decode_samples: 10
+
+beta_vae:
+  image_size: [64, 64]
+  latent_dim: 128
+  betas: [0.5, 1.0, 4.0]
+  epochs: 25
+  batch_size: 1024
+  lr: 1.0e-3
+  regressor_epochs: 30
+  amp_dtype: bfloat16

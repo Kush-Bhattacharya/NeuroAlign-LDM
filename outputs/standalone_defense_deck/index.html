@@ -1,0 +1,3487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeuroAlign-LDM — Academic Defense Presentation</title>
+<style>
+  :root {
+    --navy: #0F172A;
+    --navy-soft: #1E293B;
+    --indigo: #3730A3;
+    --indigo-bg: #EEF2FF;
+    --teal: #0F766E;
+    --teal-bg: #F0FDFA;
+    --teal-border: #99F6E4;
+    --amber: #9A3412;
+    --amber-bg: #FFFBEB;
+    --amber-border: #FDE68A;
+    --slate: #334155;
+    --muted: #64748B;
+    --subtle-sub: #73849A;
+    --border: #DCE3EC;
+    --surface: #F8FAFC;
+    --white: #FFFFFF;
+    --font-heading: Georgia, "Times New Roman", Times, serif;
+    --font-body: "Times New Roman", Times, serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: #0B1120;
+    color: var(--navy);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---- Top Presenter Control Bar (Hidden on Projector & Remote) ---- */
+  .topbar {
+    height: 48px;
+    background: #0F172A;
+    border-bottom: 1px solid #1E293B;
+    color: #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    font-size: 12.5px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .topbar-left, .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-pill {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 14px;
+    color: #F8FAFC;
+    letter-spacing: 0.2px;
+  }
+  .act-badge-top {
+    background: #1E293B;
+    color: #93C5FD;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .btn {
+    background: #1E293B;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11.8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { background: #334155; border-color: #475569; }
+  .btn.active { background: #4338CA; border-color: #6366F1; color: #FFFFFF; }
+  .btn.teal-btn.active { background: var(--teal); border-color: #14B8A6; color: #FFFFFF; }
+  .btn.projector-btn { background: var(--teal); border-color: #14B8A6; color: #FFFFFF; }
+  .btn.remote-btn { background: #1D4ED8; border-color: #3B82F6; color: #FFFFFF; }
+
+  .sync-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #1E293B;
+    color: #94A3B8;
+    border: 1px solid #334155;
+  }
+  .sync-pill.connected {
+    background: #064E3B;
+    color: #6EE7B7;
+    border-color: #10B981;
+  }
+  .timer-box {
+    font-variant-numeric: tabular-nums;
+    background: #111827;
+    border: 1px solid #334155;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #A7F3D0;
+    cursor: pointer;
+  }
+
+  /* ---- Workspace ---- */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+  }
+
+  .stage-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: radial-gradient(circle at 50% 35%, #162033 0%, #0B1120 100%);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Fixed 1280x720 16:9 Slide Canvas */
+  .slide-scaler {
+    width: 1280px;
+    height: 720px;
+    transform-origin: center center;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--white);
+    flex-shrink: 0;
+  }
+
+  .slide {
+    width: 1280px;
+    height: 720px;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    position: relative;
+  }
+
+  /* ---- Slide Header (Georgia) ---- */
+  .slide-header {
+    height: 76px;
+    background: var(--navy);
+    color: var(--white);
+    padding: 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    border-bottom: 3px solid #4338CA;
+  }
+  .slide-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .slide-act-tag {
+    font-family: var(--font-heading);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    color: #93C5FD;
+    font-weight: 700;
+  }
+  .slide-title {
+    font-family: var(--font-heading);
+    font-size: 25px;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+  .slide-num-pill {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 700;
+    color: #CBD5E1;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    padding: 5px 13px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ---- Slide Body (No Footer — Full Height!) ---- */
+  .slide-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 22px;
+    padding: 16px 30px 16px 30px;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+
+  /* Special Cover Slide Layout (Slide 1) */
+  .slide-cover-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 32px;
+    padding: 30px 42px 22px 42px;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+    overflow: hidden;
+  }
+  .cover-left {
+    width: 48%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    min-height: 0;
+  }
+  .cover-eyebrow {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+  .cover-main-title {
+    font-family: var(--font-heading);
+    font-size: 46px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.08;
+  }
+  .cover-subtitle {
+    font-family: var(--font-body);
+    font-size: 20px;
+    line-height: 1.38;
+    color: var(--slate);
+  }
+  .cover-divider {
+    width: 72px;
+    height: 4px;
+    background: #4338CA;
+    border-radius: 2px;
+    margin: 2px 0;
+  }
+  .cover-question-box {
+    background: var(--indigo-bg);
+    border: 1px solid #C7D2FE;
+    border-left: 4px solid #4338CA;
+    border-radius: 8px;
+    padding: 13px 16px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.42;
+    color: var(--navy);
+  }
+  .cover-pillars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .cover-pill {
+    font-family: var(--font-heading);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--navy-soft);
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    padding: 6px 11px;
+    border-radius: 999px;
+  }
+  .cover-right {
+    width: 52%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  /* Standard Left Narrative Column */
+  .left-col {
+    width: 46%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .card {
+    border-radius: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-label {
+    font-family: var(--font-heading);
+    font-size: 10.8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.85px;
+    margin-bottom: 4px;
+  }
+  .card p, .card li {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    line-height: 1.34;
+    color: var(--navy-soft);
+  }
+  .card ul {
+    padding-left: 18px;
+    margin-top: 2px;
+  }
+  .card li { margin-bottom: 4px; }
+  .card li:last-child { margin-bottom: 0; }
+
+  .card-intuition {
+    background: #F8FAFC;
+    border-left: 4px solid #4338CA;
+  }
+  .card-intuition p {
+    font-size: 15px;
+    line-height: 1.36;
+  }
+
+  /* Optional Concept Card (Used instead of Math on Theoretical / Neuro / EDA Slides) */
+  .card-concept {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-left: 4px solid var(--teal);
+  }
+  .card-concept .card-label { color: var(--teal); }
+
+  /* Selective Math Card with Explicit Term-by-Term Variable Callouts */
+  .card-math {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-left: 4px solid var(--navy);
+  }
+  .card-math .card-label { color: var(--navy); }
+  .math-eq {
+    font-family: "Times New Roman", "Cambria Math", Georgia, serif;
+    font-size: 15.8px;
+    font-weight: 700;
+    color: #0F172A;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 5px;
+    padding: 5px 9px;
+    margin: 2px 0 6px 0;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .var-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .var-row {
+    font-family: var(--font-body);
+    font-size: 13.2px;
+    line-height: 1.26;
+    color: var(--slate);
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .var-chip {
+    font-family: "Times New Roman", Georgia, serif;
+    font-weight: 700;
+    font-size: 12.8px;
+    color: #3730A3;
+    background: #EEF2FF;
+    border: 1px solid #C7D2FE;
+    padding: 0px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .card-proof {
+    background: #F8FAFC;
+    border-left: 4px solid #0284C7;
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+  .card-proof .card-label { color: #0369A1; }
+
+  .card-stop {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-left: 4px solid #D97706;
+  }
+  .card-stop p {
+    font-size: 14.2px;
+    line-height: 1.32;
+    color: #7C2D12;
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  /* Right Visual + Bottom-Right Glossary Column */
+  .right-col {
+    width: 54%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .visuals-zone {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .visuals-zone.count-1 {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+  .visuals-zone.count-2 {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+  }
+  .visuals-zone.count-2-stack {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .visuals-zone.count-3 {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1.05fr 0.95fr;
+  }
+  .visuals-zone.count-3 .fig-slot:first-child {
+    grid-column: 1 / -1;
+  }
+  .visuals-zone.count-2-portrait-left {
+    grid-template-columns: 0.84fr 1.26fr;
+    grid-template-rows: 1fr;
+  }
+  .visuals-zone.count-2-portrait-right {
+    grid-template-columns: 1.26fr 0.84fr;
+    grid-template-rows: 1fr;
+  }
+  .visuals-zone.count-3-portrait-left {
+    grid-template-columns: 0.90fr 1.20fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+  }
+  .visuals-zone.count-3-portrait-left .fig-slot:first-child {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+  .visuals-zone.count-3-portrait-right {
+    grid-template-columns: 1.20fr 0.90fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+  }
+  .visuals-zone.count-3-portrait-right .fig-slot:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .visuals-zone.count-3-portrait-right .fig-slot:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .visuals-zone.count-3-portrait-right .fig-slot:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+
+  .fig-slot {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+
+  .fig-dropzone {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 14px;
+    text-align: center;
+    cursor: pointer;
+    overflow: hidden;
+    background: repeating-linear-gradient(
+      -45deg,
+      #F8FAFC,
+      #F8FAFC 10px,
+      #F1F5F9 10px,
+      #F1F5F9 20px
+    );
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .fig-dropzone:hover {
+    background: #EEF2FF;
+  }
+  .fig-dropzone.has-img {
+    padding: 6px;
+    background: #FFFFFF;
+    cursor: zoom-in;
+  }
+  .fig-dropzone.has-img:hover {
+    background: #FFFFFF;
+    box-shadow: inset 0 0 0 2px #4338CA;
+  }
+  .fig-dropzone[data-game-path]:not([data-game-path=""]).has-img {
+    cursor: pointer;
+  }
+  .fig-dropzone[data-game-path]:not([data-game-path=""]).has-img:hover {
+    box-shadow: inset 0 0 0 2px #0F766E;
+  }
+  .fig-dropzone img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+  .fig-placeholder-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    max-width: 94%;
+  }
+  .fig-badge {
+    display: inline-block;
+    font-family: var(--font-heading);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #E0E7FF;
+    color: #3730A3;
+    border: 1px solid #C7D2FE;
+  }
+  .fig-badge.game-badge {
+    background: #CCFBF1;
+    color: #0F766E;
+    border-color: #5EEAD4;
+  }
+  .fig-title {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.25;
+  }
+  .fig-path {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+    color: #4338CA;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #E2E8F0;
+    padding: 2px 7px;
+    border-radius: 4px;
+    word-break: break-all;
+  }
+  .fig-what {
+    font-family: var(--font-body);
+    font-size: 12.6px;
+    line-height: 1.3;
+    color: var(--slate);
+  }
+  .fig-upload-hint {
+    font-family: "Segoe UI", sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Discreet Academic Micro-Caption / Footer Underneath Graphs (Georgia) */
+  .fig-sub {
+    background: #FFFFFF;
+    border-top: 1px solid #E2E8F0;
+    padding: 5px 10px;
+    font-family: var(--font-heading);
+    font-size: 11.2px;
+    line-height: 1.26;
+    color: var(--subtle-sub);
+    font-style: italic;
+    flex-shrink: 0;
+    transition: opacity 0.2s;
+  }
+  body.sub-subtle .fig-sub { opacity: 0.66; }
+  body.sub-hidden .fig-sub { display: none; }
+
+  /* Bottom-Right GLOSSARY Card */
+  .glossary-card {
+    flex-shrink: 0;
+    background: var(--teal-bg);
+    border: 1px solid var(--teal-border);
+    border-top: 3px solid var(--teal);
+    border-radius: 8px;
+    padding: 8px 13px;
+  }
+  .glossary-header {
+    font-family: var(--font-heading);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 3px;
+  }
+  .glossary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5px;
+  }
+  .glossary-item {
+    font-family: var(--font-body);
+    font-size: 12.6px;
+    line-height: 1.25;
+    color: #134E4A;
+  }
+  .glossary-item b {
+    font-family: var(--font-heading);
+    color: #0F172A;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .glossary-acronyms {
+    margin-top: 2px;
+    padding-top: 3px;
+    border-top: 1px dashed #99F6E4;
+    font-family: var(--font-heading);
+    font-size: 11.2px;
+    line-height: 1.28;
+    color: #115E59;
+  }
+  .glossary-acronyms b {
+    font-family: var(--font-heading);
+    color: #0F172A;
+  }
+
+  /* ---- Right-Hand Private Presenter Notes Panel ---- */
+  .notes-panel {
+    width: 380px;
+    flex-shrink: 0;
+    background: #0F172A;
+    border-left: 1px solid #1E293B;
+    color: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .notes-panel.hidden { display: none; }
+  .notes-head {
+    padding: 12px 16px;
+    background: #111827;
+    border-bottom: 1px solid #1E293B;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .notes-head h3 {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: #93C5FD;
+  }
+  .notes-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px 26px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .note-block {
+    background: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 11px 13px;
+  }
+  .note-block-tag {
+    font-family: var(--font-heading);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 5px;
+  }
+  .tag-open { color: #38BDF8; }
+  .tag-explain { color: #A5B4FC; }
+  .tag-graph { color: #5EEAD4; }
+  .tag-bridge { color: #FCD34D; }
+  .note-block p {
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    color: #F1F5F9;
+  }
+  .next-preview-box {
+    background: #111827;
+    border: 1px dashed #334155;
+    border-radius: 8px;
+    padding: 10px 13px;
+  }
+  .next-preview-box .note-block-tag { color: #94A3B8; }
+  .next-preview-box p {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: #CBD5E1;
+  }
+
+  /* ---- Audience / External Monitor Mode (?mode=audience) ---- */
+  body.audience-mode { background: #000000; }
+  body.audience-mode .topbar,
+  body.audience-mode .notes-panel,
+  body.audience-mode .overview-modal,
+  body.audience-mode .remote-modal,
+  body.audience-mode .fig-upload-hint,
+  body.audience-mode .lightbox-controls,
+  body.audience-mode #btnCloseLightbox {
+    display: none !important;
+  }
+  body.audience-mode .stage-wrap { padding: 0; background: #000000; }
+  body.audience-mode .slide-scaler { border-radius: 0; box-shadow: none; }
+
+  /* ---- Remote Phone / Tablet Notes-Only Mode (?mode=remote) ---- */
+  .remote-shell { display: none; }
+  body.remote-mode {
+    background: #0B1120;
+    color: #F8FAFC;
+    height: 100vh;
+    overflow: hidden;
+  }
+  body.remote-mode .topbar,
+  body.remote-mode .workspace,
+  body.remote-mode .overview-modal,
+  body.remote-mode .remote-modal,
+  body.remote-mode .lightbox-modal {
+    display: none !important;
+  }
+  body.remote-mode .remote-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+    background: #0F172A;
+  }
+  .remote-header {
+    padding: 14px 16px;
+    background: #111827;
+    border-bottom: 1px solid #1E293B;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .remote-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 12px;
+    color: #93C5FD;
+  }
+  .remote-slide-title {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.25;
+  }
+  .remote-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .remote-scroll .note-block p {
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .remote-controls {
+    padding: 12px 16px;
+    background: #111827;
+    border-top: 1px solid #1E293B;
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .remote-nav-btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #1E293B;
+    color: #FFFFFF;
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .remote-nav-btn.primary {
+    background: #4338CA;
+    border-color: #6366F1;
+  }
+  .remote-nav-btn:active { transform: scale(0.98); }
+
+  /* ---- Modals & Toast ---- */
+  .overview-modal, .remote-modal {
+    position: fixed;
+    inset: 48px 0 0 0;
+    background: rgba(11, 17, 32, 0.96);
+    z-index: 50;
+    padding: 24px 32px;
+    overflow-y: auto;
+    display: none;
+  }
+  .overview-modal.open, .remote-modal.open { display: block; }
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  .ov-card {
+    background: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    color: #E2E8F0;
+    transition: transform 0.12s, border-color 0.12s;
+  }
+  .ov-card:hover { transform: translateY(-2px); border-color: #6366F1; }
+  .ov-card.current { border-color: #38BDF8; background: #172554; }
+  .ov-act { font-family: var(--font-heading); font-size: 10px; text-transform: uppercase; color: #93C5FD; font-weight: 700; }
+  .ov-title { font-family: var(--font-heading); font-size: 14px; font-weight: 700; margin: 4px 0 6px 0; color: #FFFFFF; }
+  .ov-figs { font-family: var(--font-body); font-size: 12px; color: #94A3B8; }
+
+  .remote-dialog {
+    max-width: 680px;
+    margin: 24px auto;
+    background: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 24px 28px;
+    color: #F1F5F9;
+    font-family: "Segoe UI", sans-serif;
+  }
+  .remote-dialog h2 { font-family: var(--font-heading); font-size: 21px; margin-bottom: 10px; color: #FFFFFF; }
+  .remote-dialog p { font-size: 14px; line-height: 1.55; color: #CBD5E1; margin-bottom: 12px; }
+  .code-pill {
+    display: block;
+    background: #0F172A;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    color: #6EE7B7;
+    word-break: break-all;
+    margin: 8px 0 14px 0;
+  }
+
+  .toast-box {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1E293B;
+    color: #F8FAFC;
+    border: 1px solid #475569;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 12.5px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    max-width: 680px;
+    text-align: center;
+  }
+  .toast-box.show { opacity: 1; }
+
+  .lightbox-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 17, 32, 0.94);
+    z-index: 80;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 28px;
+  }
+  .lightbox-modal.open { display: flex; }
+  .lightbox-header {
+    width: 100%;
+    max-width: 1320px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+    color: #F8FAFC;
+    flex-shrink: 0;
+  }
+  .lightbox-title {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .lightbox-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .lightbox-controls, .zoom-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 2px 4px;
+  }
+  .zoom-readout {
+    min-width: 44px;
+    text-align: center;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #93C5FD;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .lightbox-body {
+    flex: 1;
+    width: 100%;
+    max-width: 1360px;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+  }
+  .lightbox-body img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background: #FFFFFF;
+    border-radius: 8px;
+    padding: 8px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    transform-origin: center center;
+    transition: transform 0.08s ease-out;
+  }
+  .lightbox-body.is-zoomed img { cursor: grab; }
+  .lightbox-body.is-dragging img { cursor: grabbing; transition: none; }
+  .lightbox-sub {
+    margin-top: 10px;
+    max-width: 1180px;
+    text-align: center;
+    font-family: var(--font-heading);
+    font-size: 13.5px;
+    color: #CBD5E1;
+  }
+
+  #imgPicker { display: none; }
+
+  @media print {
+    body { background: #FFFFFF; height: auto; overflow: visible; }
+    .topbar, .notes-panel, .overview-modal, .remote-modal, .lightbox-modal { display: none !important; }
+    .workspace, .stage-wrap { display: block; padding: 0; background: #FFFFFF; }
+    .slide-scaler { transform: none !important; box-shadow: none; margin: 0 auto 12px auto; page-break-after: always; }
+  }
+</style>
+</head>
+<body class="sub-subtle">
+
+<!-- ======== LAPTOP PRESENTER CONTROL BAR ======== -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="brand-pill">NeuroAlign-LDM</span>
+    <span class="act-badge-top" id="topActBadge">Act I</span>
+  </div>
+  <div class="topbar-right">
+    <span class="sync-pill" id="syncPill">Local Screen</span>
+    <button class="btn projector-btn" id="btnProjector" title="Clean slide-only window for external monitor (D)">Projector [D]</button>
+    <button class="btn remote-btn" id="btnRemoteInfo" title="Connect Phone/Tablet for Notes-Only Remote View (R)">Phone/Tab Notes [R]</button>
+    <button class="btn" id="btnPrev" title="Previous Slide">◀</button>
+    <span id="topCounter" style="font-weight:700; min-width:52px; text-align:center;">1 / 27</span>
+    <button class="btn" id="btnNext" title="Next Slide">▶</button>
+    <div class="zoom-group" title="Zoom Slide View cleanly across Laptop & Projector (+ / - / 0)">
+      <button class="btn" id="btnZoomOut" style="padding:3px 8px;">−</button>
+      <span class="zoom-readout" id="slideZoomLabel" title="Click to reset zoom to 100%">100%</span>
+      <button class="btn" id="btnZoomIn" style="padding:3px 8px;">+</button>
+    </div>
+    <button class="btn active" id="btnNotes" title="Toggle Presenter Script (N)">Notes [N]</button>
+    <button class="btn teal-btn active" id="btnSub" title="Cycle Discreet Figure Captions (C)">Subtext: Subtle [C]</button>
+    <button class="btn" id="btnGrid" title="All 27 Slides (G)">All 27 [G]</button>
+    <span class="timer-box" id="timerBox" title="Start/Pause Timer (T)">00:00 ⏱</span>
+  </div>
+</div>
+
+<!-- ======== MAIN SLIDE STAGE + PRIVATE PRESENTER NOTES ======== -->
+<div class="workspace">
+  <div class="stage-wrap" id="stageWrap">
+    <div class="slide-scaler" id="slideScaler">
+      <div class="slide" id="slideCanvas"></div>
+    </div>
+  </div>
+
+  <aside class="notes-panel" id="notesPanel">
+    <div class="notes-head">
+      <h3>Presenter Script &amp; Delivery Guide</h3>
+      <span id="notesTimeHint" style="font-family:'Segoe UI',sans-serif; font-size:11px; color:#94A3B8;">~1 min</span>
+    </div>
+    <div class="notes-scroll" id="notesScroll"></div>
+  </aside>
+</div>
+
+<!-- ======== PHONE / TABLET REMOTE NOTES-ONLY VIEW (?mode=remote) ======== -->
+<div class="remote-shell" id="remoteShell">
+  <div class="remote-header">
+    <div class="remote-meta-row">
+      <span id="remoteCounter">Slide 1 / 27</span>
+      <span id="remoteSyncState" style="color:#6EE7B7;">● Syncing via Local Host</span>
+      <span id="remotePace">~1 min</span>
+    </div>
+    <div class="remote-slide-title" id="remoteTitle">NeuroAlign-LDM</div>
+  </div>
+  <div class="remote-scroll" id="remoteNotesScroll"></div>
+  <div class="remote-controls">
+    <button class="remote-nav-btn" id="remotePrev">◀ Prev Slide</button>
+    <button class="remote-nav-btn primary" id="remoteNext">Next Slide ▶</button>
+  </div>
+</div>
+
+<!-- ======== OVERVIEW MODAL ======== -->
+<div class="overview-modal" id="overviewModal">
+  <div style="max-width:1440px; margin:0 auto 16px auto; display:flex; justify-content:space-between; align-items:center; color:#F8FAFC;">
+    <h2 style="font-family:Georgia,serif; font-size:20px;">All 27 Slides — Click Any Slide to Jump</h2>
+    <button class="btn" id="btnCloseGrid">Close [Esc]</button>
+  </div>
+  <div class="overview-grid" id="overviewGrid"></div>
+</div>
+
+<!-- ======== PHONE / TABLET REMOTE HOSTING MODAL ======== -->
+<div class="remote-modal" id="remoteModal">
+  <div class="remote-dialog">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2>Phone / Tablet / Second-Laptop Notes View</h2>
+      <button class="btn" id="btnCloseRemote">Close [Esc]</button>
+    </div>
+    <p>Keep the projector showing <b>only clean slides</b> while your phone, tablet, or second laptop displays <b>only the Presenter Script &amp; Delivery Guide</b> (plus touch Prev/Next clicker controls) over your local Wi-Fi:</p>
+    <p><b>Step 1 — Start the local presenter server inside your standalone folder:</b></p>
+    <code class="code-pill">python serve_presentation.py</code>
+    <p><b>Step 2 — Open this URL on your phone, tablet, or second laptop (same Wi-Fi):</b></p>
+    <code class="code-pill" id="remoteUrlPreview">http://&lt;your-laptop-ip&gt;:8080/?mode=remote</code>
+    <p style="font-size:12.5px; color:#94A3B8;">Both devices stay synchronized automatically via <code>/api/state</code>. You can also test the notes-only view right now in a new tab:</p>
+    <div style="display:flex; gap:10px; margin-top:10px;">
+      <button class="btn remote-btn" id="btnOpenRemoteTab">Preview Remote Notes Tab</button>
+      <button class="btn" id="btnCopyRemoteUrl">Copy Remote URL</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox-modal" id="lightboxModal">
+  <div class="lightbox-header">
+    <div class="lightbox-title" id="lightboxTitle">Figure</div>
+    <div class="lightbox-actions">
+      <div class="lightbox-controls" title="Zoom diagram on Laptop & Projector (Mouse Wheel or +/-/0)">
+        <button class="btn" id="btnLbZoomOut" style="padding:3px 9px;">−</button>
+        <span class="zoom-readout" id="lbZoomLabel" title="Reset diagram zoom">100%</span>
+        <button class="btn" id="btnLbZoomIn" style="padding:3px 9px;">+</button>
+      </div>
+      <button class="btn" id="btnCloseLightbox">Close [Esc]</button>
+    </div>
+  </div>
+  <div class="lightbox-body" id="lightboxBody">
+    <img id="lightboxImg" src="" alt="Enlarged presentation figure" />
+  </div>
+  <div class="lightbox-sub" id="lightboxSub"></div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+<input type="file" id="imgPicker" accept="image/*" />
+
+<script>
+const SLIDES = [
+  // ===================== ACT I: PROBLEM, DATA COLLECTION, BIOLOGY & RAW EDA (1–5) =====================
+  {
+    isCover: true,
+    act: "Act I · The Scientific Problem & Human Visual System",
+    time: "0:45",
+    title: "NeuroAlign LDM",
+    subtitle: "Decoding Unseen Visual Concepts from 63 Channel Scalp EEG with Causal Controls & Calibrated Uncertainty",
+    coverQuestion: "<b>Central Question:</b> When a person views a photograph, can we decode what they saw directly from noninvasive scalp EEG, including object categories never seen during training, while mathematically separating genuine brain signal from AI guesswork?",
+    pillars: [],
+    figures: [
+      {
+        badge: "VISUAL OVERVIEW",
+        title: "From Human Vision to Brainwave Reconstruction",
+        asset: "assets/slide01_welcome_triptych.png",
+        path: "assets/slide01_welcome_triptych.png",
+        what: "Clean 3 row visual showing Seen Photograph → 170 ms Scalp Activity → Reconstructed Image.",
+        sub: "Example unseen test stimuli paired with occipital scalp activity (170 ms) and decoded reconstructions."
+      }
+    ],
+    glossary: [
+      ["EEG (Electroencephalography)", "Noninvasive scalp sensors recording tiny microvolt waves produced when millions of cortical neurons fire together."],
+      ["Zero Shot Decoding", "Identifying or reconstructing brand new object categories that never appeared anywhere during model training."]
+    ],
+    acronyms: "LDM (Latent Diffusion Model) · AI (Artificial Intelligence) · ML (Machine Learning) · BAG (Brain Attributable Gain) · ms (Milliseconds)",
+    notes: {
+      open: "Good morning/afternoon everyone. Today I am presenting NeuroAlign LDM, a project connecting visual neuroscience and generative AI.",
+      explain: "Notice we are not starting with complex neural network diagrams. Let us start with the human question written in the blue box: when a person views a photograph, can we decode what they saw directly from noninvasive scalp EEG, even for completely unseen object categories, while mathematically separating genuine brain signal from AI guesswork? Let us define every term on the slide: LDM stands for Latent Diffusion Model, EEG is Electroencephalography (scalp sensors reading microvolt brainwaves), Zero Shot means predicting object categories never seen during training, and 0 to 600 ms refers to the first 600 milliseconds of visual brain activity after a picture appears. Across 200 unseen test concepts, NeuroAlign achieves 44.50% zero shot 200 way retrieval, 80.54% ViT L/14 semantic reconstruction with Brain Attributable Gain 0.613, and 0.810 failure detection AUROC.",
+      graph: "Look at the 3 row visual triptych on the right. Each row shows three steps from left to right: first, the actual unseen photograph a volunteer viewed; second, the occipital scalp map at the back of the head 170 milliseconds later showing where visual brainwaves peaked; and third, the image reconstructed from those brainwaves.",
+      bridge: "Before discussing any algorithm, let us look at why EEG to image decoding is such an unforgiving problem for both life scientists and machine learning researchers."
+    }
+  },
+  {
+    act: "Act I · The Scientific Problem & Human Visual System",
+    time: "1:05",
+    title: "Problem Statement: Why EEG to Image Is an Unforgiving Inverse Problem",
+    intuition: "Hospital 7 Tesla MRI scanners capture sharp brain maps but cost millions, require lying motionless inside a magnet, and lag 1 to 2 seconds behind vision. Wearable scalp EEG captures millisecond timing, yet introduces two major scientific walls.",
+    conceptLabel: "Two Core Challenges Bridging Life Sciences & AI / ML",
+    conceptBullets: [
+      "<b>Biological Wall (Life Sciences):</b> Scalp visual signals are tiny (2 to 15 µV), smeared by skull bone, and buried inside loud rhythms and 10× eye blink spikes.",
+      "<b>Hallucination Trap (AI &amp; ML):</b> Feeding noisy brainwaves into Stable Diffusion still renders crisp, realistic photos even when the brain input is pure noise.",
+      "<b>Explicit Nonclaims:</b> Passive viewing of flashed photos by cooperating adults only; <b>not</b> covert thought reading or live mind reading."
+    ],
+    proof: [
+      "<b>Goal 1 (Neuroscience):</b> Verify our model relies strictly on real visual cortex timing rather than eye blinks or image brightness.",
+      "<b>Goal 2 (Zero Shot ML):</b> Generalize across <b>10 human brains</b> and <b>200 unseen object concepts</b> with strict zero concept leakage.",
+      "<b>Goal 3 (Causal Honesty):</b> Prove brain causality via scrambled EEG controls and flag uncertain outputs before users trust them."
+    ],
+    stop: null,
+    layout: "count-1",
+    figures: [
+      {
+        badge: "PROBLEM FRAMING",
+        title: "fMRI vs. Scalp EEG & The Generative Hallucination Trap",
+        asset: "assets/slide02_problem_framing.png",
+        path: "assets/slide02_problem_framing.png",
+        what: "Top compares slow hospital fMRI vs millisecond wearable EEG; bottom contrasts Real EEG vs Shuffled EEG to show why photo realism alone hides hallucination.",
+        sub: "Scalp EEG captures 1 ms cortical timing at the cost of skull spatial blurring and low single trial SNR."
+      }
+    ],
+    glossary: [
+      ["fMRI vs. EEG", "MRI tracks slow blood flow over 1 to 2 seconds with millimeter precision; EEG tracks direct electrical firing every millisecond."],
+      ["Inverse Problem", "Reconstructing a detailed visual photo from a blurred, noisy scalp voltage measurement."]
+    ],
+    acronyms: "fMRI (Functional Magnetic Resonance Imaging) · EEG (Electroencephalography) · µV (Microvolts) · SNR (Signal to Noise Ratio) · ms (Milliseconds) · AI (Artificial Intelligence) · ML (Machine Learning)",
+    notes: {
+      open: "Why is turning scalp EEG into pictures such a tough inverse problem for both life science and AI panelists?",
+      explain: "Let us unpack every point on the left. First, the Biological Wall: hospital 7 Tesla fMRI tracks slow blood oxygen changes lagging 1 to 2 seconds behind vision, whereas wearable scalp EEG captures electrical firing every millisecond. However, those visual signals measure just 2 to 15 microvolts (µV), get spatially blurred by skull bone, and sit inside loud background brainwaves plus eye blink spikes 10 times stronger. Second, the Hallucination Trap: modern diffusion models like Stable Diffusion always generate crisp, realistic photographs—even when given pure noise—so sharp images alone prove nothing! Third, our Explicit Nonclaims: this is strictly passive viewing of flashed pictures by willing adults, never live or covert mind reading. Our three goals directly answer these hurdles: prove biological visual cortex reliance, generalize across 10 human subjects and 200 unseen object concepts with zero leakage, and prove brain causality with scrambled controls and uncertainty flags.",
+      graph: "Look at the diagram on the right. The top panel contrasts hospital fMRI (high spatial detail, slow 1 to 2 second lag, immobile) against wearable scalp EEG (1 millisecond timing, portable, but low signal to noise ratio and skull blur). The bottom panel illustrates the Hallucination Trap: comparing a reconstruction from real brainwaves against scrambled brainwaves shows why realism alone can deceive unless checked against controls.",
+      bridge: "Now before we touch any algorithm, how do neuroscientists even record tens of thousands of visual brain responses from a human without exhausting them? Let us experience the exact data collection protocol live."
+    }
+  },
+  {
+    act: "Act I · The Scientific Problem & Human Visual System",
+    time: "1:45",
+    title: "Data Collection & Live 60 Second Game: The 5 Hz Blink Free Challenge",
+    intuition: "Showing 16,540 photographs slowly (3 seconds each) would take 14 hours per volunteer. Instead, THINGS EEG2 (Gifford et al., 2022) flashes 20 photos in 4 seconds while participants fixate on a center bullseye without blinking.",
+    conceptLabel: "Live Panel Experience · Exact Gifford et al. (2022) Protocol",
+    conceptBullets: [
+      "<b>Preburst Fixation (750 ms):</b> Neutral gray screen with a center bullseye to lock gaze and suppress eye movement spikes.",
+      "<b>5 Hz Rapid Stream (4,000 ms):</b> 20 natural photos flash for <b>100 ms ON / 100 ms blank OFF</b> (200 ms between onsets).",
+      "<b>Postburst Blink &amp; Task (2,000 ms):</b> Participants blink first (keeping blinks out of the visual stream), then press YES or NO for a target.",
+      "<b>Scale:</b> <b>10 volunteers × 4 sessions × 63 electrodes</b> = <b>82,160 trials/person</b> (catch trials coded <code>99999</code> discarded)."
+    ],
+    proof: [
+      "<b>What You Just Felt:</b> Even at 5 photos per second, your brain recognizes objects in ~175 ms, nearly twice as fast as a 300 ms eye blink.",
+      "<b>Repetition Design:</b> Training photos repeat <b>4 times</b>; unseen test photos repeat <b>80 times</b> to sharpen signal clarity."
+    ],
+    stop: null,
+    layout: "count-2-stack",
+    figures: [
+      {
+        badge: "LIVE INTERACTIVE GAME",
+        isGame: true,
+        title: "Launch rsvp_panel_game.html (60 Second Panelist Challenge)",
+        asset: "assets/slide03_game_preview.png",
+        path: "rsvp_panel_game.html",
+        what: "Open in adjacent browser tab: 750 ms blank → 20 images at 5 Hz → 2 s Blink & YES/NO → 20× slow motion real Subject 08 ERP replay.",
+        sub: "Exact 5 Hz RSVP cadence (100 ms ON / 100 ms OFF); cortical recognition (~175 ms) precedes blink (~300 ms)."
+      },
+      {
+        badge: "FIG 2",
+        title: "THINGS EEG2 RSVP Cadence & 1,000 ms Trial Slicing",
+        asset: "assets/fig02_rsvp_data_collection.png",
+        path: "assets/fig02_rsvp_data_collection.png",
+        what: "Timeline showing 750 ms buffers, 20 image burst, catch code 99999 removal, blink window, and −200 to +800 ms epoch slicing.",
+        sub: "20 image RSVP bursts isolate eye blinks into a postburst window while yielding 82,160 trials per subject."
+      }
+    ],
+    glossary: [
+      ["RSVP (Rapid Serial Visual Presentation)", "Flashing 5 photographs per second (100 ms ON, 100 ms blank) so visual recognition runs automatically."],
+      ["Catch Trial (Code 99999)", "Occasional target photo used purely to keep volunteers focused; stripped before any modeling."]
+    ],
+    acronyms: "Hz (Hertz, flashes per second) · ms (Milliseconds) · SOA (Stimulus Onset Asynchrony) · ERP (Event Related Potential) · EEG (Electroencephalography)",
+    notes: {
+      open: "Instead of only describing how THINGS EEG2 was collected, let us play one 60 second round of the exact Gifford et al. 2022 recording paradigm! Look at your target object, keep your eyes locked on the center bullseye, do not blink for 4 seconds, and answer YES or NO when the blink banner appears.",
+      explain: "Even though 5 Hz (5 images per second, 100 ms on and 100 ms blank, giving a 200 ms Stimulus Onset Asynchrony or SOA) feels blazingly fast, nearly everyone catches the target! That gives you direct biological intuition: human visual recognition finishes around 175 milliseconds, far faster than a 300 millisecond blink or a finger keypress. Across 10 volunteers, 4 recording sessions, and 63 scalp electrodes at 1,000 Hz, this yields 82,160 trials per person. Rare target catch trials (coded 99999) merely keep volunteers attentive and are removed before training. Notice the repetition design: training images repeat 4 times, while unseen test images repeat 80 times.",
+      graph: "The top preview card points to our live rsvp_panel_game.html game, which replays a real Event Related Potential (ERP) from Subject 08 in 20× slow motion. Below it, Figure 2 diagrams the full burst structure: 750 ms gray preburst buffer, the 4,000 ms stream of 20 images, a 750 ms postburst buffer, the 2,000 ms blink and response window, and how each noncatch trigger is sliced into a 1,000 ms epoch spanning −200 ms baseline to +800 ms poststimulus.",
+      bridge: "You just experienced how fast human vision operates. Now let us trace where inside the brain that electrical wave travels during those 600 milliseconds."
+    }
+  },
+  {
+    act: "Act I · The Scientific Problem & Human Visual System",
+    time: "1:00",
+    title: "Visual Neuroscience: How the Cortex Splits Layout from Meaning",
+    intuition: "The human visual brain does not decode a scene all at once; it runs a coarse to fine temporal relay from the back of the head toward the sides, closely paralleling early versus deep layers of a vision network.",
+    conceptLabel: "The 0 to 600 ms Cortical Visual Cascade",
+    conceptBullets: [
+      "<b>0 to 50 ms (Retina → LGN Thalamus):</b> Light triggers photoreceptors and relays to the back of the brain.",
+      "<b>60 to 150 ms (Occipital V1 to V4 · O1, Oz, O2):</b> Maps brightness, edges, contrast, and coarse silhouette (<b>P100 peak</b>).",
+      "<b>150 to 350 ms (Ventral 'What' Stream · PO7, PO8, P7, P8):</b> Inferior temporal regions (FFA, PPA, EBA) encode object identity (<b>N170 peak</b>).",
+      "<b>300 to 600 ms (Central Parietal · Cz, Pz):</b> Conceptual integration (<b>P300</b>), while frontal sensors (<b>Fp1, Fp2</b>) pick up large eye blinks."
+    ],
+    proof: [
+      "<b>Biological Inspiration:</b> Because cortex separates <b>early spatial layout</b> from <b>late object identity</b>, our system mirrors that exact two pathway design.",
+      "<b>Four Physical Walls:</b> Low single trial SNR, skull spatial blurring, 10× frontal blink artifacts, and cross person anatomy &amp; timing shifts."
+    ],
+    stop: null,
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 1",
+        title: "Human Cortical Visual Cascade (0 to 600 ms) & 63 Channel Scalp Zones",
+        asset: "assets/fig01_neuro_visual_cascade.png",
+        path: "assets/fig01_neuro_visual_cascade.png",
+        what: "Left to right relay (Retina → V1 P100 → V2 to V4 → Ventral N170 → P300) alongside top view 63 channel scalp anatomy map.",
+        sub: "Early occipital V1 to V4 (60 to 150 ms) encodes coarse layout; lateral ventral cortex (150 to 350 ms) encodes object identity."
+      }
+    ],
+    glossary: [
+      ["Volume Conduction", "Skull bone acting like frosted glass, smearing electrical currents across neighboring scalp electrodes."],
+      ["P100 & N170", "Classic visual brainwaves: P100 (~100 ms) tracks brightness and edges; N170 (~170 ms) tracks object categories."]
+    ],
+    acronyms: "LGN (Lateral Geniculate Nucleus) · V1 to V4 (Visual Cortex Areas) · FFA (Fusiform Face Area) · PPA (Parahippocampal Place Area) · EBA (Extrastriate Body Area) · P300 (300 ms Semantic Wave) · SNR (Signal to Noise Ratio) · ms (Milliseconds)",
+    notes: {
+      open: "For our AI panelists, here is the cleanest mental model of human vision: the visual cortex behaves like a Convolutional Neural Network unfolding over half a second.",
+      explain: "Walking through every stage on the slide: from 0 to 50 ms, light hits the retina and passes through the Lateral Geniculate Nucleus (LGN) relay in the thalamus. Between 60 and 150 ms, activity reaches primary visual cortex V1 and extrastriate areas V2 through V4 directly beneath occipital sensors O1, Oz, and O2—encoding a literal spatial map of brightness, edges, and silhouette (creating the P100 peak). From 150 to 350 ms, signals sweep forward into the Ventral 'What' Stream beneath side sensors PO7, PO8, P7, and P8, engaging specialized regions like the Fusiform Face Area (FFA), Parahippocampal Place Area (PPA), and Extrastriate Body Area (EBA) to recognize object identity regardless of viewpoint (creating the N170 peak). Finally, 300 to 600 ms engages central parietal P300 integration, while forehead sensors Fp1 and Fp2 suffer heavy eye blink contamination.",
+      graph: "Figure 1 visualizes both sides of this story. On the left, notice how the teal early boxes feed our Early Structural Layout Pathway, while the purple late boxes feed our Late Semantic Pathway. On the right, the top down head map (nose pointing up) color codes all four scalp electrode zones—with orange highlighting frontal eye blink risk.",
+      bridge: "In rigorous data science, you never apply preprocessing blindly without inspecting your raw files first. Next, let us examine our Exploratory Data Analysis on raw THINGS EEG2 before touching a single filter."
+    }
+  },
+  {
+    act: "Act I · The Scientific Problem & Human Visual System",
+    time: "1:05",
+    title: "Exploratory Data Analysis (Before Preprocessing): Inspecting Raw EEG",
+    intuition: "Opening raw 1,000 Hz recordings before filtering exposes exactly why naive modeling fails and why we upgraded from prepackaged 100 Hz arrays to raw recordings with strict concept disjoint splits.",
+    mathEq: "SNR(R) = SNR<sub>1</sub> · √R",
+    vars: [
+      ["SNR₁", "Tiny single flash visual response (2 to 15 µV) buried inside 30 to 80 µV background brainwaves"],
+      ["√R", "Averaging R repeated flashes cancels random chatter (R = 4 train vs. R = 80 test gives a 4.5× SNR gap)"]
+    ],
+    proof: [
+      "<b>Raw Noise Profile (1,000 Hz BrainVision):</b> Strong <b>50 Hz European powerline hum</b>, slow electrode drifts, occasional dead wires, and <b>10× frontal blink surges</b>.",
+      "<b>Upgrade from Proposal:</b> Starting from raw 1,000 Hz let us archive real blinks and enforce <b>zero statistical leakage</b>.",
+      "<b>Concept Disjoint Splits Sealed:</b> <b>1,454</b> train / <b>200</b> val / <b>200</b> unseen test concepts (0% overlap), protected by a digital SHA 256 seal before training."
+    ],
+    stop: "Every raw flaw uncovered here (50 Hz hum, slow drift, bad wires, 10× blinks, and skull blur) directly dictates our 8 stage preprocessing pipeline.",
+    layout: "count-2-stack",
+    figures: [
+      {
+        badge: "RAW EDA DIAGNOSTIC",
+        title: "Raw 1,000 Hz Inspection: 50 Hz Hum, Real Blinks & Split Design",
+        asset: "assets/slide05_raw_eda.png",
+        path: "assets/slide05_raw_eda.png",
+        what: "Panel A: pre ICA frontal blink vs posterior visual ERP; Panel B: 50 Hz mains spike vs 0.1 to 40 Hz passband; Panel C: 1,454 / 200 / 200 concept split.",
+        sub: "Raw 1,000 Hz recordings contain 50/100 Hz mains hum, slow drift, and 10× frontal blink surges requiring targeted cleaning."
+      },
+      {
+        badge: "FIG 4 (TOP TIMELINE)",
+        title: "Gated Scientific Roadmap (Gates A to E) Driven by Empirical Audits",
+        asset: "assets/fig05_chronological_engineering_timeline.png",
+        path: "assets/fig05_chronological_engineering_timeline.png",
+        what: "Top: Quality Gates A to E chronological timeline; Bottom: progressive locked test climb in retrieval (5.0% → 44.5%) and semantic reconstruction (49.4% → 80.5%).",
+        sub: "Upgrading to raw 1,000 Hz recordings enabled leak free whitening, blink archiving, and gated validation checks."
+      }
+    ],
+    glossary: [
+      ["EDA (Exploratory Data Analysis)", "Inspecting raw data distributions, noise artifacts, and splits before designing any filter or model."],
+      ["Concept Disjoint Split", "Zero shared object categories across train, validation, and test so models cannot memorize classes."]
+    ],
+    acronyms: "SNR (Signal to Noise Ratio) · µV (Microvolts) · Hz (Hertz) · SHA 256 (Secure Hash Algorithm 256 Digital Seal) · ICA (Independent Component Analysis) · ERP (Event Related Potential) · ViT H/14 (Vision Transformer Huge) · BAG (Brain Attributable Gain)",
+    notes: {
+      open: "Before writing a single preprocessing filter, we ran Exploratory Data Analysis on the raw THINGS EEG2 recordings, uncovering five concrete challenges.",
+      explain: "First, look at the repetition physics equation: SNR(R) equals SNR₁ times the square root of R. Because one flash produces only 2 to 15 microvolts (µV) inside 30 to 80 µV of background chatter, averaging R flashes cancels random noise by √R—creating an unavoidable 4.5× clarity gap between our 4 rep training split and 80 rep test split. Second, continuous 1,000 Hz BrainVision recordings contain sharp 50 Hz European powerline hum, slow electrode drifts, occasional bad channels, and 10× frontal eye blink surges. Third, we sealed a strictly concept disjoint split (1,454 train, 200 validation, 200 unseen test concepts) with a SHA 256 digital fingerprint so the test set could never be touched during tuning.",
+      graph: "In the top EDA diagnostic, Panel A shows an authentic pre ICA frontal blink dwarfing a normal posterior ERP; Panel B highlights the 50 Hz line noise spike outside our 0.1 to 40 Hz visual passband; and Panel C displays the zero overlap split. Below it, Figure 4 traces how these findings motivated upgrading from our original proposal's prepackaged 100 Hz files to raw preprocessing governed by Quality Gates A through E.",
+      bridge: "Leaving raw 50 Hz hum, eye blinks, and skull smearing in the signal would drown out any model. Hence, Phase 2 engineered an 8 stage zero leakage preprocessing pipeline."
+    }
+  },
+
+  // ===================== ACT II: PREPROCESSING, BIOLOGICAL AUDIT & TARGETS (6–10) =====================
+  {
+    act: "Act II · Zero Leakage Cleaning & Biological Verification",
+    time: "1:05",
+    title: "8 Stage Zero Leakage Raw EEG Preprocessing (Phase 2)",
+    intuition: "Target every flaw uncovered in our raw EDA—mains hum, muscle static, bad wires, eye blinks, and skull smearing—while forbidding validation or test trials from influencing any fitted statistic.",
+    mathEq: "x<sub>c</sub><sup>CAR</sup> = x<sub>c</sub> − (1/63)∑<sub>j</sub> x<sub>j</sub> &nbsp;&nbsp;|&nbsp;&nbsp; Σ<sub>s</sub><sup>−1/2</sup> = Q · diag(max(λ<sub>i</sub>, 10<sup>−5</sup>)<sup>−1/2</sup>) Q<sup>⊤</sup>",
+    vars: [
+      ["(1/63)∑x_j", "Common Average Reference (CAR): subtracts shared whole head electrical drift"],
+      ["Σ_s⁻¹/²", "Train only MVNN whitener: mathematically reverses skull volume conduction smearing"],
+      ["max(λ_i, 10⁻⁵)", "Eigenvalue floor: prevents numerical blow up after CAR and ICA reduce matrix rank"]
+    ],
+    proof: [
+      "<b>Antialiasing Order:</b> 50 and 100 Hz notch + 0.1 to 40 Hz zero phase FIR applied at 1,000 Hz <i>before</i> downsampling to 200 Hz.",
+      "<b>Real Blink Archive:</b> Saved up to 500 authentic pre ICA blink epochs before guarded FastICA (capped at 1 to 3 frontal rejects).",
+      "<b>Verified Epoched Tensors:</b> Clean train/val/test tensors pass 4/4 automated integrity tests confirming zero NaNs and stable positive definite whiteners."
+    ],
+    stop: "We cleaned the voltage mathematically, yet how do we prove we did not accidentally shift timestamps or strip out real visual brainwaves?",
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 6",
+        title: "Zero Leakage 8 Stage Raw 63 Channel EEG Preprocessing Pipeline",
+        asset: "assets/fig03_eeg_preprocessing_pipeline.png",
+        path: "assets/fig03_eeg_preprocessing_pipeline.png",
+        what: "8 stage pipeline from continuous 1,000 Hz recordings through Notch, FIR, Bad Ch/CAR, Blink Archive side branch, Guarded FastICA, and Train Only MVNN.",
+        sub: "Archiving real pre ICA blinks enables authentic artifact testing; train only MVNN eliminates statistical leakage."
+      }
+    ],
+    glossary: [
+      ["FastICA (Fast Independent Component Analysis)", "Unmixing method isolating frontal eye blink dipoles (capped at 1 to 3 rejects) without harming visual cortex."],
+      ["MVNN (Multivariate Noise Normalization)", "Covariance whitening matrix learned strictly on training concepts to decorrelate skull smeared sensors."]
+    ],
+    acronyms: "CAR (Common Average Reference) · FIR (Finite Impulse Response filter) · EDA (Exploratory Data Analysis) · Hz (Hertz) · NaN (Not a Number error) · EEG (Electroencephalography)",
+    notes: {
+      open: "Phase 2 directly answers every artifact discovered in our raw EDA while enforcing zero leakage from validation or test trials.",
+      explain: "Walking through our two mathematical operations: first, Common Average Reference (CAR) subtracts the mean across all 63 sensors at every millisecond, stripping whole head electrical drift. Second, Multivariate Noise Normalization (MVNN) computes a Ledoit Wolf noise covariance matrix Σ_s strictly on the 1,454 training concepts inside each session, then applies its inverse square root Σ_s⁻¹/² to decorrelate skull volume conduction. Notice the max(λ_i, 10⁻⁵) eigenvalue floor: because CAR and FastICA reduce matrix rank below 63, flooring tiny eigenvalues prevents division by zero instability. Also notice our filter order: we run the 50/100 Hz notch and 0.1 to 40 Hz zero phase Finite Impulse Response (FIR) bandpass BEFORE resampling from 1,000 to 200 Hz to prevent aliasing and preserve exact millisecond peaks.",
+      graph: "Trace Figure 6 from top left to bottom right: Stage 1 checks units and standard 1005 sensor layout; Stages 2 and 3 filter line hum and muscle static; Stage 4 interpolates bad channels (>4× or <0.1× median std) and applies CAR; crucially, the amber side branch archives up to 500 authentic pre ICA eye blink epochs so we can test our anomaly detector on real blinks later; Stage 5 runs guarded FastICA capped at 1 to 3 frontal rejects; Stages 6 to 8 slice epochs, apply train only MVNN, producing leak free 200 Hz epoched tensors verified by 4/4 automated unit tests.",
+      bridge: "Cleaning voltages mathematically is not proof that real visual waves survived intact. Hence, Phase 3 audited Subject 08 biologically before training any deep network."
+    }
+  },
+  {
+    act: "Act II · Zero Leakage Cleaning & Biological Verification",
+    time: "0:45",
+    title: "Biological Reality Check: ERPs & Occipital Scalp Maps (Phase 3)",
+    intuition: "If trigger timing and artifact cleaning truly worked, the brain should stay quiet at 0 ms onset and ignite sharply over the back visual cortex right around 100 to 170 ms.",
+    conceptLabel: "What We Checked",
+    conceptBullets: [
+      "<b>Quiet Baseline at 0 ms:</b> Prestimulus activity must stay flat; any early surge would expose a timestamp alignment bug.",
+      "<b>P100 Visual Onset (~110 ms):</b> Whole scalp Global Field Power should surge sharply over occipital electrodes (<code>O1, Oz, O2</code>).",
+      "<b>Ventral Spread (170 to 300 ms):</b> Voltage should remain focused over posterior visual and temporal sensors rather than forehead eye sensors."
+    ],
+    proof: [
+      "<b>Confirmed Quiet Onset:</b> 0 ms Global Field Power = <b>0.085</b> (zero trigger shift).",
+      "<b>Textbook P100 Surge:</b> Peaks cleanly at <b>110 ms (GFP = 0.244)</b> across posterior sensors.",
+      "<b>Clean Scalp Localization:</b> Voltage maps stay sharply anchored over the back of the skull across 100, 170, and 300 ms."
+    ],
+    stop: "Clean brainwaves prove biological alignment, yet they still do not prove whether ICA, baseline subtraction, or MVNN actually improved decoding.",
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 7",
+        title: "Subject 08 Posterior ERPs, Global Field Power & Scalp Topomaps",
+        asset: "assets/sub-08_phase3_erp_topomaps.png",
+        path: "assets/sub-08_phase3_erp_topomaps.png",
+        what: "Top left: O1/Oz/O2/PO7/PO8 waveforms; Top right: GFP peaking at 110 ms; Bottom: 0, 100, 170, 300 ms scalp heatmaps.",
+        sub: "Quiet 0 ms onset (GFP 0.085) followed by sharp occipital P100 surge (110 ms, GFP 0.244) and posterior localization."
+      }
+    ],
+    glossary: [
+      ["GFP (Global Field Power)", "Overall electrical strength across all 63 scalp electrodes at each millisecond (spatial standard deviation)."],
+      ["Topomap (Topographic Scalp Map)", "Top down 2D heatmap of the head (nose pointing up) displaying scalp voltage at a specific millisecond."]
+    ],
+    acronyms: "ERP (Event Related Potential) · P100 (Positive Visual Peak near 100 ms) · ms (Milliseconds) · ICA (Independent Component Analysis) · MVNN (Multivariate Noise Normalization) · O1/Oz/O2/PO7/PO8 (Posterior Visual Electrodes)",
+    notes: {
+      open: "Before trusting any machine learning metrics, we asked a pure neuroscience question: do our cleaned tensors look like real human vision?",
+      explain: "We checked three textbook biological signatures on Subject 08: first, quiet prestimulus baseline at 0 ms to confirm zero trigger shift; second, a strong occipital P100 onset surge around 100 to 110 ms measured by Global Field Power (GFP, the spatial standard deviation across all 63 sensors); and third, clean posterior localization from 170 to 300 ms without forehead blink leakage.",
+      graph: "Look at all three panels of Figure 7. Top left plots grand average Event Related Potentials (ERPs) across posterior visual sensors O1, Oz, O2, PO7, and PO8. Top right shows Global Field Power staying low at 0 ms (0.085) and surging to its peak of 0.244 right at 110 ms. The bottom row displays top down scalp topomaps at 0, 100, 170, and 300 ms—pale and quiet at 0 ms, then glowing sharply red and blue right over the occipital visual cortex at the back of the head.",
+      bridge: "Clean waves confirm timing, but we refused to guess our preprocessing flags. Next, we ablated ICA, baseline, and MVNN one by one—and uncovered a fascinating paradox."
+    }
+  },
+  {
+    act: "Act II · Zero Leakage Cleaning & Biological Verification",
+    time: "1:00",
+    title: "The MVNN Paradox: Why Higher Raw Correlation Was an Illusion",
+    intuition: "Measuring repeatability across repeated flashes should reveal our cleanest pipeline, until turning MVNN OFF looked nearly twice as reliable. Why did raw correlation lie?",
+    mathEq: "r<sub>SB</sub>(t) = 2 · r<sub>A,B</sub>(t) / ( 1 + max(r<sub>A,B</sub>(t), −0.95) )",
+    vars: [
+      ["r_A,B(t)", "Correlation between two random 40 trial halves at millisecond t (averaged over 20 splits)"],
+      ["r_SB(t)", "Spearman Brown noise ceiling estimating full 80 trial repeatability (near 0 before 0 ms = zero leak)"]
+    ],
+    proof: [
+      "<b>Zero Prestimulus Leak:</b> Pre 0 ms reliability averages <b>−0.017</b> (flat zero baseline).",
+      "<b>ICA &amp; Baseline Help:</b> Default peaks <b>r<sub>SB</sub> = 0.392 @ 175 ms (N170)</b> vs. no_ica (0.374) &amp; no_baseline (0.370).",
+      "<b>Paradox Solved (Probe B):</b> Unwhitened <code>no_mvnn</code> peaks at 0.751 <i>only</i> because skull smearing copies correlated noise onto nearby sensors; MVNN <b>doubles semantic Test Top 5 (7.0% → 14.0%)</b>.",
+      "<b>Locked Decision:</b> <code>ICA = ON</code>, <code>Baseline = ON</code>, <code>MVNN = ON</code>."
+    ],
+    stop: "Preprocessing is empirically locked, yet how large a model can EEG support, and which exact milliseconds hold layout versus meaning?",
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 8",
+        title: "Split Half Noise Ceiling Across 4 Preprocessing Variants (Subject 08)",
+        asset: "assets/sub-08_phase3_noise_ceiling.png",
+        path: "assets/sub-08_phase3_noise_ceiling.png",
+        what: "Spearman Brown reliability r_SB(t) comparing default, no_mvnn (orange), no_ica, and no_baseline from −200 to +800 ms.",
+        sub: "Elevated no_mvnn reliability (0.751) reflects volume conduction smearing; MVNN doubles semantic Top 5 (7% → 14%)."
+      }
+    ],
+    glossary: [
+      ["Noise Ceiling (r_SB)", "Spearman Brown split half repeatability across repeated flashes of the same photo, bounding predictability."],
+      ["N170 Peak", "Occipitotemporal visual response peaking near 170 to 175 ms, strongly tuned to object categories."]
+    ],
+    acronyms: "MVNN (Multivariate Noise Normalization) · ICA (Independent Component Analysis) · ms (Milliseconds) · EEG (Electroencephalography)",
+    notes: {
+      open: "Instead of assuming ICA, baseline subtraction, and MVNN helped, we saved four preprocessing variants on Subject 08 and measured their split half noise ceiling.",
+      explain: "Look at the Spearman Brown equation: r_A,B(t) correlates two random 40 trial halves at each millisecond, and r_SB(t) scales that into full 80 trial repeatability. Before 0 ms, reliability averages −0.017, confirming zero trigger leakage. Turning off ICA or baseline lowers our N170 peak at 175 ms from 0.392 down to 0.374 and 0.370. Now look at the giant orange curve: disabling MVNN jumped raw correlation up to 0.751!",
+      graph: "Why did Figure 8 trick raw correlation? Because without MVNN whitening, skull volume conduction smears the exact same correlated background waves across neighboring electrodes, artificially inflating raw sensor correlation without adding distinct object information. When Probe B tested actual semantic decoding, turning MVNN ON DOUBLED Test Top 5 accuracy from 7.0% to 14.0% and raised validation accuracy from 0.78% to 1.20%. That locked ICA, baseline, and MVNN permanently.",
+      bridge: "With preprocessing locked, we next measured how many parameters EEG can support and empirically located our early layout versus late semantic millisecond windows."
+    }
+  },
+  {
+    act: "Act II · Zero Leakage Cleaning & Biological Verification",
+    time: "1:05",
+    title: "Signal Dimensionality & Empirically Locking Windows (Gate B)",
+    intuition: "Let linear probes rather than guesswork tell us how compact our models should be, which exact milliseconds carry brightness versus meaning, and whether image brightness cheats decoding.",
+    mathEq: "min<sub>W</sub> ‖X<sub>[t, t+50ms]</sub>W − Y‖<sub>F</sub><sup>2</sup> + α‖W‖<sub>F</sub><sup>2</sup>",
+    vars: [
+      ["X_[t, t+50ms]", "Sliding 50 ms EEG window swept across the full −200 to +800 ms epoch"],
+      ["α‖W‖²", "L2 ridge penalty preventing overfitting across 63 channels while probing luminance vs. CLIP semantics"]
+    ],
+    proof: [
+      "<b>Compact Geometry (Fig 9):</b> Real spatial structure (0.025 vs 0.001 noise), PCA <b>k90 = 54, k95 = 57</b>, unimodal BIC (K = 1) → build compact <b>1 to 3M</b> encoders.",
+      "<b>Locked Windows (Fig 10):</b> Pre 0 ms = exact <b>0.50%</b> chance (Lum R² = −0.005). Locked <b>Early [50, 250] ms</b> (val Lum R² = 0.337) &amp; <b>Late [150, 350] ms</b>.",
+      "<b>Confounder Proof (Probes C &amp; D):</b> Visual 17 ch (<b>9.0%</b>) &gt; All 63 ch (6.0%); Luminance only = <b>0.50%</b> chance; RSVP neighbour overlap documented (0.56%/0.62%/0.62%). <b>Gate B Passed.</b>"
+    ],
+    stop: "Our biological audit is complete; now before training deep encoders, we must measure the exact geometry of our vision targets and verify our generative Oracle ceiling.",
+    layout: "count-2",
+    figures: [
+      {
+        badge: "FIG 9",
+        title: "63×63 Covariance, PCA k90/k95 & GMM BIC",
+        asset: "assets/sub-08_phase3_manifold.png",
+        path: "assets/sub-08_phase3_manifold.png",
+        what: "Spatial correlation matrix vs Gaussian baseline, PCA variance (k90 = 54, k95 = 57), and unimodal K = 1 BIC curve.",
+        sub: "Compact effective dimensionality (k90 = 54, k95 = 57; unimodal K = 1) justifies compact 1 to 3M parameter networks."
+      },
+      {
+        badge: "FIG 10",
+        title: "Probe A: Sliding 50 ms Luminance R² & CLIP Retrieval",
+        asset: "assets/sub-08_phase3_sliding_ridge.png",
+        path: "assets/sub-08_phase3_sliding_ridge.png",
+        what: "Top: SNR matched k = 4 Luminance R² peaking in [50, 250] ms; Bottom: 200 way CLIP peaking in [150, 350] ms.",
+        sub: "Pre 0 ms sits at 0.50% chance; early brightness [50, 250] ms precedes late CLIP semantics [150, 350] ms."
+      }
+    ],
+    glossary: [
+      ["Luminance Confounder", "Risk that a decoder cheats by guessing object classes from photo brightness instead of cortical semantics."],
+      ["RSVP Neighbour Audit", "Checking whether rapid 5 Hz flashing leaks previous (k−1) or next (k+1) image waves into the current epoch."]
+    ],
+    acronyms: "PCA (Principal Component Analysis) · GMM (Gaussian Mixture Model) · BIC (Bayesian Information Criterion) · CLIP (Contrastive Language Image Pretraining) · R² (Explained Variance Score) · RSVP (Rapid Serial Visual Presentation) · k90/k95 (PCA Components for 90%/95% Variance)",
+    notes: {
+      open: "To clear Gate B, we used linear probes and dimensionality audits to lock our architecture scale and millisecond boundaries objectively.",
+      explain: "The Ridge regression equation slides a 50 millisecond EEG window across the full epoch, using L2 penalty α‖W‖² to avoid overfitting while testing what each 50 ms slice predicts. Note an important methodological catch: we selected our early window strictly on SNR matched k = 4 validation R² so high rep test variance would not distort selection.",
+      graph: "Look at Figure 9 on the left: the top matrices prove real EEG carries spatial structure (mean |r| = 0.025 vs 0.001 Gaussian noise); bottom left shows 90% and 95% of variance fit inside 54 and 57 PCA components; and bottom right shows unimodal GMM BIC (K = 1), justifying compact 1 to 3 million parameter models. Now look at Figure 10 on the right: before 0 ms sits at exact 0.50% chance and −0.005 R²; image luminance and contrast peak early in the yellow [50, 250] ms band (val R² = 0.337); object CLIP semantics peak later in the blue [150, 350] ms band. Probe C further proved 17 posterior visual sensors beat all 63 linearly (9% vs 6%) while brightness alone sits at 0.50% chance, ruling out brightness shortcuts.",
+      bridge: "Linear Ridge tops out at 3.75% on validation. Before building deep encoders, let us inspect the exact geometry of our frozen vision targets and verify our generative Oracle upper bound."
+    }
+  },
+  {
+    act: "Act II · Zero Leakage Cleaning & Biological Verification",
+    time: "0:55",
+    title: "Vision Target Geometry & Generative Oracle Ceiling (Gate A)",
+    intuition: "Precompute two frozen target spaces for every photograph, one capturing coarse spatial layout and one capturing rich object meaning, and verify what frozen Stable Diffusion 1.5 expects.",
+    conceptLabel: "Two Frozen Visual Targets & Critical Geometry Discovery",
+    conceptBullets: [
+      "<b>Structural Layout Target (Early Path):</b> Compress each 512×512 photo via SD 1.5's VAE into a <b>4×16×16 spatial grid</b>, then reduce strictly via training only <b>PCA 256</b> (retaining <b>92.62%</b> of layout variance).",
+      "<b>Semantic Meaning Target (Late Path):</b> Extract <b>1024D OpenCLIP ViT H/14</b> vectors matching frozen SD 1.5 IP Adapter directly.",
+      "<b>Critical Geometry Discovery:</b> True ViT H/14 vectors have length <b>22.20 ± 1.15</b>, so standard unit length (1.0) vectors are <b>22× too small</b> for IP Adapter.",
+      "<b>Empty Text Conditioning:</b> Frozen SD 1.5 runs with an empty text prompt (<code>\"\"</code>) and zero text leakage so synthesized objects reflect solely image prompt embeddings."
+    ],
+    proof: [
+      "<b>Gate A Passed (Fig 5):</b> Conditioning frozen SD 1.5 + IP Adapter directly on ground truth ViT H/14 targets under empty prompt conditioning verifies sharp, semantically faithful Oracle reconstructions."
+    ],
+    stop: "We now have verified EEG and verified vision targets; next, we build our pilot neural decoders on Subject 08, starting with an unexpected surprise in signal denoising.",
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 5",
+        title: "Gate A Oracle Ceiling: Ground Truth Photos vs. Frozen SD 1.5 + IP Adapter",
+        asset: "assets/phase1_oracle_benchmark.png",
+        path: "assets/phase1_oracle_benchmark.png",
+        what: "Top row: Real THINGS photos. Bottom row: Frozen SD 1.5 + IP Adapter conditioned on exact ground truth ViT H/14 vectors.",
+        sub: "Frozen SD 1.5 + IP Adapter reconstructs sharp, accurate objects directly from true ViT H/14 embeddings with empty text conditioning."
+      }
+    ],
+    glossary: [
+      ["IP Adapter (Image Prompt Adapter)", "Lightweight bridge letting frozen Stable Diffusion generate images from a visual embedding instead of typed text."],
+      ["Oracle Ceiling", "Best possible image Stable Diffusion can draw when handed the true photo's exact embedding instead of EEG."]
+    ],
+    acronyms: "SD 1.5 (Stable Diffusion 1.5) · VAE (Variational Autoencoder) · PCA (Principal Component Analysis) · CLIP (Contrastive Language Image Pretraining) · ViT H/14 (Vision Transformer Huge, patch 14)",
+    notes: {
+      open: "Before training deep brain encoders, we extracted two frozen visual target representations across all 16,540 stimuli and established our generative Oracle upper bound.",
+      explain: "For coarse spatial layout, Stable Diffusion 1.5's Variational Autoencoder (VAE) compresses each 512×512 photo into a compact 4×16×16 grid, and taking its top 256 Principal Components (PCA 256) retains 92.6% of structural variance. For semantic meaning, we extracted 1024 dimensional OpenCLIP ViT H/14 embeddings matching the frozen Image Prompt Adapter (IP Adapter) directly—and uncovered a huge geometric trap: real ViT H/14 vectors have an average L2 norm of 22.20, not 1.0! Crucially, we enforce an empty text prompt (\"\") in Stable Diffusion so zero linguistic priors leak into visual reconstructions.",
+      graph: "Figure 5 confirms Gate A: comparing real THINGS photos on the top row with Oracle SD 1.5 reconstructions on the bottom row (aircraft carrier, antelope, banana, basil, basketball) proves frozen SD 1.5 reproduces sharp, faithful objects directly from unscaled ViT H/14 targets under empty prompt conditioning.",
+      bridge: "With our neural data, biological windows, target geometry, and Oracle upper bound verified, we next built our pilot deep models on Subject 08—and immediately hit an unexpected dead end."
+    }
+  },
+
+  // ===================== ACT III: PILOT MODELING & HONEST DETOURS (11–16) =====================
+  {
+    act: "Act III · Pilot Models & Honest Detours (Subject 08)",
+    time: "1:00",
+    title: "Bridging Repetition Mismatch & Why We Excluded Our Denoiser (Phase 4A)",
+    intuition: "Training averages 4 flashes while test averages 80, and intuitively, running a learned denoiser on noisy single trials first should help BrainCLIP. We tested it, and the data overturned that intuition.",
+    mathEq: "x̃<sub>c,t</sub><sup>(k)</sup> = (x̄<sub>c,t</sub> − μ<sub>c</sub>) / max(σ<sub>c</sub>, 10<sup>−6</sup>) &nbsp;&nbsp;|&nbsp;&nbsp; ℒ<sub>N2N</sub> = ‖f<sub>φ</sub>(x<sup>(r)</sup>) − (1/3)∑<sub>j≠r</sub> x<sup>(j)</sup>‖<sub>2</sub><sup>2</sup>",
+    vars: [
+      ["x̄_c,t (k = 1 to 4)", "Randomly averaging 1 to 4 flashes teaches one encoder to handle single trials through 80 rep averages"],
+      ["Post Avg Norm", "Standardizing AFTER averaging guarantees identical signal scale across k = 1, 4, 16, and 80"],
+      ["f_φ(x^(r))", "Noise2Noise 1D Conv denoiser trained to predict the mean of the other 3 repetitions of the same photo"]
+    ],
+    proof: [
+      "<b>Anomaly AE (96.9k params):</b> Trained purely on clean trials; catches real archived pre ICA blinks at <b>ROC AUC = 0.9908</b> (0.65% clean vs 94.2% blinks flagged).",
+      "<b>Denoiser Paradox (Check G):</b> Noise2Noise DAE boosted waveform SNR by <b>+3.01 dB</b> (MSE 1.90 → 0.95 vs PCA 32 +0.07 dB), <b>yet crashed BrainCLIP k = 1 Top 1 from 10.83% → 2.13%</b>.",
+      "<b>Locked Decision:</b> MSE smoothing blurs crisp semantic ERP ripples → <b>excluded DAE from BrainCLIP inference</b>."
+    ],
+    stop: "Leaving the sharp MVNN brainwaves intact, how much of a photograph can early [50, 250] ms visual cortex reconstruct on its own?",
+    layout: "count-1",
+    figures: [
+      {
+        badge: "PHASE 4A / CHECK G",
+        title: "Hygiene Autoencoders: +3.01 dB SNR Gain vs. Semantic Decoding Crash",
+        asset: "assets/slide11_hygiene_checkg.png",
+        path: "assets/slide11_hygiene_checkg.png",
+        what: "Left panel: Anomaly AE 0.9908 ROC AUC & N2N DAE +3.01 dB SNR; Right panel: Check G k = 1 retrieval crashing 10.83% → 2.13% with DAE.",
+        sub: "Although N2N DAE improves waveform SNR by +3.01 dB, temporal smoothing destroys fine semantic cues (10.8% → 2.1%)."
+      }
+    ],
+    glossary: [
+      ["Blink Artifact", "Massive frontal voltage surge (~10× visual ERP) caused by eyelid muscles moving across the eye dipole."],
+      ["N2N DAE (Noise2Noise Denoising Autoencoder)", "Self supervised denoiser trained without clean ground truth by mapping one noisy flash to the average of other flashes."]
+    ],
+    acronyms: "AE (Autoencoder) · ROC AUC (Receiver Operating Characteristic Area Under Curve) · SNR (Signal to Noise Ratio) · dB (Decibels) · MSE (Mean Squared Error) · PCA (Principal Component Analysis) · ERP (Event Related Potential) · MVNN (Multivariate Noise Normalization)",
+    notes: {
+      open: "Phase 4 began by solving the 4 rep to 80 rep SNR mismatch and testing two signal hygiene autoencoders on Subject 08.",
+      explain: "Look closely at our two equations. On the left, our DataLoader randomly averages k = 1 to 4 flashes per training image and standardizes each channel strictly AFTER averaging, so 1 flash and 80 flash inputs share identical scale (paired with a Concept Unique batch sampler blocking duplicate categories per batch). On the right, our Noise2Noise Denoising Autoencoder (N2N DAE) minimizes Mean Squared Error (MSE) between one noisy flash and the average of the other three flashes of the same photo. Meanwhile, our clean trained Anomaly Autoencoder (96.9k params) achieved 0.9908 ROC AUC separating clean validation trials from our archived pre ICA real eye blinks.",
+      graph: "Now look at the two panel chart on the right—this is why downstream auditing is vital. On the left, N2N DAE cuts waveform MSE nearly in half (+3.01 dB SNR gain over noisy input, crushing PCA 32). Yet on the right, Check G proves feeding those denoised waves into BrainCLIP crashes single trial accuracy from 10.83% down to 2.13%! Because MSE temporal smoothing washes out sharp, category discriminating ERP ripples, we excluded the DAE from inference and kept Anomaly AE strictly for artifact auditing.",
+      bridge: "Keeping our sharp MVNN waveforms untouched, let us test Pathway 1: what can early [50, 250] ms brainwaves alone draw?"
+    }
+  },
+  {
+    act: "Act III · Pilot Models & Honest Detours (Subject 08)",
+    time: "0:50",
+    title: "Pathway 1: Early Structural Layout ([50, 250] ms, Phase 4B)",
+    intuition: "Early occipital cortex holds a 2D spatial map of brightness and silhouette, so we train a lightweight regressor from those 17 back of head sensors directly into coarse SD VAE spatial latents.",
+    conceptLabel: "Model Selection & The Blurry Regression Lesson",
+    conceptBullets: [
+      "<b>Inputs:</b> Strictly the locked <b>[50, 250] ms</b> window across the <b>17 posterior visual electrodes</b>.",
+      "<b>Architecture Sweep:</b> Compared Ridge vs. MLP, 17 vs. 63 channels, and direct 1,024D vs. <b>PCA 256</b> latents on validation.",
+      "<b>Winner:</b> <code>visual17_mlp_pca256</code> (547k params) achieved lowest validation MSE (<b>0.3866</b>, Cos <b>0.4456</b>)."
+    ],
+    proof: [
+      "<b>Spatial Accuracy:</b> Decoded SD VAE previews hit <b>PixCorr = 0.2540, SSIM = 0.3412</b>, matching end to end 64×64 β VAE baselines (0.254 to 0.276).",
+      "<b>Visual Takeaway (Fig 11):</b> Early EEG captures overall brightness, color palette, and centered mass, yet direct MSE regression averages every crisp edge into soft blur."
+    ],
+    stop: "Look at Row 3: every picture is an unrecognizable colored blur. Direct pixel or latent regression cannot synthesize sharp objects on its own.",
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 11",
+        title: "Phase 4B Early EEG Structural Layout Reconstructions (Validation)",
+        asset: "assets/sub-08_phase4b_layout_val.png",
+        path: "assets/sub-08_phase4b_layout_val.png",
+        what: "Rows: Ground Truth (64×64), Oracle 4×16×16 SD VAE, Early EEG SD VAE decode, and 64×64 Beta VAE baseline.",
+        sub: "Early occipital EEG recovers global luminance and hue envelopes (PixCorr 0.254) without high frequency object contours."
+      }
+    ],
+    glossary: [
+      ["Visual 17 Channels", "The 17 occipital parietal sensors sitting directly over early visual cortex (O1, Oz, O2, PO7, PO8...)."],
+      ["MSE Blur Effect", "When multiple sharp edges fit a noisy brain wave, minimizing squared error averages them into soft gray blur."]
+    ],
+    acronyms: "MLP (Multilayer Perceptron) · PCA (Principal Component Analysis) · SD VAE (Stable Diffusion Variational Autoencoder) · MSE (Mean Squared Error) · Cos (Cosine Similarity) · PixCorr (Pixel Correlation) · SSIM (Structural Similarity Index)",
+    notes: {
+      open: "Pathway 1 tested how much spatial image structure lives inside the early 50 to 250 millisecond window locked in Gate B.",
+      explain: "Using strictly the 17 posterior visual electrodes, we compared linear Ridge versus a Multilayer Perceptron (MLP), all 63 versus 17 channels, and predicting 1,024 raw latent entries versus 256 Principal Components (PCA 256). Our compact 547k parameter MLP (visual17_mlp_pca256, 547k params) won cleanly with validation MSE 0.3866 and latent cosine 0.4456.",
+      graph: "Figure 11 demonstrates a classic generative modeling lesson. Look top to bottom across 10 validation images: Row 1 is Ground Truth; Row 2 is the Oracle 4×16×16 SD VAE upper bound; Row 3 is our Early EEG prediction decoded through SD's VAE; and Row 4 is a standalone 64×64 β VAE baseline. Notice that Row 3 genuinely recovers dark versus bright backgrounds, warm versus cool tones, and centered object mass (PixCorr 0.254, SSIM 0.341), yet every sharp edge blurs out because MSE averages competing alignments.",
+      bridge: "If we stopped with Pathway 1, we would only ever generate colored smudges. Hence, we kept Pathway 1 strictly as a spatial layout anchor and built Pathway 2—BrainCLIP—to decode sharp object meaning."
+    }
+  },
+  {
+    act: "Act III · Pilot Models & Honest Detours (Subject 08)",
+    time: "1:00",
+    title: "Pathway 2: Compact Pilot BrainCLIP (0 to 600 ms, Phase 4C)",
+    intuition: "Instead of predicting blurry pixels, project the full 0 to 600 ms brainwave cascade onto the same semantic compass as OpenCLIP ViT H/14 while stopping same category photos from fighting inside a batch.",
+    mathEq: "ℒ = −(1/B)∑<sub>i</sub> log [ e<sup>S<sub>ii</sub>/τ</sup> / (e<sup>S<sub>ii</sub>/τ</sup> + ∑<sub>j: c<sub>j</sub>≠c<sub>i</sub></sub> e<sup>S<sub>ij</sub>/τ</sup>) ] + 0.1(1 − (1/B)∑<sub>i</sub> ẑ<sub>i</sub><sup>⊤</sup>ŷ<sub>i</sub>)",
+    vars: [
+      ["c_j ≠ c_i", "Same concept mask stopping two photos of the same object class from acting as false negatives"],
+      ["S_ii / τ", "Temperature scaled cosine similarity pulling matching brainwave ẑ_i and photo ŷ_i together"],
+      ["0.1(1 − ẑ⊤ŷ)", "Auxiliary direct cosine anchor stabilizing semantic alignment"]
+    ],
+    proof: [
+      "<b>Compact Encoder:</b> <b>2.53M</b> Spatiotemporal Conv Transformer pairing temporal depthwise convolutions, Transformer attention, and attentive pooling.",
+      "<b>Loss Winner (Fig 12):</b> <code>masked_cos0.1</code> hits <b>21.73% Top 1 / 51.35% Top 5</b> on unseen val k = 4 (10.75% k = 1), <b>5.8× linear Ridge (3.75%)</b>.",
+      "<b>Augmentation &amp; Channel Proof:</b> <code>aug = none</code> beat jitter/dropout (21.7% vs 19.0%); 17 visual channels alone preserve <b>21.10% (97%)</b>."
+    ],
+    stop: "A 5.8× jump on unseen concepts is exciting, yet is this deep network truly reading visual cortex or secretly exploiting frontal eye artifacts?",
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 12",
+        title: "Phase 4C BrainCLIP Loss, Channel & Augmentation Ablations (Val)",
+        asset: "assets/sub-08_phase4c_learning_curves.png",
+        path: "assets/sub-08_phase4c_learning_curves.png",
+        what: "4 panel ablation curves: Train Loss, Val k = 4 Top 1 across 6 losses (red masked_cos0.1 wins at 21.7%), and Channel/Aug curves.",
+        sub: "masked_cos0.1 leads at 21.73% (val k = 4, 5.8× linear Ridge); visual17 alone retains 21.10%."
+      }
+    ],
+    glossary: [
+      ["InfoNCE (Information Noise Contrastive Estimation)", "Contrastive loss pulling matching brainwave and photo pairs together while pushing mismatched pairs apart."],
+      ["False Negative Collision", "Error where two different photos of the same object class inside one batch get wrongly pushed apart."]
+    ],
+    acronyms: "Conv (Convolutional) · CLIP (Contrastive Language Image Pretraining) · ViT H/14 (Vision Transformer Huge, patch 14) · ms (Milliseconds)",
+    notes: {
+      open: "Phase 4C built Pathway 2: a compact 2.53 million parameter Spatiotemporal Convolutional Transformer reading the full 0 to 600 millisecond visual cascade.",
+      explain: "Look at every component in our loss equation: S_ii divided by learnable temperature τ pulls each brain vector ẑ_i toward its matching OpenCLIP ViT H/14 vector ŷ_i; the condition c_j ≠ c_i in the denominator masks out same concept false negatives; and the 0.1(1 − ẑ⊤ŷ) term adds a direct cosine anchor.",
+      graph: "Figure 12 displays all 9 controlled validation ablations across 40 epochs. Top left shows smooth training convergence; top right shows red masked_cos0.1 leading at 21.73% 200 way Top 1 (51.35% Top 5)—nearly 6 times linear Ridge! Bottom left and bottom right compare channels and augmentations at k = 4 and k = 1: turning off extra time jitter beats mild augmentation (21.7% vs 19.0%) because random repetition subaveraging already regularizes naturally, and using just 17 posterior visual channels retains 21.10% (97% of full scalp accuracy).",
+      bridge: "High accuracy never satisfies a neuroscientist on its own. Before scaling up, Phase 4.5 opened the black box to verify our deep network genuinely reads visual cortex."
+    }
+  },
+  {
+    act: "Act III · Pilot Models & Honest Detours (Subject 08)",
+    time: "0:45",
+    title: "Opening the Black Box: Cortical Saliency & Timing Occlusion (Check A)",
+    intuition: "Ask the trained deep network directly: which scalp electrodes and which 100 millisecond time slices actually drive your unseen object predictions?",
+    conceptLabel: "Two Direct Biological Stress Tests on Unseen Validation Trials",
+    conceptBullets: [
+      "<b>Scalp Gradient Saliency:</b> Measures how strongly nudging each of the 63 electrodes changes BrainCLIP's semantic prediction.",
+      "<b>Sliding 100 ms Temporal Occlusion:</b> Zeroes out sequential 100 ms blocks (0 to 600 ms) at inference to locate exactly when object identity is decoded."
+    ],
+    proof: [
+      "<b>Anatomical Proof:</b> Posterior 17 visual channels carry <b>2.32×</b> stronger gradient importance than frontal 6 eye electrodes.",
+      "<b>Temporal Proof:</b> Zeroing <b>100 to 200 ms</b> drops Top 1 by <b>17.70%</b>; zeroing <b>300 to 400 ms</b> drops Top 5 by <b>35.6%</b>.",
+      "<b>Clean Physiological Tail Off:</b> Occluding <b>400 to 600 ms</b> causes <b>&lt; 1%</b> drop, matching ventral visual stream timing."
+    ],
+    stop: "The network genuinely reads visual cortex, yet does it stay scale stable across repetitions, fail cleanly on scrambled EEG, and decode distant novel concepts?",
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 13",
+        title: "Gate C Check A: BrainCLIP Scalp Saliency & 100 ms Temporal Occlusion",
+        asset: "assets/check_a_saliency_occlusion.png",
+        path: "assets/check_a_saliency_occlusion.png",
+        what: "Left: MNE scalp heatmap blazing dark red over occipital cortex (2.32× ratio); Right: accuracy drop per occluded 100 ms block.",
+        sub: "2.32× posterior vs. frontal gradient dominance; critical semantic window spans 100 to 400 ms (<1% impact past 400 ms)."
+      }
+    ],
+    glossary: [
+      ["Scalp Saliency Map", "Heatmap revealing which scalp electrodes the trained neural network depends on most heavily."],
+      ["Temporal Occlusion", "Blanking out 100 ms slices of EEG to measure exactly which milliseconds carry semantic information."]
+    ],
+    acronyms: "MNE (Magnetoencephalography and Electroencephalography Python Library) · ms (Milliseconds) · EEG (Electroencephalography)",
+    notes: {
+      open: "Check A opened our trained BrainCLIP model on 200 unseen validation concepts to verify it relies on visual cortex rather than hidden frontal eye artifacts.",
+      explain: "We ran two direct causal probes: first, input gradient saliency across all 63 electrodes; second, sliding 100 millisecond temporal occlusion where we zero out one time block at a time from 0 to 600 ms and measure how much accuracy drops.",
+      graph: "Figure 13 gives both life science and AI reviewers clear proof. On the left, the MNE scalp heatmap glows deep red directly over the occipital and parieto occipital visual cortex at the back of the skull—2.32 times stronger than the pale forehead eye region. On the right, red Top 1 and blue Top 5 drop bars tower over 100 to 400 ms (17.7% Top 1 drop at 100 to 200 ms, 35.6% Top 5 drop at 300 to 400 ms), then vanish below 1% past 400 ms.",
+      bridge: "Next, we verified three behavioral guarantees: repetition scale stability, scrambled controls, and semantic distance generalization."
+    }
+  },
+  {
+    act: "Act III · Pilot Models & Honest Detours (Subject 08)",
+    time: "0:55",
+    title: "Scale Stability, Semantic Distance & Qualitative Sanity (Checks C to H)",
+    intuition: "A trustworthy zero shot model must collapse to chance on scrambled EEG, stay scale stable as repetitions grow, and decode concepts far removed from anything seen in training.",
+    conceptLabel: "Three Behavioral Generalization Checks (Strictly Validation)",
+    conceptBullets: [
+      "<b>Negative Controls (Check C):</b> Scrambled trial pairings or variance matched Gaussian noise must drop retrieval to 0.5% chance.",
+      "<b>Repetition Scale Check (Check D):</b> Accuracy must climb smoothly across k = 1 to 4 while internal vector norms stay flat.",
+      "<b>Semantic Distance Check (Check E):</b> Partition all 200 unseen concepts from nearest (Q1) to farthest (Q4) from the 1,454 training classes."
+    ],
+    proof: [
+      "<b>Controls Verified:</b> Real 21.78% crashes to <b>0.65%</b> (Shuffled) and <b>0.60%</b> (Noise).",
+      "<b>Scale Invariant (Fig 15):</b> Monotonic climb <b>11.30% → 15.55% → 19.65% → 21.50%</b> at rock flat pre L2 norm (<b>~10.9</b>).",
+      "<b>True Zero Shot (Fig 16 &amp; 17):</b> Flat across semantic distance (Spearman ρ = −0.018; farthest <b>Q4 = 21.20%</b> vs Q1 23.20%); plausible visual hits &amp; misses."
+    ],
+    stop: "Retrieval works cleanly, so why can we not just multiply BrainCLIP's unit vector by 22.2 and plug it straight into Stable Diffusion 1.5 right now?",
+    layout: "count-3",
+    figures: [
+      {
+        badge: "FIG 15",
+        title: "Check D: Repetition Scaling (k = 1 to 4) & Flat Pre L2 Norm",
+        asset: "assets/check_d_rep_scaling.png",
+        path: "assets/check_d_rep_scaling.png",
+        what: "Left: rising 2, 50, and 200 way retrieval curves with 95% CIs; Right: rock flat green line at norm ~10.9.",
+        sub: "Monotonic k = 1 to 4 retrieval gain (11.3% → 21.5%) with invariant pre L2 norms (~10.9) across repetition counts."
+      },
+      {
+        badge: "FIG 16",
+        title: "Check E: Accuracy by Train Semantic Distance Quartile",
+        asset: "assets/check_e_semantic_distance.png",
+        path: "assets/check_e_semantic_distance.png",
+        what: "Q1 (nearest) through Q4 (farthest) bar chart + scatter showing flat zero shot resilience (ρ = −0.018).",
+        sub: "Zero shot accuracy remains flat even on the farthest unseen concepts (Q4 = 21.2% vs. Q1 = 23.2%; ρ = −0.018)."
+      },
+      {
+        badge: "FIG 17",
+        title: "Check H: Qualitative Top 3 Unseen Validation Retrievals",
+        asset: "assets/check_h_val_retrieval_showcase.png",
+        path: "assets/check_h_val_retrieval_showcase.png",
+        what: "6 representative unseen hits (chihuahua, pea, hoe, fox, potpourri, woman) + 2 honest visual failures (sonogram, gravy).",
+        sub: "Representative Top 3 unseen validation concept retrievals alongside visually plausible failure cases."
+      }
+    ],
+    glossary: [
+      ["Negative Control", "Scrambling brain to image pairings or feeding pure noise to prove accuracy comes from real neural structure."],
+      ["Semantic Distance Quartiles (Q1 to Q4)", "Dividing the 200 unseen concepts into 4 equal buckets from closest cousins (Q1) to most novel categories (Q4)."]
+    ],
+    acronyms: "EEG (Electroencephalography) · L2 (Euclidean Vector Length) · CI (Confidence Interval) · ρ (Spearman Rank Correlation)",
+    notes: {
+      open: "Checks C through H verified three more properties strictly on validation before we scaled up or generated images.",
+      explain: "First, Check C confirmed negative controls: scrambling EEG pairings or feeding variance matched Gaussian noise collapses 200 way accuracy from 21.78% down to 0.65% and 0.60% chance. Second, we tested whether averaging 1 to 4 repetitions causes internal scale drift. Third, we tested whether accuracy holds on concepts completely distant from training categories.",
+      graph: "Walk through all three figures: Figure 15 left shows 2 way, 50 way, and 200 way retrieval climbing monotonically with 95% confidence intervals (11.3% to 21.5%), while Figure 15 right shows a rock flat pre L2 norm near 10.9—proving our post averaging standardization will generalize smoothly to 80 rep test trials. Figure 16 shows flat blue Top 1 and orange Top 5 bars from Q1 (nearest) through Q4 (farthest, 21.2%, Spearman ρ = −0.018), proving genuine zero shot generalization. Figure 17 shows real Top 3 hits (chihuahua, pea, hoe, fox, potpourri, woman) alongside honest visual errors (sonogram, gravy).",
+      bridge: "If retrieval is already this solid, why can we not simply multiply BrainCLIP's vector by 22.2 and feed it into Stable Diffusion? Check B exposed a hidden geometric cliff."
+    }
+  },
+  {
+    act: "Act III · Pilot Models & Honest Detours (Subject 08)",
+    time: "0:55",
+    title: "The Spectral Cliff: Why Raw BrainCLIP Breaks SD 1.5 (Check B / Gate C)",
+    intuition: "Even when a contrastive encoder avoids collapse, noisy brainwaves squeeze its predictions into a thin, low dimensional pancake inside 1,024D CLIP space.",
+    mathEq: "r<sub>eff</sub> = exp( −∑<sub>i</sub> p<sub>i</sub> log p<sub>i</sub> ), &nbsp;&nbsp; p<sub>i</sub> = σ<sub>i</sub><sup>2</sup> / ∑<sub>j</sub> σ<sub>j</sub><sup>2</sup> &nbsp;&nbsp;|&nbsp;&nbsp; ℒ<sub>unif</sub> = −3.421",
+    vars: [
+      ["σ_i", "Singular values measuring how much variance BrainCLIP spreads along each of the 1,024 directions"],
+      ["r_eff", "Effective rank counting how many geometric dimensions are actually alive (35.1 vs. 239.0 real CLIP)"],
+      ["ℒ_unif", "Wang & Isola uniformity (−3.421) confirming zero trivial collapse across the sphere"]
+    ],
+    proof: [
+      "<b>Zero Collapse (Gate C Passed):</b> Uniformity = <b>−3.421</b> and mean pairwise cosine = 0.0284 across all 200 unseen validation classes.",
+      "<b>Geometric Cliff (Fig 14):</b> BrainCLIP spans only <b>35.1 effective dimensions</b> vs. <b>239.0</b> for true ViT H/14 targets (plus the 1.0 vs. 22.2 norm gap).",
+      "<b>Two Step Plan:</b> First pool <b>10× more brain data</b> across all 10 subjects (Phase 5), then expand rank &amp; norm via a <b>Rectified Flow Prior</b> (Phase 6)."
+    ],
+    stop: "Plugging a 35 rank vector directly into a 239 rank image generator sits completely off manifold, and we are still learning from only one person's brain.",
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 14",
+        title: "Gate C Check B: Singular Value Spectrum & Pairwise Uniformity",
+        asset: "assets/check_b_geometry_rank.png",
+        path: "assets/check_b_geometry_rank.png",
+        what: "Left: Steep blue BrainCLIP spectrum (eff_rank = 35.1) plunging far below dashed orange ViT H/14 GT (239.0); Right: healthy bell shaped cosine distribution.",
+        sub: "Healthy hyperspherical spread (−3.421) paired with 6.8× spectral rank compression (35.1 vs. 239.0 GT)."
+      }
+    ],
+    glossary: [
+      ["Effective Rank (r_eff)", "Number of independent geometric dimensions an embedding cloud actually occupies out of 1,024."],
+      ["Off Manifold Mismatch", "Feeding a low rank, shrunken vector into a frozen image generator expecting rich high rank vectors."]
+    ],
+    acronyms: "GT (Ground Truth) · CLIP (Contrastive Language Image Pretraining) · SD 1.5 (Stable Diffusion 1.5) · ViT H/14 (Vision Transformer Huge, patch 14) · L2 (Euclidean Vector Norm)",
+    notes: {
+      open: "Check B is our sharpest geometric discovery of the pilot because it explains mathematically why naive EEG to diffusion pipelines fail.",
+      explain: "Look at the effective rank equation: we compute singular values σ_i of our predicted embeddings, turn their squared energy into probabilities p_i, and take the exponential of their Shannon entropy to count how many independent dimensions are truly alive. Alongside it, Wang and Isola's uniformity metric (−3.421) checks whether embeddings spread nicely across the unit sphere.",
+      graph: "Look at both halves of Figure 14. On the right, the smooth bell curve of pairwise cosines centered near 0.0284 proves our encoder did NOT collapse, passing Gate C cleanly without representation collapse. Now look at the left: our blue singular value curve plunges far below the dashed orange Ground Truth ViT H/14 curve—revealing a 6.8× rank cliff (35.1 active dimensions vs 239.0) on top of the 1.0 vs 22.2 length gap!",
+      bridge: "Feeding a 35 rank vector straight into Stable Diffusion lands off manifold and renders static. So we launched a two step solution: first pool all 10 human brains in Phase 5, then expand rank and norm with a Rectified Flow Prior in Phase 6."
+    }
+  },
+
+  // ===================== ACT IV: 10-BRAIN SCALING, LOSO & FLOW PRIOR (17–21) =====================
+  {
+    act: "Act IV · Scaling Across 10 Brains, LOSO & Flow Prior",
+    time: "1:05",
+    title: "Scaling to 10 Brains: Cyclic Latin Batching & Subject Adapters (Phase 5)",
+    intuition: "No two humans share identical skull thickness or response timing (10 to 30 ms jitter), so we give each person a tiny personalized translator before one shared semantic Transformer.",
+    mathEq: "x̃<sub>s</sub> = x<sub>s</sub> + Conv1D<sub>dw, k=5</sub>(x<sub>s</sub>) + W<sub>1×1</sub>x<sub>s</sub> &nbsp;&nbsp;(4,284 params / subject)",
+    vars: [
+      ["x_s + Δ", "Zero initialized residual skip so every subject starts as an exact identity map for stable training"],
+      ["Conv1D_dw,k=5", "Per channel 25 ms temporal filter aligning individual ERP latency shifts across people"],
+      ["W_1×1", "Spatial channel mixer compensating for cap placement and skull anatomy differences"]
+    ],
+    proof: [
+      "<b>Algorithmic Batch Parity:</b> Replaced skewed greedy batching with an <b>O(N) Cyclic Latin sampler</b> (zero cross subject concept duplicates per batch; |max−min| ≤ 1) and zero initialized <b>SpatiotemporalSubjectAdapters</b> (4,284 params/person).",
+      "<b>Multi Brain Gain (Fig 18):</b> 10 subject mean hits <b>22.64%</b> (cross subject RSA cos <b>0.5173</b>).",
+      "<b>Subject 08 Surge:</b> Jumps <b>+8.27 pp</b> from 21.73% pilot → <b>29.68%</b> unified → <b>30.00% Top 1 / 60.95% Top 5</b> FT.",
+      "<b>Honest Layout Check:</b> Multi subject layout (PixCorr 0.1885) trailed single subject (0.2540) → kept single subject layout."
+    ],
+    stop: "Pooling 10 known brains gave Subject 08 a +8.27 pp boost, yet what happens if a brand new unseen person walks into the lab?",
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 18",
+        title: "Phase 5 Unified 10 Subject BrainCLIP Learning Curves & Per Subject Bars",
+        asset: "assets/phase5_unified_learning_curves.png",
+        path: "assets/phase5_unified_learning_curves.png",
+        what: "Left: smooth loss; Middle: Subject 08 (orange) soaring past red dotted 21.73% pilot line to 29.68%; Right: all 10 subjects.",
+        sub: "10 subject unified training elevates Subject 08 by +8.27 pp (21.73% → 29.68% unified → 30.00% fine tuned)."
+      }
+    ],
+    glossary: [
+      ["Cross Subject Variability", "Natural differences in skull thickness, cortical folding, cap alignment, and 10 to 30 ms ERP timing between people."],
+      ["RSA (Representational Similarity Analysis)", "Cross subject cosine agreement (0.5173) confirming different brains map the same photo to the same semantic region."]
+    ],
+    acronyms: "Conv1D (One Dimensional Convolution) · ERP (Event Related Potential) · pp (Percentage Points) · FT (Fine Tuned) · PixCorr (Pixel Correlation) · ms (Milliseconds)",
+    notes: {
+      open: "Phase 5 scaled training jointly across all 10 volunteers to test whether pooling heterogeneous brains clarifies or blurs shared visual semantics.",
+      explain: "Two innovations unlocked clean scaling. First, greedy batch sampling skewed subject representation, so we wrote an O(N) Cyclic Latin sampler guaranteeing zero duplicate object concepts across all 10 subjects inside every 512 sample batch with exact subject parity. Second, look at our lightweight 4,284 parameter Spatiotemporal Subject Adapter equation: the depthwise 1D convolution (kernel width 5 = 25 ms) aligns 10 to 30 ms per person latency shifts, the 1×1 spatial matrix W aligns cap geometry, and the zero initialized residual skip starts training smoothly from identity.",
+      graph: "Look at all three panels of Figure 18: left shows smooth masked_cos0.1 loss convergence over 35 epochs; middle shows the orange Subject 08 curve blasting past our red dotted 21.73% single subject pilot line by Epoch 10 to hit 29.68% unified (and 30.00% Top 1 / 60.95% Top 5 after 5 fine tuning epochs, a +8.27 percentage point jump!), while all 10 subjects average 22.64% with 0.5173 cross subject RSA similarity. Right shows every single subject's bar cleanly. (Note also that multi subject layout trailed single subject PixCorr 0.1885 vs 0.2540, so we honestly kept single subject layout.)",
+      bridge: "Pooling 10 known brains gave a huge boost—but what if a brand new person the model has never seen puts on the cap? Next, we ran Leave One Subject Out transfer on held out Subject 10."
+    }
+  },
+  {
+    act: "Act IV · Scaling Across 10 Brains, LOSO & Flow Prior",
+    time: "0:55",
+    title: "Cross Human Transfer (LOSO) & The Honest K = 20 Dip",
+    intuition: "Freeze a backbone trained strictly on 9 people (Subjects 01 to 09) and test on unseen Subject 10 with zero calibration, then sweep K = 20, 50, and 200 calibration trials using tiny adapters.",
+    mathEq: "FiLM(x) = (1 + γ) ⊙ x + β &nbsp;(126 params) &nbsp;&nbsp;|&nbsp;&nbsp; W<sub>low</sub> = I + BA &nbsp;(504 params)",
+    vars: [
+      ["γ, β (126p)", "Per channel scale and shift: minimal capacity designed to resist overfitting at tiny K"],
+      ["I + BA (504p)", "Rank 4 residual channel alignment (B∈ℝ⁶³ˣ⁴, A∈ℝ⁴ˣ⁶³) regularized toward identity"],
+      ["K shot MVNN", "Fresh Ledoit Wolf noise covariance fitted strictly on those K target training trials"]
+    ],
+    proof: [
+      "<b>Zero Shot Win (K = 0):</b> Reaches <b>9.90%</b> (Identity) and <b>10.75%</b> (MeanAdapter, <b>21.5×</b> chance) with zero target data.",
+      "<b>Honest K = 20 Dip (Fig 19):</b> Fitting a 63×63 covariance matrix (2,016 free entries) from just 20 single trials adds estimation noise, dipping FiLM to <b>7.36%</b> (LowRank 5.83%).",
+      "<b>Clean Recovery:</b> Recovers at K = 50 (10.58%) and reaches <b>12.88% ± 0.56%</b> at K = 200 Spatiotemporal."
+    ],
+    stop: "Our encoder transfers across humans, yet can it warn a user before making a wrong prediction?",
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 19",
+        title: "Phase 5 Held Out Subject 10 LOSO Transfer & Few Shot Calibration (Val)",
+        asset: "assets/phase5_loso_calibration_curve.png",
+        path: "assets/phase5_loso_calibration_curve.png",
+        what: "Zero shot dashed line (10.75%), visible dip at K = 20 (FiLM/LowRank), recovery at K = 50, and red triangle K = 200 (12.88%).",
+        sub: "Zero shot MeanAdapter reaches 10.75% (21.5× chance); K = 20 MVNN estimation dip recovers cleanly by K = 50→200 (12.88%)."
+      }
+    ],
+    glossary: [
+      ["LOSO (Leave One Subject Out)", "Evaluating strictly on a brand new participant excluded from all model training."],
+      ["Covariance Estimation Noise", "Instability when estimating a 63×63 channel noise matrix from fewer than ~50 single trials."]
+    ],
+    acronyms: "FiLM (Feature Wise Linear Modulation) · MVNN (Multivariate Noise Normalization) · BCI (Brain Computer Interface)",
+    notes: {
+      open: "To measure real cross human generalization, we ran a strict Leave One Subject Out (LOSO) experiment: train only on Subjects 01 through 09, holding Subject 10 completely unseen.",
+      explain: "At K = 0 (zero calibration trials), averaging the 9 trained adapters hit 10.75% 200 way retrieval—21.5 times random chance! For few shot calibration (K = 20, 50, and 200 trials), we compared ultra tiny adapters shown in the equation: Feature Wise Linear Modulation (FiLM, just 126 scale and shift parameters γ and β) and LowRank (504 parameters, I + BA), each paired with a fresh train only Ledoit Wolf MVNN whitener fitted strictly on those K trials.",
+      graph: "Look at the unmistakable V shaped dip at K = 20 in Figure 19: blue FiLM drops to 7.36% and orange LowRank drops to 5.83%, below the dashed gray zero shot line (10.75%). Why? Because estimating a 63×63 covariance matrix (2,016 unique entries) from just 20 noisy single trials injects covariance variance! By K = 50 it recovers cleanly, and the red triangle shows Spatiotemporal calibration reaching 12.88% at K = 200. Reporting this dip honestly gives us a clear mathematical blueprint for low shot BCI calibration.",
+      bridge: "We now know how well BrainCLIP decodes across people—next, can an ensemble warn us when a prediction is likely wrong?"
+    }
+  },
+  {
+    act: "Act IV · Scaling Across 10 Brains, LOSO & Flow Prior",
+    time: "0:45",
+    title: "5 Seed Ensemble & Why u_pred Failed as a Failure Detector",
+    intuition: "Train 5 independent 10 subject encoders on different 80% concept subsets; in theory, wherever those 5 models disagree should spotlight unreliable predictions.",
+    mathEq: "u<sub>pred</sub> = (1/5) ∑<sub>m=1</sub><sup>5</sup> ( 1 − ẑ<sub>m</sub><sup>⊤</sup> z̄ )",
+    vars: [
+      ["ẑ_m", "Semantic vector predicted by ensemble member m (each trained on 1,163 of 1,454 concepts)"],
+      ["u_pred", "Average cosine spread around ensemble mean z̄: higher value means stronger encoder disagreement"]
+    ],
+    proof: [
+      "<b>Accuracy Boost:</b> Ensembling lifts 10 subject mean 19.00% → <b>21.26%</b> (Subject 08: 23.71% → <b>26.95%</b>; 2 way <b>93.34%</b>).",
+      "<b>Honest Failure of u_pred (Fig 20):</b> Correct (0.0879) vs. incorrect (0.0884) histograms overlap almost completely (<b>AUROC = 0.512</b>, r<sub>SNR</sub> = −0.058).",
+      "<b>Root Cause &amp; Pivot:</b> 80% overlap deterministic encoders converge to similar mean subspaces → <b>move uncertainty downstream into generative ODE &amp; image sampling</b>."
+    ],
+    stop: "We still face TWO open walls: Fig 14's 35→239 spectral cliff blocks SD 1.5, and u_pred cannot reliably catch failures.",
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 20",
+        title: "Phase 5 Ensemble Disagreement u_pred vs. Retrieval Miss (Val)",
+        asset: "assets/phase5_ensemble_uncertainty_val.png",
+        path: "assets/phase5_ensemble_uncertainty_val.png",
+        what: "Left: overlapping blue (correct) and orange (incorrect) histograms (AUROC = 0.512); Right: flat Q2 to Q5 accuracy bars.",
+        sub: "Overlapping u_pred distributions (AUROC = 0.512) show deterministic ensemble spread weakly flags misses."
+      }
+    ],
+    glossary: [
+      ["Epistemic Uncertainty", "Model doubt arising when a trial falls outside familiar concepts learned during training."],
+      ["AUROC (Area Under ROC Curve)", "Score from 0.50 (coin flip) to 1.00 (perfect) measuring how well uncertainty ranks failures above hits."]
+    ],
+    acronyms: "SNR (Signal to Noise Ratio) · ODE (Ordinary Differential Equation) · u_pred (Ensemble Predictive Disagreement) · SD 1.5 (Stable Diffusion 1.5)",
+    notes: {
+      open: "Next, we built a 5 seed concept bootstrapped ensemble to test whether model disagreement warns users before wrong answers happen.",
+      explain: "Each of our 5 encoders trained on an independent 80% concept bootstrap (1,163 of 1,454 concepts), and u_pred computes their average cosine spread around the ensemble mean z̄. While averaging the 5 models improved retrieval nicely—hitting 93.34% 2 way accuracy across all 10 brains—look at what happened when we tested failure detection.",
+      graph: "Figure 20 reports another crucial negative finding. On the left, the blue histogram of correct trials (mean 0.0879) and orange histogram of misses (mean 0.0884) sit directly on top of each other, giving an AUROC of just 0.512—barely above a 0.50 coin flip. On the right, accuracy barely trends down from Q2 to Q5. Because deterministic encoders trained on overlapping concepts converge to similar mean subspaces, their disagreement barely detects errors.",
+      bridge: "At the end of Phase 5, two walls remain: our 35 rank unit vectors cannot feed SD 1.5 cleanly, and u_pred fails to warn users. Phase 6 attacked both walls simultaneously with a Noise Regularized Rectified Flow Prior."
+    }
+  },
+  {
+    act: "Act IV · Scaling Across 10 Brains, LOSO & Flow Prior",
+    time: "1:15",
+    title: "Rectified Flow Prior: Restoring Manifold Geometry & 3 Real Fixes (Phase 6)",
+    intuition: "Learn straight velocity paths from Gaussian noise onto true 22.2 norm, high rank CLIP space conditioned on BrainCLIP, adding calibrated training noise so the prior handles noisier unseen brainwaves.",
+    mathEq: "ℒ<sub>Flow</sub> = 𝔼‖v<sub>θ</sub>(z<sub>t</sub>, t, c + σ<sub>cond</sub>η) − (s<sub>coord</sub>z<sub>1</sub> − x<sub>0</sub>)‖<sub>2</sub><sup>2</sup> + 0.55ℒ<sub>NCE</sub><sup>ctr</sup> + 1.0ℒ<sub>cos</sub><sup>ctr</sup>",
+    vars: [
+      ["s_coord = 1.4414", "Isotropic scale (√1024 / 22.20) matching target coordinate variance to Gaussian source noise x₀"],
+      ["σ_cond = 0.0212", "Empirically calibrated noise closing the train (0.138) vs. unseen val (0.114) alignment gap"],
+      ["ℒ_NCE^ctr + cos^ctr", "Centered semantic losses stopping pure MSE flow from erasing retrieval accuracy"]
+    ],
+    proof: [
+      "<b>Calibrated Noise Wins (Fig 21):</b> Trained 10.92M Res MLP on <b>581,600</b> multi subject pairs; calibrated conditioning noise σ<sub>cond</sub> beats unnoised training on validation (<b>11.57% vs. 10.95%</b>).",
+      "<b>3 Debugging Fixes:</b> (1) Pure MSE dropped retrieval (22.7%→8.9%) &amp; Euclidean k = 8 avg shrank norms (24.1→17.7) → <b>centered InfoNCE + spherical averaging</b>; (2) z₁ prediction exploded (norm 52.6) → locked <b>bounded v<sub>θ</sub></b>; (3) added <b>CFG norm rescale 0.85</b>.",
+      "<b>Manifold Restored (Fig 22):</b> Effective rank <b>48.9 → 65.2</b>; Fréchet CLIP Distance cut over half (<b>634.8 → 279.6</b>)."
+    ],
+    stop: "The embedding geometry looks cleaner, yet does the prior truly obey real brainwaves, fix our uncertainty wall, and make SD 1.5 draw real objects?",
+    layout: "count-2",
+    figures: [
+      {
+        badge: "FIG 21",
+        title: "Flow Prior Training Loss, Noise Calibration & FCD (Val)",
+        asset: "assets/phase6_flow_prior_learning_curves.png",
+        path: "assets/phase6_flow_prior_learning_curves.png",
+        what: "Middle panel: orange calibrated_d6 (σ = 0.02121) strictly beats blue unnoised_d6 on unseen val Top 1 (11.57% vs 10.95%).",
+        sub: "Validation calibrated conditioning noise (σ = 0.0212) strictly improves unseen validation Top 1 (11.57% vs. 10.95%)."
+      },
+      {
+        badge: "FIG 22",
+        title: "Gate D Check 3: Singular Spectrum & Output L2 Norm",
+        asset: "assets/check3_norm_rank_restoration.png",
+        path: "assets/check3_norm_rank_restoration.png",
+        what: "Left: blue 1 samp Flow Prior lifts spectrum toward black dashed GT (FCD 634.8→279.6); Right: L2 norm distribution vs GT 22.13.",
+        sub: "Fréchet CLIP Distance drops 634.8 → 279.6; mild w = 3.0 norm shift (25.8 vs. 22.1) resolved downstream in Phase 7."
+      }
+    ],
+    glossary: [
+      ["Rectified Flow", "Fast generative transport learning straight trajectories from random noise onto the real CLIP image manifold in 15 ODE steps."],
+      ["FCD (Fréchet CLIP Distance)", "Distribution distance measuring how closely generated embeddings match real photo embeddings (lower is better)."]
+    ],
+    acronyms: "Res MLP (Residual Multilayer Perceptron) · MSE (Mean Squared Error) · InfoNCE (Noise Contrastive Loss) · CFG (Classifier Free Guidance) · GT (Ground Truth) · L2 (Euclidean Vector Norm) · ODE (Ordinary Differential Equation)",
+    notes: {
+      open: "Phase 6 built a 10.92 million parameter Residual Multilayer Perceptron (Res MLP) Rectified Flow Prior trained on 581,600 multi subject EEG to CLIP pairs.",
+      explain: "Look at how each term in the equation solves a concrete failure mode: s_coord (1.4414) rescales 22.2 norm CLIP targets to match unit Gaussian noise x₀; σ_cond (0.0212) injects calibrated Gaussian noise into clean training brain vectors so the prior handles noisier unseen validation EEG; and centered InfoNCE plus centered cosine preserve semantic identity. Notice three real debugging pivots: pure MSE dropped retrieval from 22.7% to 8.9% and Euclidean averaging shrank norms from 24.1 to 17.7, fixed by centered losses plus spherical averaging; testing direct z₁ prediction blew norms up to 52.6 from dividing by (1−t), aborted after 150 seconds in favor of bounded velocity v_θ; and CFG step norm rescaling (0.85) stabilized 15 step Euler sampling.",
+      graph: "In Figure 21 middle, orange calibrated_d6 beats blue unnoised_d6 at every epoch (11.57% vs 10.95%). In Figure 22 left, blue 1 sample Flow Prior lifts the singular value curve toward dashed Ground Truth, cutting Fréchet CLIP Distance (FCD) from 634.8 down to 279.6; right compares output L2 norms against Ground Truth (22.13), flagging a mild w = 3.0 norm overshoot (25.8) that we deliberately hand to Phase 7's downstream sweep.",
+      bridge: "Geometry curves alone are not visual proof. Gate D next tested condition obedience, ODE trajectory uncertainty (u_flow), and our very first SD 1.5 image renders."
+    }
+  },
+  {
+    act: "Act IV · Scaling Across 10 Brains, LOSO & Flow Prior",
+    time: "0:55",
+    title: "Flow Prior Obedience, u_flow Breakthrough & First Images (Gate D)",
+    intuition: "Launch 8 independent ODE trajectories from the same brain trial: if the neural signal is sharp, all 8 land together; if ambiguous, they scatter, giving us a natural uncertainty gauge.",
+    mathEq: "u<sub>flow</sub> = (1/8) ∑<sub>k=1</sub><sup>8</sup> ( 1 − ĉ<sub>k</sub><sup>⊤</sup> c̄ )",
+    vars: [
+      ["ĉ_k (k = 1 to 8)", "8 independent Flow Prior embeddings generated from different random starting noise seeds"],
+      ["u_flow", "Trajectory scatter across the 8 draws: replaces Phase 5's flat u_pred with generative manifold doubt"]
+    ],
+    proof: [
+      "<b>Strict Obedience:</b> Real val EEG hits <b>18.88%</b> vs. Shuffled <b>0.42%</b> and Noise <b>0.38%</b> (zero generic mean hallucination).",
+      "<b>Uncertainty Breakthrough (Fig 23):</b> <code>u_flow</code> jumps to <b>AUROC = 0.611</b> with a clean downward staircase <b>Q1 33.3% → Q5 13.0%</b>.",
+      "<b>Visual Payoff (Fig 24):</b> Raw BrainCLIP (*22.2) renders static textures (cos 0.128); Flow Prior renders llamas, flashlights, quilts &amp; sunglasses (<b>cos 0.456</b>). <b>Gate D Passed.</b>"
+    ],
+    stop: "Recognizable objects finally appeared. Now we fuse Early Layout + Flow Prior and tune SD 1.5 strictly on independent noncircular metrics.",
+    layout: "count-2",
+    figures: [
+      {
+        badge: "FIG 23",
+        title: "Gate D Check 5: 8 Sample ODE u_flow vs. Miss & Quintiles",
+        asset: "assets/check5_prior_uncertainty.png",
+        path: "assets/check5_prior_uncertainty.png",
+        what: "Left: separated blue/orange u_flow histograms (AUROC = 0.611); Right: purple bars stepping down monotonically Q1 33.3% → Q5 13.0%.",
+        sub: "Monotonic u_flow staircase (33.3% Q1 → 13.0% Q5; AUROC = 0.611) resolves Phase 5's flat u_pred."
+      },
+      {
+        badge: "FIG 24",
+        title: "Gate D Check 6: 6 Image SD 1.5 Validation Smoke Check",
+        asset: "assets/check6_val_prior_sd15_smoke.png",
+        path: "assets/check6_val_prior_sd15_smoke.png",
+        what: "4 columns: GT | Oracle | Raw BrainCLIP (*22.2) | BrainCLIP + Flow Prior (air mattress, clipboard, flashlight, llama, quilt, sunglasses).",
+        sub: "Flow Prior (col 4) recovers coherent objects where raw rescaled BrainCLIP (col 3) collapses into static."
+      }
+    ],
+    glossary: [
+      ["Condition Obedience", "Testing whether a generative model genuinely obeys real EEG rather than ignoring it to draw average images."],
+      ["u_flow (ODE Trajectory Dispersion)", "Cosine spread across 8 random ODE starting points conditioned on one brain trial."]
+    ],
+    acronyms: "ODE (Ordinary Differential Equation) · AUROC (Area Under ROC Curve) · Q1 to Q5 (Uncertainty Quintiles) · GT (Ground Truth) · SD 1.5 (Stable Diffusion 1.5) · SDEdit (Stochastic Differential Editing)",
+    notes: {
+      open: "Gate D tested three make or break questions on our Flow Prior: does it obey EEG, does it fix our uncertainty wall, and does it rescue Stable Diffusion renders?",
+      explain: "First, obedience: scrambling or noising validation EEG drops retrieval from 18.88% right down to 0.42% and 0.38% chance. Second, look at u_flow: we draw 8 independent Ordinary Differential Equation (ODE) trajectories from different noise seeds conditioned on the same brain trial and measure their cosine spread around the mean c̄.",
+      graph: "Look at Figure 23: unlike Phase 5's overlapping u_pred, u_flow shifts correct trials left (AUROC 0.611) and produces a strictly monotonic staircase across quintiles Q1 through Q5—33.3% accuracy on confident trials dropping cleanly to 13.0% on uncertain trials! Now look at Figure 24 (6 unseen validation trials): Column 1 is Ground Truth, Column 2 is Oracle CLIP, Column 3 is rescaled raw BrainCLIP collapsing into noisy static (cosine 0.128), and Column 4 is BrainCLIP plus Flow Prior turning those same brainwaves into a black cylinder for flashlight, a brown mammal on grass for llama, red patterned fabric for quilt, and twin rings for sunglasses (cosine 0.456).",
+      bridge: "Now every verified piece is ready. Phase 7 snaps both biological pathways together into our master architecture and tunes strictly on noncircular validation metrics."
+    }
+  },
+
+  // ===================== ACT V: FULL ASSEMBLY & NON-CIRCULAR TUNING (22–23) =====================
+  {
+    act: "Act V · Full Dual Pathway Assembly & Noncircular Tuning",
+    time: "1:10",
+    title: "Full Dual Pathway Assembly & Noncircular Validation Sweep (Phase 7)",
+    intuition: "Seed frozen SD 1.5 with the blurry early EEG layout so coarse placement starts right, then let the late EEG Flow Prior paint sharp object identity, graded strictly on vision models never used in training.",
+    mathEq: "z<sub>t₀</sub> = √ᾱ<sub>t₀</sub>(0.18215·Up<sub>64</sub>(ẑ<sub>PCA256</sub>)) + √(1−ᾱ<sub>t₀</sub>)ε &nbsp;&nbsp;|&nbsp;&nbsp; ε̃ = ε(∅) + w<sub>sd</sub>(ε(c<sub>prior</sub>) − ε(∅))",
+    vars: [
+      ["t₀ (t_init)", "SDEdit start strength: lower t_init preserves early EEG layout; t_init = 1.00 is pure semantic diffusion"],
+      ["0.18215", "Exact SD 1.5 VAE latent scaling constant verified via automated batch integrity unit tests"],
+      ["w_sd", "Classifier Free Guidance scale steering reverse diffusion toward c_prior under an empty text prompt \"\""]
+    ],
+    proof: [
+      "<b>Noncircular Eval:</b> Withheld training target <code>OpenCLIP ViT H/14</code>; scored only via <b>OpenAI ViT L/14, Inception v3, AlexNet (2/5), EffNet B1, ResNet50 V2</b> (offline SwAV substitute), PixCorr &amp; SSIM.",
+      "<b>Staged val_sweep_50 (22/22 unit tests):</b> Resolved Fig 22 Pareto at <b>w<sub>prior</sub> = 1.5, k = 8</b>; locked <b>w_sd = 7.0, ip_scale = 1.0</b> (Fig 26).",
+      "<b>Dual Pathway Elbow (Fig 25):</b> Pre registered both <b>t<sub>init</sub> = 0.85</b> (PixCorr 0.161, SSIM 0.309, ViT L 77.3%) &amp; <b>t<sub>init</sub> = 1.00</b> (ViT L 78.8%)."
+    ],
+    stop: "Even on independent vision backbones, SD 1.5 draws realistic objects from noise; how do we prove the brain caused the accuracy before unlocking test?",
+    layout: "count-3",
+    figures: [
+      {
+        badge: "FIG 3 (COMPLETE SYSTEM)",
+        title: "Complete Dual Pathway NeuroAlign LDM Master Architecture",
+        asset: "assets/fig04_neuroalign_master_architecture.png",
+        path: "assets/fig04_neuroalign_master_architecture.png",
+        what: "Complete assembled schematic uniting MVNN EEG, Excluded DAE branch, Early Layout SDEdit, BrainCLIP + Flow Prior, Frozen SD 1.5, and Noncircular BAG.",
+        sub: "Assembled dual pathway architecture uniting early layout SDEdit, BrainCLIP, Flow Prior, and noncircular BAG."
+      },
+      {
+        badge: "FIG 25",
+        title: "Stage 7.2: SDEdit t_init Layout vs. Semantics Pareto",
+        asset: "assets/phase7_sdedit_tinit_sweep.png",
+        path: "assets/phase7_sdedit_tinit_sweep.png",
+        what: "Purple PixCorr & brown SSIM falling as blue ViT L/14 rises across t_init from 0.55 to 1.00.",
+        sub: "Smooth structural vs. semantic Pareto locking dual pathway elbow t_init = 0.85 alongside semantic t_init = 1.00."
+      },
+      {
+        badge: "FIG 26",
+        title: "Stage 7.3: SD 1.5 CFG w_sd & IP Adapter Scale Sweep",
+        asset: "assets/phase7_cfg_sweep.png",
+        path: "assets/phase7_cfg_sweep.png",
+        what: "Monotonic ViT L/14 and Inception v3 curves locking w_sd = 7.0, ip_scale = 1.0.",
+        sub: "Monotonic semantic gain across CFG guidance locking w_sd = 7.0 and ip_scale = 1.0 strictly on validation."
+      }
+    ],
+    glossary: [
+      ["SDEdit (Stochastic Differential Editing)", "Starting diffusion from a partially noised coarse layout so spatial placement survives while sharp details emerge."],
+      ["Circular Evaluation Bias", "Unfairly grading reconstructions using the same vision backbone (ViT H/14) the brain encoder trained on."]
+    ],
+    acronyms: "CFG (Classifier Free Guidance) · VAE (Variational Autoencoder) · ViT L/14 (OpenAI CLIP Large, patch 14) · EffNet B1 (EfficientNet B1) · SwAV (Self Supervised Vision Benchmark) · PixCorr (Pixel Correlation) · SSIM (Structural Similarity Index) · BAG (Brain Attributable Gain)",
+    notes: {
+      open: "Now—for the very first time—every verified piece snaps together into our complete master architecture shown at the top in Figure 3.",
+      explain: "Look at our two generation equations. Left is SDEdit: we upsample our early EEG PCA 256 layout to 4×64×64 using SD 1.5's exact 0.18215 scaling factor and inject forward noise up to strength t_init. Right is Classifier Free Guidance (CFG): under an empty text prompt, guidance scale w_sd steers denoising toward our Flow Prior embedding c_prior. Crucially, to avoid circular evaluation bias, we completely withhold our training target OpenCLIP ViT H/14 and grade generated images solely via independent backbones: OpenAI ViT L/14, Inception v3, AlexNet layers 2 and 5, EfficientNet B1, ResNet50 V2 (substituting for offline SwAV), PixCorr, and SSIM.",
+      graph: "Walk through all three visuals: Figure 3 traces the full tensor flow from MVNN EEG through our excluded amber hygiene box, green Early Layout path, blue BrainCLIP plus Flow Prior path, into frozen SD 1.5 and noncircular evaluation. Below left, Figure 25 sweeps SDEdit t_init across 50 stratified validation concepts: purple PixCorr and brown SSIM rise at lower t_init while blue ViT L/14 peaks at 1.00, leading us to pre register both t_init = 0.85 (dual pathway elbow) and t_init = 1.00 (semantic optimum). Below right, Figure 26 shows monotonic gain across CFG, locking w_sd = 7.0 and ip_scale = 1.0 strictly on validation.",
+      bridge: "Before unlocking our SHA 256 test vault, Gate E demanded causal control proof and downstream failure calibration strictly on validation."
+    }
+  },
+  {
+    act: "Act V · Full Dual Pathway Assembly & Noncircular Tuning",
+    time: "1:00",
+    title: "Gate E Validation Proof: Causal BAG & 8 Seed Ambiguity Maps",
+    intuition: "Normalize real reconstructions on a 0 to 1 scale between scrambled brain guessing (0) and an ideal photo oracle (1), and render 8 random seeds per trial to visualize generative doubt.",
+    mathEq: "BAG(M) = (M<sub>real</sub> − M<sub>shuf</sub>) / (M<sub>oracle</sub> − M<sub>shuf</sub>) &nbsp;&nbsp;|&nbsp;&nbsp; u<sub>img</sub> = 1 − (1/8)∑<sub>s=1</sub><sup>8</sup> φ<sub>L</sub>(Î<sub>s</sub>)<sup>⊤</sup>φ̄<sub>L</sub>",
+    vars: [
+      ["M_real − M_shuf", "Removes SD 1.5's blind generator prior (measured by feeding scrambled EEG pairings)"],
+      ["M_oracle − M_shuf", "Normalizes against the highest quality frozen SD 1.5 achieves with true photo embeddings"],
+      ["u_img", "Semantic ViT L/14 disagreement across 8 diffusion seeds: high spread flags likely hallucination"]
+    ],
+    proof: [
+      "<b>6 Way Val Proof (Fig 27):</b> Locked NeuroAlign hits <b>79.31%</b> ViT L/14 2 way vs. 61.22% No Prior, 50.45% Shuffled, 48.53% Noise (<b>BAG = 0.604</b>, p = 1.39×10<sup>−6</sup>).",
+      "<b>3 Phase Uncertainty Climb (Fig 29, 400 renders):</b> u<sub>pred</sub> (0.570) &lt; u<sub>flow</sub> (0.676) &lt; <b>u<sub>img</sub> (AUROC = 0.769, r = −0.431, p = 0.0018)</b>.",
+      "<b>Visual Clarity (Fig 28):</b> Confident hits (chili, pony, sheep) stay dark and tight; misses (duck, bus) flare bright yellow. <b>Gate E Passed.</b>"
+    ],
+    stop: "Every number so far is strictly on validation (k = 4). Now we verify the untouched SHA 256 lock and open our 200 concept test vault ONCE.",
+    layout: "count-3",
+    figures: [
+      {
+        badge: "FIG 27",
+        title: "Gate E: 6 Way Validation Attribution Grid (val_sweep_50)",
+        asset: "assets/phase7_val_attribution_grid.png",
+        path: "assets/phase7_val_attribution_grid.png",
+        what: "6 columns: GT | Oracle | Layout VAE | No Prior LDM | Locked NeuroAlign | Shuffled Control.",
+        sub: "Locked NeuroAlign (79.3% ViT L 2 way, BAG 0.604) vs. No Prior static (61.2%) and Shuffled chance (50.5%)."
+      },
+      {
+        badge: "FIG 28",
+        title: "8 Seed Pixel Variance Ambiguity Maps (Val)",
+        asset: "assets/phase7_val_ambiguity_maps.png",
+        path: "assets/phase7_val_ambiguity_maps.png",
+        what: "Confident hits (chili, pony, sheep: dark purple maps) vs ambiguous misses (scale, duck, school bus: bright yellow flares).",
+        sub: "Tight dark variance heatmaps on hits (u_img = 0.025) vs. bright wide flares on misses (u_img = 0.177)."
+      },
+      {
+        badge: "FIG 29",
+        title: "Downstream Uncertainty Calibration: u_pred → u_flow → u_img",
+        asset: "assets/phase7_uncertainty_downstream.png",
+        path: "assets/phase7_uncertainty_downstream.png",
+        what: "3 panel progression proving bottom quartile failure AUROC climbs 0.570 → 0.676 → 0.769.",
+        sub: "Three phase failure AUROC climb: u_pred (0.570) → u_flow (0.676) → 8 seed u_img (0.769)."
+      }
+    ],
+    glossary: [
+      ["Shuffled EEG Control", "Pairing real brainwaves with wrong photos to measure pure generator guessing (~50% chance)."],
+      ["Generative Ambiguity Map", "Per pixel standard deviation across 8 random seeds exposing where weak brain signal forced AI guesswork."]
+    ],
+    acronyms: "BAG (Brain Attributable Gain) · ViT L/14 (OpenAI CLIP Large, patch 14) · AUROC (Area Under ROC Curve) · GT (Ground Truth) · VAE (Variational Autoencoder) · LDM (Latent Diffusion Model) · SHA 256 (Digital File Seal)",
+    notes: {
+      open: "Before ever unlocking the test set, Gate E tested causal attribution and failure detection across 50 unseen validation concepts.",
+      explain: "Look at our two equations. Brain Attributable Gain (BAG) subtracts the Shuffled EEG baseline from real performance and divides by the Oracle span, placing every metric on an honest 0 to 1 causal scale where 0 means blind generator guessing and 1 means ideal Oracle fidelity. Alongside it, u_img measures OpenAI ViT L/14 semantic spread across 8 independent diffusion seeds.",
+      graph: "All three validation figures confirm Gate E: Figure 27 compares all 6 columns—Locked NeuroAlign hits 79.31% ViT L/14 2 way (BAG = 0.604, p = 1.39×10⁻⁶) while No Prior drops to 61.22% and Shuffled sits at 50.45% chance (note: raw uncentered cosine vs Noise showed CLIP cone bias p = 0.141, confirming paired 2 way ID as our cleanest metric). Figure 29 completes our 3 phase uncertainty climb across 400 renders: blue u_pred (0.570) → orange u_flow (0.676) → green 8 seed u_img (0.769 AUROC, r = −0.431). Figure 28 makes it crystal clear visually: confident hits like chili, pony, and sheep keep dark purple heatmaps (u_img = 0.025 to 0.044), while misses like duck and school bus blaze bright yellow (u_img = 0.134 to 0.177).",
+      bridge: "With Gates A through E green, every single weight and parameter frozen, and our test file's digital seal verified untouched, we unlocked the 200 concept test vault strictly once."
+    }
+  },
+
+  // ===================== ACT VI: ONE-SHOT LOCKED TEST RESULTS & CLOSING (24–27) =====================
+  {
+    act: "Act VI · Opening the Vault (One Shot Locked Test)",
+    time: "1:15",
+    title: "Locked Test I: Retrieval Scaling, Cortical Proof & Distance (Phase 8)",
+    intuition: "Opening the 200 unseen test concepts strictly once (cryptographic SHA 256 seal intact) confirms √k signal scaling, sharpens occipital dominance, and generalizes even to the most conceptually distant objects.",
+    conceptLabel: "Zero Post Hoc Tuning · Three Independent Locked Test Proofs",
+    conceptBullets: [
+      "<b>Repetition Scaling (Fig 30):</b> 10 subject ensemble climbs <b>8.23% (k = 1) → 18.35% (k = 4) → 27.79% (k = 16) → 31.80% (k = 80)</b>; Subject 08 hits <b>42.0% FT</b> (76.0% Top 5, 97.4% 2 way) and <b>44.50%</b> ensemble (<b>89× chance, &gt;3× NICE 13.8%</b>); LOSO Subject 10 hits <b>16.5% / 44.5%</b>.",
+      "<b>Cortical Dominance (Fig 31):</b> Test saliency sharpens to <b>3.33×</b> occipital vs. frontal; Visual 17 masked retains <b>32.5%</b>; Anomaly AE flags just 2.59% of 16,000 test trials.",
+      "<b>Semantic Distance (Fig 32):</b> Retrieval stays flat into farthest quartile Q4 (<b>44.0%</b>, ρ = −0.063); image recon eases gently from Q1 <b>89.9%</b> to Q4 <b>74.4%</b> (+24.4 pp above chance)."
+    ],
+    proof: [
+      "<b>Verdict:</b> Strong zero shot decoding holds across repetition regimes, stays anatomically grounded in visual cortex, and generalizes far beyond training class neighbors."
+    ],
+    stop: "Retrieval generalizes cleanly even into Q4; now what happens when we run all 10 causal ablation rungs across all 200 unseen test images?",
+    layout: "count-3",
+    figures: [
+      {
+        badge: "FIG 30 [LOCKED TEST]",
+        title: "Locked 200 Concept Retrieval Scaling Across k = 1, 4, 16, 80",
+        asset: "assets/phase8_test_rep_sweep.png",
+        path: "assets/phase8_test_rep_sweep.png",
+        what: "k = 1 to 80 curves comparing Linear Ridge (5%), Pilot (35%), Unified/FT (42%), 5 Seed Ensemble (44.5%), and 10 Subject Mean (31.8%).",
+        sub: "5 seed ensemble reaches 44.5% (89× chance, >3× NICE 13.8%) vs. 5.0% linear Ridge."
+      },
+      {
+        badge: "FIG 31 [LOCKED TEST]",
+        title: "Locked Test Scalp Saliency (3.33×) & Visual 17 Masking",
+        asset: "assets/phase8_test_scalp_saliency.png",
+        path: "assets/phase8_test_scalp_saliency.png",
+        what: "Left: crisp dark red occipital hotspot (3.33× ratio); Right: All 63 FT (42.0%) vs Visual 17 Masked (32.5%).",
+        sub: "Occipital saliency sharpens to 3.33× at k = 80; Visual 17 masked retains 32.5% Top 1."
+      },
+      {
+        badge: "FIG 32 [LOCKED TEST]",
+        title: "Locked Test Accuracy Across Semantic Distance Quartiles Q1 to Q4",
+        asset: "assets/phase8_test_semantic_distance.png",
+        path: "assets/phase8_test_semantic_distance.png",
+        what: "Left (blue): Retrieval Top 1 (Q4 = 44.0%, ρ = −0.063); Right (green): ViT L/14 recon (Q1 89.9% → Q4 74.4%).",
+        sub: "Farthest unseen quartile Q4 preserves 44.0% retrieval and 74.4% ViT L/14 2 way reconstruction."
+      }
+    ],
+    glossary: [
+      ["One Shot Locked Test", "Evaluating the held out test set exactly once with all weights, whiteners, and settings permanently frozen."],
+      ["NICE Benchmark (13.8%)", "Published ICLR 2024 baseline on THINGS EEG2 200 way zero shot test retrieval."]
+    ],
+    acronyms: "FT (Fine Tuned) · LOSO (Leave One Subject Out) · AE (Autoencoder) · Q1 to Q4 (Semantic Distance Quartiles) · pp (Percentage Points) · ViT L/14 (OpenAI CLIP Large) · ρ (Spearman Correlation) · SHA 256 (Secure Hash Algorithm 256)",
+    notes: {
+      open: "Opening the locked 200 concept test vault strictly once—with our cryptographic SHA 256 seal verified intact—delivered three independent confirmations.",
+      explain: "First, repetition scaling follows our √k SNR law cleanly: across 1, 4, 16, and 80 repetitions, our 10 subject ensemble climbs from 8.23% to 31.80%, while Subject 08 reaches 42.0% fine tuned (76.0% Top 5, 97.4% 2 way) and 44.50% via the 5 seed ensemble—89 times random chance and more than triple the published NICE benchmark of 13.8%. Unseen LOSO Subject 10 reaches 16.5% Top 1 and 44.5% Top 5 at k = 80.",
+      graph: "Walk through all three locked test figures: Figure 30 shows every model scaling monotonically across k = 1, 4, 16, and 80—from 5% linear Ridge up to 44.5% ensemble. Figure 31 shows occipital gradient dominance sharpening even further on test to 3.33× over frontal electrodes, Visual 17 masking alone holding 32.5% Top 1, and Anomaly AE flagging just 2.59% (414 of 16,000) single trials with zero accuracy loss. Figure 32 rules out near synonym cheating: even the farthest unseen quartile Q4 keeps 44.0% retrieval (ρ = −0.063) and 74.4% ViT L/14 2 way reconstruction.",
+      bridge: "Now let us examine the centerpiece of the entire study: our 10 rung causal ablation ladder across all 200 unseen test images."
+    }
+  },
+  {
+    act: "Act VI · Opening the Vault (One Shot Locked Test)",
+    time: "1:15",
+    title: "Locked Test II: 10 Rung Causal Ablation Ladder & BAG(M)",
+    intuition: "Turn every component on one rung at a time across all 200 unseen test images, proving the exact causal credit added by 10 brain scaling, the Flow Prior, and early EEG SDEdit.",
+    mathEq: "Dual SDEdit (t = 0.85): PixCorr<sub>64</sub> 0.131 → 0.179 (BAG = 0.925, p = 2.7×10<sup>−7</sup>) &nbsp;|&nbsp; ViT L = 80.54% (BAG = 0.613)",
+    vars: [
+      ["BAG = 0.925", "Early [50, 250] ms layout SDEdit captures 92.5% of the low level pixel span toward Oracle"],
+      ["BAG = 0.613", "61.3% of the high level semantic span above Shuffled EEG (49.4%) is causally driven by EEG (p = 7.83×10⁻²⁸)"]
+    ],
+    proof: [
+      "<b>Controls Sit at Chance:</b> Shuffled <b>49.41%</b>, Noise <b>51.35%</b> ViT L/14 2 way (zero prior inflation).",
+      "<b>Flow Prior Essential:</b> Removing it plunges ViT L/14 <b>80.34% → 61.32%</b> (<b>+19.0 pp</b> causal gain).",
+      "<b>Scaling &amp; Reps Pay Off:</b> k = 4→80 lifts ViT L 72.8%→80.3%; 10 sub beats 1 sub on Inc v3 (69.6% vs 65.7%) &amp; AlexNet 5 (92.3% vs 88.9%).",
+      "<b>Dual Pathway Vindicated:</b> Adding Early SDEdit (t = 0.85) lifts <b>PixCorr64 +37%</b> &amp; <b>SSIM 0.293→0.323</b> while hitting <b>80.54% ViT L/14</b> &amp; <b>92.31% AlexNet 5 (BAG 0.868)</b>."
+    ],
+    stop: "Even at 80.54%, roughly 1 in 5 images still fail; can our system automatically flag bad test reconstructions, and did SD 1.5 copy training photos?",
+    layout: "count-2",
+    figures: [
+      {
+        badge: "FIG 33 [LOCKED TEST]",
+        title: "Master 200 Concept Test Reconstruction Grid (7 Columns)",
+        asset: "assets/phase8_test_hero_grid.png",
+        path: "assets/phase8_test_hero_grid.png",
+        what: "10 unseen test rows: GT | Oracle | Layout VAE | No Prior | Semantic (t = 1.0) | Dual SDEdit (t = 0.85) | Shuffled Control.",
+        sub: "Dual SDEdit (col 6) reconstructs unseen concepts (antelope, cashew, tomato sauce, possum) vs. No Prior & Shuffled."
+      },
+      {
+        badge: "FIG 34 [LOCKED TEST]",
+        title: "Locked Test Brain Attributable Gain (BAG) Across All 8 Metrics",
+        asset: "assets/phase8_test_bag_summary.png",
+        path: "assets/phase8_test_bag_summary.png",
+        what: "Horizontal bars comparing Semantic t = 1.00 (blue) vs Dual SDEdit t = 0.85 (orange): orange surges on PixCorr64 (0.925) & SSIM while matching semantics.",
+        sub: "Dual SDEdit (orange) lifts PixCorr64 BAG to 0.925 and SSIM while preserving 80.5% ViT L/14 and 92.3% AlexNet 5."
+      }
+    ],
+    glossary: [
+      ["BAG (Brain Attributable Gain)", "Causal score scaling real reconstructions between Shuffled EEG guessing (0.0) and Oracle CLIP ceiling (1.0)."],
+      ["Wilcoxon Signed Rank Test", "Paired nonparametric statistical test verifying significance across all 200 unseen test images."]
+    ],
+    acronyms: "SDEdit (Stochastic Differential Editing) · PixCorr (Pixel Correlation) · SSIM (Structural Similarity Index) · ViT L/14 (OpenAI CLIP Large) · Inc v3 (Inception v3) · GT (Ground Truth) · VAE (Variational Autoencoder) · pp (Percentage Points)",
+    notes: {
+      open: "Here is the experimental climax across all 200 locked unseen test concepts.",
+      explain: "Every component we engineered proves its causal value quantitatively. Shuffled and Noise controls sit right at 49.41% and 51.35% chance. Removing our Flow Prior collapses ViT L/14 2 way accuracy by 19 percentage points (80.34% to 61.32%). Moving from k = 4 to k = 80 boosts ViT L/14 from 72.76% to 80.34%, and pooling 10 brains beats our single subject pilot on Inception v3 (69.6% vs 65.7%) and AlexNet 5 (92.3% vs 88.9%). Best of all, look at the equation banner: adding Early EEG SDEdit at t_init = 0.85 vindicates our biological dual pathway hypothesis on locked test—lifting PixCorr64 by 37% (0.131 → 0.179, BAG = 0.925, p = 2.7×10⁻⁷) and SSIM (0.293 → 0.323) while achieving 80.54% ViT L/14 (BAG = 0.613, p = 7.83×10⁻²⁸) and 92.31% AlexNet 5 (BAG = 0.868)!",
+      graph: "In Figure 33, compare Column 6 (Dual SDEdit) against Column 4 (No Prior static) and Column 7 (Shuffled unrelated scenes)—unseen concepts like antelope, cashews, tomato sauce, tongs, possum, scallops, coat, and minivan emerge clearly. In Figure 34, watch the orange Dual Pathway bars surge ahead on PixCorr and SSIM while matching blue pure semantic bars across all high level vision backbones.",
+      bridge: "Even at 80.5%, roughly 1 in 5 images miss. Our final locked test audit checks failure detection calibration, EEG SNR decoupling, and training set memorization."
+    }
+  },
+  {
+    act: "Act VI · Opening the Vault (One Shot Locked Test)",
+    time: "1:00",
+    title: "Locked Test III: Failure AUROC (0.810), SNR Decoupling & Anti Memorization",
+    intuition: "A trustworthy NeuroAI system must warn users before it hallucinates and prove it synthesized novel objects rather than copying memorized training pictures.",
+    conceptLabel: "Two Final Scientific Verifications on Locked Test",
+    conceptBullets: [
+      "<b>Stronger Failure Calibration:</b> On locked test, 8 seed image spread <b>u<sub>img</sub> hits AUROC = 0.810 (r = −0.628)</b> and Flow Prior <b>u<sub>flow</sub> hits AUROC = 0.757 (r = −0.437)</b>.",
+      "<b>Surprising Neuroscience Finding (Fig 36):</b> <code>u_flow</code> has <b>zero correlation with 80 rep EEG split half SNR (r = 0.003, p = 0.971)</b>, meaning it detects <i>semantic ambiguity</i> rather than electrode noise.",
+      "<b>Anti Memorization Search (Fig 37):</b> Across all <b>14,540</b> training photos, only <b>11/200</b> exceeded 0.75 PixCorr (mean true PixCorr 0.1308; distinct poses &amp; backgrounds)."
+    ],
+    proof: [
+      "<b>Visual Clarity (Fig 35):</b> Confident hits (croissant, antelope, possum) keep tight dark variance maps; misses (golf cart, station wagon, bike) blaze bright yellow."
+    ],
+    stop: "Every scientific pillar is verified on locked test data; let us close with our scientific reproducibility, honest limitations, ethics, and future work.",
+    layout: "count-3",
+    figures: [
+      {
+        badge: "FIG 35 [LOCKED TEST]",
+        title: "Locked Test 8 Seed Ambiguity Heatmaps (Hits vs. Misses)",
+        asset: "assets/phase8_test_ambiguity_maps.png",
+        path: "assets/phase8_test_ambiguity_maps.png",
+        what: "Top 3 hits (croissant, antelope, possum: dark purple) vs bottom 3 misses (golf cart, station wagon, bike: bright yellow flares).",
+        sub: "Locked test: tight dark variance maps on confident hits vs. broad bright flares on failed reconstructions."
+      },
+      {
+        badge: "FIG 36 [LOCKED TEST]",
+        title: "EEG Split Half SNR vs. u_flow & Failure AUROC Scatter",
+        asset: "assets/phase8_test_uncertainty_snr.png",
+        path: "assets/phase8_test_uncertainty_snr.png",
+        what: "Left: flat cloud (r = 0.003) decoupling EEG SNR from u_flow; Middle: u_flow AUROC = 0.757; Right: u_img AUROC = 0.810.",
+        sub: "Zero correlation with raw EEG SNR (r = 0.003) isolates semantic doubt; 8 seed u_img achieves 0.810 AUROC."
+      },
+      {
+        badge: "FIG 37 [LOCKED TEST]",
+        title: "Anti Memorization Audit vs. 14,540 Training Images",
+        asset: "assets/phase8_test_memorization_check.png",
+        path: "assets/phase8_test_memorization_check.png",
+        what: "Unseen Test GT | Locked Recon | Nearest Train (ViT L/14) | Nearest Train (PixCorr64).",
+        sub: "Distinct compositions vs. nearest of 14,540 training images (only 11/200 > 0.75 PixCorr)."
+      }
+    ],
+    glossary: [
+      ["Aleatoric vs. Epistemic Uncertainty", "Blur caused by noisy electrodes or blinks (aleatoric) vs. unfamiliar or ambiguous object concepts (epistemic)."],
+      ["Anti Memorization Audit", "Checking every reconstruction against all 14,540 training photos to confirm genuine novel synthesis."]
+    ],
+    acronyms: "AUROC (Area Under ROC Curve) · SNR (Signal to Noise Ratio) · EEG (Electroencephalography) · PixCorr (Pixel Correlation) · GT (Ground Truth) · ViT L/14 (OpenAI CLIP Large) · NeuroAI (Neuroscience and Artificial Intelligence)",
+    notes: {
+      open: "Our final two test audits answer the toughest questions from both ML and neuroscience panelists: can the model warn us before failing, and did it copy training images?",
+      explain: "Look at how cleanly generative uncertainty generalizes to locked test: Flow Prior dispersion u_flow jumps to AUROC 0.757 (r = −0.437), and 8 seed image spread u_img reaches AUROC 0.810 (r = −0.628). Even more illuminating for life scientists: comparing u_flow against per trial 80 rep EEG split half SNR yields literally zero correlation (r = 0.003, p = 0.971). That decouples aleatoric electrode noise from epistemic semantic doubt—our uncertainty flags ambiguous concepts rather than messy wires!",
+      graph: "Walk through all three figures: Figure 35 displays 3 confident hits on top (croissant, antelope, possum) with dark, tight pixel variance maps, contrasted against 3 misses below (golf cart, station wagon, bike) flaring bright yellow. Figure 36 shows the flat SNR cloud on the left next to the strong downward quality slopes for u_flow and u_img. Figure 37 puts each locked reconstruction beside its closest semantic and pixel neighbors out of all 14,540 training photos—showing distinct poses and backgrounds, with only 11 of 200 exceeding 0.75 PixCorr.",
+      bridge: "Let us conclude by reviewing our scientific reproducibility and rigor, transparent limitations in plain language, and our ethical roadmap."
+    }
+  },
+  {
+    act: "Act VI · Opening the Vault (One Shot Locked Test)",
+    time: "1:05",
+    title: "Scientific Rigor, Honest Limitations, Ethics & Future Work",
+    intuition: "Credible science reports what failed right alongside what succeeded, while enforcing cryptographic test locks, noncircular evaluation backbones, and transparent reproducibility.",
+    conceptLabel: "Honest Limitations (Clear Findings From Our Experiments)",
+    conceptBullets: [
+      "<b>Learned Denoiser Hurt Object Recognition:</b> Smoothing waveforms improved signal clarity visually yet erased fine details needed for semantics, so we excluded it.",
+      "<b>Calibration Needs ≥ 50 Trials for a New Person:</b> Fitting noise whitening from only 20 single trials added estimation noise (accuracy dipped to 7.36%); 50+ trials fixed it.",
+      "<b>Image Spread Catches Errors Better Than Encoders:</b> Disagreement across 5 encoders weakly flagged misses (AUROC 0.579), whereas comparing 8 generated images worked strongly (AUROC 0.810).",
+      "<b>Repeated Flashes &amp; Scope:</b> 1 flash (12.0%) still lags 80 flashes (44.5%); ResNet50 V2 replaced offline SwAV; passive viewing by willing volunteers only."
+    ],
+    proof: [
+      "<b>Reproducibility &amp; Neuroethics:</b> Verified by <b>22+ automated unit tests</b>, untouched <b>SHA 256 test seal</b>, portable offline replay, on device cognitive privacy with informed consent, and zero cloud telemetry.",
+      "<b>Next Steps:</b> Privileged fMRI spatial distillation (<code>fmri_teacher.py</code>), pooled 9 subject shrinkage for K &lt; 20 LOSO, learnable temporal gating, and human 2 AFC psychophysics."
+    ],
+    stop: null,
+    layout: "count-1",
+    figures: [
+      {
+        badge: "FIG 4 (GATES &amp; GAINS)",
+        title: "Chronological Quality Gates A to E & Progressive Locked Test Gains",
+        asset: "assets/slide27_scientific_gates_summary.png",
+        path: "assets/slide27_scientific_gates_summary.png",
+        what: "Top: Quality Gates A to E chronological milestone map; Bottom: progressive locked test gains in 200 way retrieval (5.0% → 44.5%) and ViT L/14 reconstruction (49.4% → 80.5%, BAG = 0.613).",
+        sub: "Every stage earned its place through empirical audits, elevating locked test retrieval to 44.50% and causal BAG to 0.613."
+      }
+    ],
+    glossary: [
+      ["Cognitive Privacy", "Treating continuous brain recordings as sensitive biometric data processed strictly on device with informed consent."],
+      ["Privileged Distillation", "Using high spatial resolution fMRI only during training while keeping inference 100% wearable scalp EEG."]
+    ],
+    acronyms: "BAG (Brain Attributable Gain) · AUROC (Area Under ROC Curve) · SwAV (Self Supervised Vision Benchmark) · fMRI (Functional MRI) · LOSO (Leave One Subject Out) · 2 AFC (Two Alternative Forced Choice) · SHA 256 (Digital File Seal)",
+    notes: {
+      open: "To close, let us review our scientific reproducibility, neuroethics, and every honest limitation we discovered along the way.",
+      explain: "Walking through our four transparent limitation bullets: first, our Noise2Noise denoiser made waves look smoother but erased fine semantic details, so we excluded it from BrainCLIP inference. Second, calibrating to a brand new person using just 20 trials yielded noisy whitening estimates (7.36%), showing that at least 50 trials—or pooled shrinkage—are needed. Third, disagreement across 5 encoders barely caught errors (AUROC 0.579), which is why moving downstream to 8 generated images (AUROC 0.810) was essential. Fourth, single flash accuracy (12.0%) still trails 80 flash averages (44.5%), we substituted ResNet50 V2 when SwAV weights were offline, and all decoding applies strictly to willing volunteers viewing flashed photos.",
+      graph: "Look at the summary figure on the right: the top timeline traces all empirical Quality Gates from Target Geometry in Gate A through Locked Test Evaluation in Phase 8, while the bottom bar charts quantify our causal progression on 200 unseen test concepts—rising from 5.0% linear Ridge to 44.50% 5 seed ensemble retrieval on the left, and from 49.4% shuffled guessing to 80.54% Dual SDEdit semantic reconstruction on the right (BAG = 0.613). Keeping inference strictly local on device protects cognitive privacy with zero silent cloud upload. Our four concrete next steps follow directly from our verified gaps: privileged fMRI teacher distillation, pooled 9 subject whitening shrinkage for K < 20 LOSO, learnable temporal gating, and blinded human Two Alternative Forced Choice (2 AFC) psychophysics.",
+      bridge: "Every module in NeuroAlign LDM earned its place by solving a measured failure mode, and the ones that failed stayed out. Thank you very much—I would be happy to take questions or explore our offline interactive demo."
+    }
+  }
+];
+
+let currentIdx = 0;
+let uploadedImages = {};
+let pendingUploadKey = null;
+let subMode = 1; // 1 = subtle, 2 = clear, 0 = hidden
+let slideZoom = 1.0;
+let slidePanX = 0.0;
+let slidePanY = 0.0;
+let lightboxState = { open: false, figIdx: null, zoom: 1.0, panX: 0.0, panY: 0.0 };
+const baselineDpr = window.devicePixelRatio || 1.0;
+let lastBroadcastZoom = 1.0;
+let zoomSyncTimer = null;
+let timerRunning = false;
+let timerSeconds = 0;
+let timerInterval = null;
+let audienceWin = null;
+let serverSyncActive = false;
+let lastServerTs = 0;
+
+const urlParams = new URLSearchParams(window.location.search);
+const modeParam = urlParams.get("mode") || "presenter";
+const isAudienceMode = (modeParam === "audience");
+const isRemoteMode = (modeParam === "remote");
+const isHttpHosted = (window.location.protocol === "http:" || window.location.protocol === "https:");
+const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("neuroalign_ldm_sync_v2") : null;
+const STORAGE_SYNC_KEY = "neuroalign_ldm_sync_v2";
+
+const slideCanvas = document.getElementById("slideCanvas");
+const slideScaler = document.getElementById("slideScaler");
+const stageWrap = document.getElementById("stageWrap");
+const notesPanel = document.getElementById("notesPanel");
+const notesScroll = document.getElementById("notesScroll");
+const notesTimeHint = document.getElementById("notesTimeHint");
+const topActBadge = document.getElementById("topActBadge");
+const topCounter = document.getElementById("topCounter");
+const overviewModal = document.getElementById("overviewModal");
+const overviewGrid = document.getElementById("overviewGrid");
+const remoteModal = document.getElementById("remoteModal");
+const remoteUrlPreview = document.getElementById("remoteUrlPreview");
+const remoteCounter = document.getElementById("remoteCounter");
+const remoteTitle = document.getElementById("remoteTitle");
+const remotePace = document.getElementById("remotePace");
+const remoteNotesScroll = document.getElementById("remoteNotesScroll");
+const remoteSyncState = document.getElementById("remoteSyncState");
+const imgPicker = document.getElementById("imgPicker");
+const lightboxModal = document.getElementById("lightboxModal");
+const lightboxBody = document.getElementById("lightboxBody");
+const lightboxImg = document.getElementById("lightboxImg");
+const lightboxTitle = document.getElementById("lightboxTitle");
+const lightboxSub = document.getElementById("lightboxSub");
+const lbZoomLabel = document.getElementById("lbZoomLabel");
+const slideZoomLabel = document.getElementById("slideZoomLabel");
+const btnZoomOut = document.getElementById("btnZoomOut");
+const btnZoomIn = document.getElementById("btnZoomIn");
+const btnLbZoomOut = document.getElementById("btnLbZoomOut");
+const btnLbZoomIn = document.getElementById("btnLbZoomIn");
+const btnNotes = document.getElementById("btnNotes");
+const btnSub = document.getElementById("btnSub");
+const btnProjector = document.getElementById("btnProjector");
+const btnRemoteInfo = document.getElementById("btnRemoteInfo");
+const syncPill = document.getElementById("syncPill");
+const toastBox = document.getElementById("toastBox");
+const timerBox = document.getElementById("timerBox");
+
+if (isAudienceMode) {
+  document.body.classList.add("audience-mode");
+  document.title = "NeuroAlign-LDM — Projector Display";
+} else if (isRemoteMode) {
+  document.body.classList.add("remote-mode");
+  document.title = "NeuroAlign-LDM — Remote Presenter Notes";
+}
+
+function showToast(msg) {
+  toastBox.textContent = msg;
+  toastBox.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastBox.classList.remove("show"), 4500);
+}
+
+function updateSyncBadge() {
+  if (!syncPill) return;
+  const hasProjector = audienceWin && !audienceWin.closed;
+  if (serverSyncActive && hasProjector) {
+    syncPill.classList.add("connected");
+    syncPill.textContent = "Wi-Fi + Projector ●";
+  } else if (serverSyncActive) {
+    syncPill.classList.add("connected");
+    syncPill.textContent = "Local Wi-Fi Ready ●";
+  } else if (hasProjector) {
+    syncPill.classList.add("connected");
+    syncPill.textContent = "Projector Synced ●";
+  } else {
+    syncPill.classList.remove("connected");
+    syncPill.textContent = "Local Screen";
+  }
+}
+
+function getPresenterBrowserZoom() {
+  if (isAudienceMode || isRemoteMode) return 1.0;
+  const dprRatio = (window.devicePixelRatio || 1.0) / baselineDpr;
+  const vvScale = (window.visualViewport && window.visualViewport.scale) ? window.visualViewport.scale : 1.0;
+  return Math.max(0.5, Math.min(3.0, Math.round(dprRatio * vvScale * 100) / 100));
+}
+
+function getEffectiveSlideZoom() {
+  if (isAudienceMode) return slideZoom;
+  return Math.max(0.5, Math.min(3.5, Math.round(slideZoom * getPresenterBrowserZoom() * 100) / 100));
+}
+
+function pushToServer(payload) {
+  if (!isHttpHosted) return;
+  fetch("/api/state", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      idx: payload.idx,
+      subMode: payload.subMode,
+      slideZoom: payload.slideZoom,
+      slidePanX: payload.slidePanX,
+      slidePanY: payload.slidePanY,
+      lightbox: payload.lightbox,
+      ts: payload.ts
+    })
+  }).then(r => {
+    if (r.ok) {
+      serverSyncActive = true;
+      updateSyncBadge();
+    }
+  }).catch(() => {});
+}
+
+function applyIncomingPayloadState(data) {
+  let rendered = false;
+  if (typeof data.subMode === "number" && data.subMode !== subMode) {
+    applySubMode(data.subMode);
+  }
+  if (typeof data.idx === "number" && data.idx !== currentIdx) {
+    renderSlide(data.idx, false);
+    rendered = true;
+  }
+  if (typeof data.slideZoom === "number") {
+    slideZoom = data.slideZoom;
+    slidePanX = typeof data.slidePanX === "number" ? data.slidePanX : 0.0;
+    slidePanY = typeof data.slidePanY === "number" ? data.slidePanY : 0.0;
+    if (slideZoomLabel) slideZoomLabel.textContent = `${Math.round(slideZoom * 100)}%`;
+    scaleSlide();
+  }
+  if (data.lightbox && typeof data.lightbox === "object") {
+    applyLightboxState(data.lightbox);
+  }
+  return rendered;
+}
+
+function pollServer() {
+  if (!isHttpHosted) return;
+  fetch("/api/state", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (!data || typeof data.idx !== "number") return;
+      serverSyncActive = true;
+      updateSyncBadge();
+      if (isRemoteMode && remoteSyncState) {
+        remoteSyncState.textContent = "● Live Wi-Fi Synced";
+      }
+      if (data.ts && data.ts > lastServerTs) {
+        lastServerTs = data.ts;
+        applyIncomingPayloadState(data);
+      }
+    })
+    .catch(() => {
+      if (isRemoteMode && remoteSyncState) {
+        remoteSyncState.textContent = "○ Local Tab Sync Only";
+      }
+    });
+}
+
+function broadcastState(includeImages = false) {
+  const now = Date.now();
+  lastServerTs = now;
+  const effectiveZoom = getEffectiveSlideZoom();
+  lastBroadcastZoom = effectiveZoom;
+  const payload = {
+    type: "NEUROALIGN_SYNC",
+    idx: currentIdx,
+    subMode: subMode,
+    slideZoom: effectiveZoom,
+    slidePanX: slidePanX,
+    slidePanY: slidePanY,
+    lightbox: {
+      open: !!lightboxState.open,
+      figIdx: lightboxState.figIdx,
+      zoom: lightboxState.zoom,
+      panX: lightboxState.panX,
+      panY: lightboxState.panY
+    },
+    ts: now
+  };
+  if (includeImages) payload.images = uploadedImages;
+
+  if (syncChannel) {
+    try { syncChannel.postMessage(payload); } catch (e) {}
+  }
+  if (audienceWin && !audienceWin.closed) {
+    try { audienceWin.postMessage(payload, "*"); } catch (e) {}
+  }
+  if ((isAudienceMode || isRemoteMode) && window.opener && !window.opener.closed) {
+    try { window.opener.postMessage(payload, "*"); } catch (e) {}
+  }
+  const lightPayload = Object.assign({}, payload);
+  delete lightPayload.images;
+  try { localStorage.setItem(STORAGE_SYNC_KEY, JSON.stringify(lightPayload)); } catch (e) {}
+  pushToServer(lightPayload);
+  updateSyncBadge();
+}
+
+function broadcastStateDebounced() {
+  clearTimeout(zoomSyncTimer);
+  zoomSyncTimer = setTimeout(() => broadcastState(false), 45);
+}
+
+function applySubMode(modeVal) {
+  subMode = modeVal;
+  document.body.classList.remove("sub-subtle", "sub-hidden");
+  if (subMode === 1) {
+    document.body.classList.add("sub-subtle");
+    btnSub.textContent = "Subtext: Subtle [C]";
+    btnSub.classList.add("active");
+  } else if (subMode === 2) {
+    btnSub.textContent = "Subtext: Clear [C]";
+    btnSub.classList.add("active");
+  } else {
+    document.body.classList.add("sub-hidden");
+    btnSub.textContent = "Subtext: Off [C]";
+    btnSub.classList.remove("active");
+  }
+  if (typeof fitRightColumn === "function") fitRightColumn();
+}
+
+function handleIncomingSync(data) {
+  if (!data || data.type !== "NEUROALIGN_SYNC") return;
+  if (data.ts && data.ts > lastServerTs) lastServerTs = data.ts;
+  let needsRender = false;
+  if (data.images && typeof data.images === "object") {
+    uploadedImages = Object.assign({}, uploadedImages, data.images);
+    needsRender = true;
+  }
+  const rendered = applyIncomingPayloadState(data);
+  if (needsRender && !rendered) {
+    renderSlide(currentIdx, false);
+    if (data.lightbox) applyLightboxState(data.lightbox);
+  }
+  updateSyncBadge();
+}
+
+function applyLightboxState(st) {
+  if (!st || !st.open || st.figIdx === null || st.figIdx === undefined || isRemoteMode) {
+    lightboxState = { open: false, figIdx: null, zoom: 1.0, panX: 0.0, panY: 0.0 };
+    lightboxModal.classList.remove("open");
+    if (lightboxBody) lightboxBody.classList.remove("is-zoomed", "is-dragging");
+    if (lightboxImg) lightboxImg.style.transform = "";
+    if (lbZoomLabel) lbZoomLabel.textContent = "100%";
+    return;
+  }
+  const s = SLIDES[currentIdx];
+  const f = s && s.figures ? s.figures[st.figIdx] : null;
+  if (!f) {
+    lightboxModal.classList.remove("open");
+    return;
+  }
+  const key = `${currentIdx}-${st.figIdx}`;
+  const src = uploadedImages[key] || f.asset;
+  if (!src) return;
+
+  const zoom = Math.max(1.0, Math.min(4.0, Number(st.zoom) || 1.0));
+  const panX = zoom <= 1.01 ? 0.0 : (Number(st.panX) || 0.0);
+  const panY = zoom <= 1.01 ? 0.0 : (Number(st.panY) || 0.0);
+  lightboxState = { open: true, figIdx: st.figIdx, zoom, panX, panY };
+
+  if (lightboxImg.getAttribute("src") !== src) {
+    lightboxImg.src = src;
+  }
+  lightboxTitle.textContent = f.title || "Figure";
+  lightboxSub.textContent = f.sub || "";
+  lightboxImg.style.transform = `translate(${(panX * 100).toFixed(2)}%, ${(panY * 100).toFixed(2)}%) scale(${zoom})`;
+  if (lbZoomLabel) lbZoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+  if (lightboxBody) lightboxBody.classList.toggle("is-zoomed", zoom > 1.02);
+  lightboxModal.classList.add("open");
+}
+
+function openLightbox(figIdx, shouldBroadcast = true) {
+  applyLightboxState({ open: true, figIdx, zoom: 1.0, panX: 0.0, panY: 0.0 });
+  if (shouldBroadcast) broadcastState(false);
+}
+
+function closeLightbox(shouldBroadcast = true) {
+  if (!lightboxState.open && !lightboxModal.classList.contains("open")) return;
+  applyLightboxState({ open: false, figIdx: null, zoom: 1.0, panX: 0.0, panY: 0.0 });
+  if (shouldBroadcast) broadcastState(false);
+}
+
+function setLightboxZoom(nextZoom, panX = lightboxState.panX, panY = lightboxState.panY, immediate = true) {
+  if (!lightboxState.open) return;
+  const clamped = Math.max(1.0, Math.min(4.0, Math.round(nextZoom * 100) / 100));
+  const nx = clamped <= 1.02 ? 0.0 : Math.max(-1.2, Math.min(1.2, panX));
+  const ny = clamped <= 1.02 ? 0.0 : Math.max(-1.2, Math.min(1.2, panY));
+  applyLightboxState({ open: true, figIdx: lightboxState.figIdx, zoom: clamped, panX: nx, panY: ny });
+  if (immediate) broadcastState(false);
+  else broadcastStateDebounced();
+}
+
+function setSlideZoom(nextZoom, panX = slidePanX, panY = slidePanY, immediate = true) {
+  if (isRemoteMode) return;
+  slideZoom = Math.max(0.75, Math.min(2.50, Math.round(nextZoom * 100) / 100));
+  if (slideZoom <= 1.02 && getPresenterBrowserZoom() <= 1.02) {
+    slidePanX = 0.0;
+    slidePanY = 0.0;
+  } else {
+    slidePanX = Math.max(-0.85, Math.min(0.85, panX));
+    slidePanY = Math.max(-0.85, Math.min(0.85, panY));
+  }
+  if (slideZoomLabel) slideZoomLabel.textContent = `${Math.round(getEffectiveSlideZoom() * 100)}%`;
+  scaleSlide();
+  if (immediate) broadcastState(false);
+  else broadcastStateDebounced();
+}
+
+function openProjectorWindow() {
+  if (isAudienceMode || isRemoteMode) return;
+  if (audienceWin && !audienceWin.closed) {
+    audienceWin.focus();
+    broadcastState(Object.keys(uploadedImages).length > 0);
+    return;
+  }
+  const baseUrl = window.location.href.split("?")[0].split("#")[0];
+  audienceWin = window.open(`${baseUrl}?mode=audience`, "NeuroAlignProjector", "width=1280,height=720");
+  if (!audienceWin) {
+    showToast("Popup blocked here. Run via local folder (serve_presentation.py), set Windows to Extend Display (Win+P), then click Projector [D].");
+    return;
+  }
+  updateSyncBadge();
+  showToast("Projector window opened! Drag it onto your external monitor and press F11.");
+  setTimeout(() => broadcastState(Object.keys(uploadedImages).length > 0), 600);
+}
+
+function scaleSlide() {
+  if (isRemoteMode) return;
+  const rect = stageWrap.getBoundingClientRect();
+  const pad = isAudienceMode ? 0 : 28;
+  const scaleX = (rect.width - pad) / 1280;
+  const scaleY = (rect.height - pad) / 720;
+  const fitScale = Math.max(0.25, Math.min(scaleX, scaleY));
+  const mult = isAudienceMode ? slideZoom : (slideZoom * getPresenterBrowserZoom());
+  const finalScale = fitScale * mult;
+  const tx = Math.round(slidePanX * rect.width);
+  const ty = Math.round(slidePanY * rect.height);
+  slideScaler.style.transform = `translate(${tx}px, ${ty}px) scale(${finalScale})`;
+  if (!isAudienceMode) {
+    stageWrap.style.cursor = getEffectiveSlideZoom() > 1.02 ? "grab" : "";
+    if (slideZoomLabel) slideZoomLabel.textContent = `${Math.round(getEffectiveSlideZoom() * 100)}%`;
+  }
+}
+
+function buildNotesHtml(s, idx) {
+  const nextSlide = SLIDES[idx + 1];
+  const nextHtml = nextSlide
+    ? `<div class="next-preview-box">
+         <div class="note-block-tag">Up Next · Slide ${idx + 2}</div>
+         <p><b>${nextSlide.title}</b><br/>${nextSlide.figures.map(f => f.badge).join(" · ")}</p>
+       </div>`
+    : `<div class="next-preview-box">
+         <div class="note-block-tag">Final Slide</div>
+         <p>Ready for offline interactive demo (<code>app/demo.py</code>) &amp; Q&amp;A.</p>
+       </div>`;
+
+  return `
+    <div class="note-block">
+      <div class="note-block-tag tag-open">1 · Opening Hook</div>
+      <p>${s.notes.open}</p>
+    </div>
+    <div class="note-block">
+      <div class="note-block-tag tag-explain">2 · Core Explanation (Life Science + AI/ML)</div>
+      <p>${s.notes.explain}</p>
+    </div>
+    <div class="note-block">
+      <div class="note-block-tag tag-graph">3 · Walking Through the Visual(s)</div>
+      <p>${s.notes.graph}</p>
+    </div>
+    <div class="note-block">
+      <div class="note-block-tag tag-bridge">4 · Transition to Slide ${Math.min(idx + 2, SLIDES.length)}</div>
+      <p>${s.notes.bridge}</p>
+    </div>
+    ${nextHtml}
+  `;
+}
+
+function escapeAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function buildFigureHtml(f, sIdx, fIdx) {
+  const key = `${sIdx}-${fIdx}`;
+  const manualUrl = uploadedImages[key];
+  const gamePath = f.isGame && f.path ? escapeAttr(f.path) : "";
+  const hoverTitle = gamePath
+    ? "Click to launch rsvp_panel_game.html in adjacent browser tab"
+    : "Click to inspect full-size figure";
+  const fallbackHtml = `
+    <span class="fig-badge ${f.isGame ? 'game-badge' : ''}">${f.badge}</span>
+    <div class="fig-title">${f.title}</div>
+    <div class="fig-path">${f.asset || f.path}</div>
+    <div class="fig-what">${f.what}</div>
+    <div class="fig-upload-hint">${f.isGame ? 'Launch HTML in separate tab (or click to attach preview)' : 'Auto-loads from assets/ folder (or click to load local PNG)'}</div>
+  `;
+
+  if (manualUrl) {
+    return `
+      <div class="fig-slot">
+        <div class="fig-dropzone has-img" data-key="${key}" data-game-path="${gamePath}" data-fig-title="${escapeAttr(f.title)}" data-fig-sub="${escapeAttr(f.sub)}" title="${hoverTitle}">
+          <img src="${manualUrl}" alt="${escapeAttr(f.title)}" />
+        </div>
+        <div class="fig-sub">${f.sub}</div>
+      </div>
+    `;
+  }
+
+  // Try auto-loading bundled assets/ image; fall back silently to placeholder if absent
+  const autoAssetTag = f.asset
+    ? `<img class="auto-asset-img" src="${f.asset}" alt="${escapeAttr(f.title)}" style="display:none;" />`
+    : "";
+
+  return `
+    <div class="fig-slot">
+      <div class="fig-dropzone" data-key="${key}" data-game-path="${gamePath}" data-fig-title="${escapeAttr(f.title)}" data-fig-sub="${escapeAttr(f.sub)}" title="${hoverTitle}">
+        ${autoAssetTag}
+        <div class="fig-placeholder-inner">${fallbackHtml}</div>
+      </div>
+      <div class="fig-sub">${f.sub}</div>
+    </div>
+  `;
+}
+
+function renderSlide(idx, shouldBroadcast = true) {
+  const prevIdx = currentIdx;
+  currentIdx = Math.max(0, Math.min(SLIDES.length - 1, idx));
+  if (currentIdx !== prevIdx) {
+    slidePanX = 0.0;
+    slidePanY = 0.0;
+    if (lightboxState.open) {
+      applyLightboxState({ open: false, figIdx: null, zoom: 1.0, panX: 0.0, panY: 0.0 });
+    }
+  }
+  const s = SLIDES[currentIdx];
+
+  // Update Remote Mode UI
+  if (isRemoteMode) {
+    remoteCounter.textContent = `Slide ${currentIdx + 1} / ${SLIDES.length}`;
+    remoteTitle.textContent = s.title;
+    remotePace.textContent = `Pace: ${s.time}`;
+    remoteNotesScroll.innerHTML = buildNotesHtml(s, currentIdx);
+    remoteNotesScroll.scrollTop = 0;
+    if (shouldBroadcast) broadcastState(false);
+    return;
+  }
+
+  topActBadge.textContent = s.act;
+  topCounter.textContent = `${currentIdx + 1} / ${SLIDES.length}`;
+  notesTimeHint.textContent = `Target pace: ${s.time}`;
+
+  const glossHtml = s.glossary.map(([term, def]) =>
+    `<div class="glossary-item"><b>${term}:</b> ${def}</div>`
+  ).join("");
+  const acronymsHtml = s.acronyms
+    ? `<div class="glossary-acronyms"><b>Acronyms:</b> ${s.acronyms}</div>`
+    : "";
+
+  const figsHtml = s.figures.map((f, fIdx) => buildFigureHtml(f, currentIdx, fIdx)).join("");
+
+  if (s.isCover) {
+    const pillarsHtml = (s.pillars && s.pillars.length)
+      ? `<div class="cover-pillars">${s.pillars.map(p => `<span class="cover-pill">${p}</span>`).join("")}</div>`
+      : "";
+    slideCanvas.innerHTML = `
+      <header class="slide-header">
+        <div class="slide-header-left">
+          <div class="slide-act-tag">${s.act}</div>
+          <div class="slide-title">Academic Project Defense</div>
+        </div>
+        <div class="slide-num-pill">Slide 01 / ${SLIDES.length}</div>
+      </header>
+      <main class="slide-cover-body">
+        <section class="cover-left">
+          <div class="cover-eyebrow">Visual Neuroscience &amp; Generative AI</div>
+          <h1 class="cover-main-title">${s.title}</h1>
+          <p class="cover-subtitle">${s.subtitle}</p>
+          <div class="cover-divider"></div>
+          <div class="cover-question-box">${s.coverQuestion}</div>
+          ${pillarsHtml}
+        </section>
+        <section class="cover-right">
+          <div class="visuals-zone count-1">${figsHtml}</div>
+          <div class="glossary-card">
+            <div class="glossary-header">GLOSSARY</div>
+            <div class="glossary-list">${glossHtml}</div>
+            ${acronymsHtml}
+          </div>
+        </section>
+      </main>
+    `;
+  } else {
+    // Selective middle card: Math with variable breakdown OR Concept card
+    let middleCardHtml = "";
+    if (s.mathEq) {
+      const varsHtml = (s.vars || []).map(([sym, desc]) =>
+        `<div class="var-row"><span class="var-chip">${sym}</span><span>${desc}</span></div>`
+      ).join("");
+      middleCardHtml = `
+        <div class="card card-math">
+          <div class="card-label">Mathematical Mechanism (What Each Term Solves)</div>
+          <div class="math-eq">${s.mathEq}</div>
+          <div class="var-list">${varsHtml}</div>
+        </div>
+      `;
+    } else {
+      const cBullets = (s.conceptBullets || []).map(b => `<li>${b}</li>`).join("");
+      middleCardHtml = `
+        <div class="card card-concept">
+          <div class="card-label">${s.conceptLabel || "Core Mechanism"}</div>
+          <ul>${cBullets}</ul>
+        </div>
+      `;
+    }
+
+    const proofHtml = s.proof.map(item => `<li>${item}</li>`).join("");
+    const stopCardHtml = s.stop
+      ? `<div class="card card-stop"><p>${s.stop}</p></div>`
+      : "";
+
+    slideCanvas.innerHTML = `
+      <header class="slide-header">
+        <div class="slide-header-left">
+          <div class="slide-act-tag">${s.act}</div>
+          <div class="slide-title">${s.title}</div>
+        </div>
+        <div class="slide-num-pill">Slide ${String(currentIdx + 1).padStart(2, '0')} / ${SLIDES.length}</div>
+      </header>
+
+      <main class="slide-body">
+        <section class="left-col">
+          <div class="card card-intuition">
+            <p>${s.intuition}</p>
+          </div>
+          ${middleCardHtml}
+          <div class="card card-proof">
+            <div class="card-label">Key Evidence &amp; Decision</div>
+            <ul>${proofHtml}</ul>
+          </div>
+          ${stopCardHtml}
+        </section>
+
+        <section class="right-col">
+          <div class="visuals-zone ${s.layout}">
+            ${figsHtml}
+          </div>
+          <div class="glossary-card">
+            <div class="glossary-header">GLOSSARY</div>
+            <div class="glossary-list">${glossHtml}</div>
+            ${acronymsHtml}
+          </div>
+        </section>
+      </main>
+    `;
+  }
+
+  // Auto-fit left column, cover spacing, and right column figures cleanly
+  fitLeftColumn();
+  fitCoverLeft();
+
+  // Handle auto-loaded assets/ images cleanly (show image if present, hide placeholder)
+  slideCanvas.querySelectorAll(".auto-asset-img").forEach(imgEl => {
+    const dropzone = imgEl.closest(".fig-dropzone");
+    const placeholder = dropzone ? dropzone.querySelector(".fig-placeholder-inner") : null;
+    const revealAsset = () => {
+      imgEl.style.display = "block";
+      if (placeholder) placeholder.style.display = "none";
+      if (dropzone) dropzone.classList.add("has-img");
+      fitRightColumn();
+    };
+    if (imgEl.complete && imgEl.naturalWidth > 0) {
+      revealAsset();
+    } else {
+      imgEl.onload = revealAsset;
+      imgEl.onerror = () => {
+        imgEl.remove();
+        fitRightColumn();
+      };
+    }
+  });
+  fitRightColumn();
+
+  // Bind figure click handlers:
+  // - Interactive game card launches rsvp_panel_game.html in a new tab
+  // - Loaded figures open full-size Lightbox zoom synced to Projector (never upload dialog!)
+  // - Upload fallback runs ONLY if a missing placeholder slot lacks a loaded image
+  slideCanvas.querySelectorAll(".fig-dropzone").forEach((el, figIdx) => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const gamePath = el.getAttribute("data-game-path");
+      if (gamePath) {
+        window.open(gamePath, "_blank");
+        return;
+      }
+      const imgEl = el.querySelector("img");
+      const isLoaded = el.classList.contains("has-img") || (imgEl && imgEl.complete && imgEl.naturalWidth > 0);
+      if (isLoaded && imgEl && imgEl.getAttribute("src")) {
+        openLightbox(figIdx, !isAudienceMode);
+        return;
+      }
+      if (!isAudienceMode) {
+        pendingUploadKey = el.getAttribute("data-key");
+        imgPicker.value = "";
+        imgPicker.click();
+      }
+    });
+  });
+
+  notesScroll.innerHTML = buildNotesHtml(s, currentIdx);
+  notesScroll.scrollTop = 0;
+
+  updateOverviewHighlight();
+  scaleSlide();
+  if (shouldBroadcast) broadcastState(false);
+}
+
+function fitLeftColumn() {
+  const leftCol = slideCanvas.querySelector(".left-col");
+  if (!leftCol) return;
+
+  const cards = Array.from(leftCol.querySelectorAll(".card"));
+
+  // Helper to apply a uniform typographic & spacing scale to the left column
+  function applyScale(s, lineH, gapPx, padVScale = s) {
+    leftCol.style.gap = `${gapPx}px`;
+    cards.forEach(c => {
+      c.style.flexGrow = "0";
+      c.style.padding = `${Math.max(6, Math.round(10 * padVScale))}px ${Math.max(10, Math.round(14 * s))}px`;
+      c.querySelectorAll(".card-label").forEach(el => {
+        el.style.fontSize = `${Math.max(9.2, Math.min(12.2, 10.8 * s)).toFixed(1)}px`;
+        el.style.marginBottom = s < 1 ? "3px" : `${Math.round(5 * padVScale)}px`;
+      });
+      c.querySelectorAll("p, li").forEach(el => {
+        const base = c.classList.contains("card-intuition") ? 15.0
+                   : c.classList.contains("card-stop") ? 14.2 : 14.5;
+        el.style.fontSize = `${Math.max(11.4, Math.min(16.6, base * s)).toFixed(1)}px`;
+        el.style.lineHeight = String(lineH);
+        if (el.tagName === "LI") {
+          el.style.marginBottom = s < 1 ? "2px" : `${Math.round(5.5 * padVScale)}px`;
+        }
+      });
+      c.querySelectorAll(".var-row").forEach(el => {
+        el.style.fontSize = `${Math.max(10.6, Math.min(14.8, 13.2 * s)).toFixed(1)}px`;
+        el.style.lineHeight = s < 1 ? "1.18" : String(Math.min(1.42, lineH - 0.04));
+      });
+      c.querySelectorAll(".var-list").forEach(el => {
+        el.style.gap = s < 1 ? "2px" : `${Math.round(4.5 * padVScale)}px`;
+      });
+      c.querySelectorAll(".math-eq").forEach(el => {
+        el.style.fontSize = `${Math.max(12.2, Math.min(17.6, 15.8 * s)).toFixed(1)}px`;
+        el.style.padding = s < 1 ? "4px 8px" : `${Math.round(6 * padVScale)}px 10px`;
+        el.style.margin = s < 1 ? "2px 0 4px 0" : `3px 0 ${Math.round(7 * padVScale)}px 0`;
+      });
+    });
+  }
+
+  // 1. Reset cleanly to CSS baseline
+  leftCol.style.gap = "";
+  leftCol.style.justifyContent = "";
+  cards.forEach(c => {
+    c.style.flexGrow = "";
+    c.style.padding = "";
+    c.querySelectorAll("p, li, .var-row, .card-label, .var-list, .math-eq").forEach(el => {
+      el.style.fontSize = "";
+      el.style.lineHeight = "";
+      el.style.marginBottom = "";
+      el.style.padding = "";
+      el.style.margin = "";
+      el.style.gap = "";
+    });
+  });
+
+  // 2. Overflow case: shrink smoothly ONLY if needed so nothing ever clips
+  if (leftCol.scrollHeight > leftCol.clientHeight + 1) {
+    const downScales = [0.95, 0.90, 0.85, 0.80, 0.75, 0.70];
+    for (const s of downScales) {
+      if (leftCol.scrollHeight <= leftCol.clientHeight + 1) break;
+      applyScale(s, 1.24, Math.max(5, Math.round(9 * s)), s);
+    }
+    return;
+  }
+
+  // 3. Measure actual empty vertical whitespace cleanly
+  const initialFree = leftCol.clientHeight - leftCol.scrollHeight;
+  if (initialFree <= 24) {
+    // Already compact & full — do not inflate tight slides!
+    return;
+  }
+
+  // 4. ONLY for slides with empty whitespace: open up line breathing room, padding & gaps cleanly
+  const upScales = [
+    { s: 1.11, lh: 1.48, g: 18, pv: 1.28 },
+    { s: 1.09, lh: 1.45, g: 16, pv: 1.22 },
+    { s: 1.06, lh: 1.42, g: 14, pv: 1.15 },
+    { s: 1.03, lh: 1.38, g: 12, pv: 1.08 }
+  ];
+  let chosenGap = 10;
+  for (const cfg of upScales) {
+    applyScale(cfg.s, cfg.lh, cfg.g, cfg.pv);
+    chosenGap = cfg.g;
+    if (leftCol.scrollHeight <= leftCol.clientHeight - 4) break;
+  }
+  if (leftCol.scrollHeight > leftCol.clientHeight) {
+    applyScale(1.0, 1.34, 10, 1.0);
+    chosenGap = 10;
+  }
+
+  // 5. Convert remaining empty space into crisp breathing separation between cards (no hollow stretched boxes!)
+  const remaining = leftCol.clientHeight - leftCol.scrollHeight;
+  if (remaining > 14 && cards.length > 1) {
+    const extraPerGap = Math.floor((remaining * 0.75) / (cards.length - 1));
+    const airyGap = Math.min(34, chosenGap + extraPerGap);
+    leftCol.style.gap = `${airyGap}px`;
+    const slackAfterGap = leftCol.clientHeight - leftCol.scrollHeight;
+    if (slackAfterGap > 48) {
+      leftCol.style.justifyContent = "center";
+    } else if (slackAfterGap >= 6) {
+      leftCol.style.justifyContent = "space-between";
+    }
+  }
+}
+
+function fitCoverLeft() {
+  const coverLeft = slideCanvas.querySelector(".cover-left");
+  if (!coverLeft) return;
+  coverLeft.style.gap = "";
+  const qBox = coverLeft.querySelector(".cover-question-box");
+  if (qBox) qBox.style.padding = "";
+  const free = coverLeft.clientHeight - coverLeft.scrollHeight;
+  if (free > 36) {
+    coverLeft.style.gap = `${Math.min(26, 14 + Math.round(free * 0.08))}px`;
+    if (qBox && coverLeft.scrollHeight < coverLeft.clientHeight - 16) {
+      qBox.style.padding = "16px 20px";
+    }
+  }
+}
+
+function fitRightColumn() {
+  const rightCol = slideCanvas.querySelector(".right-col");
+  const visualsZone = slideCanvas.querySelector(".visuals-zone");
+  const glossary = slideCanvas.querySelector(".glossary-card");
+  if (!visualsZone) return;
+
+  // Reset dynamic inline overrides cleanly
+  if (rightCol) {
+    rightCol.style.gap = "";
+    rightCol.style.justifyContent = "";
+  }
+  visualsZone.style.flex = "";
+  visualsZone.style.gap = "";
+  visualsZone.classList.remove(
+    "count-2-stack",
+    "count-2-portrait-left",
+    "count-2-portrait-right",
+    "count-3-portrait-left",
+    "count-3-portrait-right"
+  );
+  const baseLayout = (SLIDES[currentIdx] && SLIDES[currentIdx].layout) || "count-1";
+  if (!visualsZone.classList.contains(baseLayout)) {
+    visualsZone.classList.add(baseLayout);
+  }
+  const slots = Array.from(visualsZone.querySelectorAll(".fig-slot"));
+  slots.forEach(sl => {
+    sl.style.height = "";
+    sl.style.alignSelf = "";
+    const dz = sl.querySelector(".fig-dropzone");
+    if (dz) dz.style.flex = "";
+  });
+  if (glossary) {
+    glossary.style.padding = "";
+    glossary.querySelectorAll(".glossary-list").forEach(el => { el.style.gap = ""; });
+    glossary.querySelectorAll(".glossary-item").forEach(el => {
+      el.style.fontSize = "";
+      el.style.lineHeight = "";
+    });
+  }
+
+  // Collect loaded aspect ratios across slots
+  const ratios = slots.map(sl => {
+    const im = sl.querySelector("img");
+    if (!im || !im.naturalWidth || !im.naturalHeight) return null;
+    return im.naturalWidth / im.naturalHeight;
+  });
+  const allLoaded = ratios.length > 0 && ratios.every(r => r !== null);
+
+  // Aspect-aware grid selection ONLY where default grid creates big white letterboxing
+  if (allLoaded) {
+    if (baseLayout === "count-2" && ratios.length === 2) {
+      if (ratios[0] >= 1.85 && ratios[1] >= 1.85) {
+        visualsZone.classList.remove("count-2");
+        visualsZone.classList.add("count-2-stack");
+      } else if (ratios[0] <= 0.85 && ratios[1] >= 1.45) {
+        visualsZone.classList.remove("count-2");
+        visualsZone.classList.add("count-2-portrait-left");
+        slots[1].style.alignSelf = "center";
+      } else if (ratios[0] >= 1.45 && ratios[1] <= 0.85) {
+        visualsZone.classList.remove("count-2");
+        visualsZone.classList.add("count-2-portrait-right");
+        slots[0].style.alignSelf = "center";
+      }
+    } else if (baseLayout === "count-3" && ratios.length === 3) {
+      if (ratios[0] <= 0.85) {
+        visualsZone.classList.remove("count-3");
+        visualsZone.classList.add("count-3-portrait-left");
+      } else if (ratios[2] <= 0.85) {
+        visualsZone.classList.remove("count-3");
+        visualsZone.classList.add("count-3-portrait-right");
+      }
+    }
+  }
+
+  // Re-evaluate white letterbox excess ONLY on single wide figure cards (count-1 / count-2-stack)
+  if (!rightCol || !glossary || !allLoaded) return;
+  const activeCount1 = visualsZone.classList.contains("count-1") && slots.length === 1;
+  const activeStack2 = visualsZone.classList.contains("count-2-stack") && slots.length === 2;
+  if (!activeCount1 && !activeStack2) return;
+
+  // Compute actual dead vertical letterbox inside .fig-dropzone
+  let excessTotal = 0;
+  const targetHeights = slots.map((sl, i) => {
+    const dz = sl.querySelector(".fig-dropzone");
+    const sub = sl.querySelector(".fig-sub");
+    if (!dz) return null;
+    const ar = ratios[i];
+    const availW = Math.max(120, dz.clientWidth - 12);
+    const neededImgH = Math.ceil(availW / ar) + 12;
+    const curH = dz.clientHeight;
+    const slack = curH - neededImgH;
+    if (slack > 46) excessTotal += slack;
+    const subH = sub && sub.offsetParent !== null ? sub.offsetHeight : 0;
+    return neededImgH + subH + 2;
+  });
+
+  if (excessTotal <= 46 || targetHeights.some(h => h === null)) return;
+
+  // Compact overly tall wide-banner wrappers so empty white margins aren't trapped inside the card border,
+  // then distribute that reclaimed whitespace evenly as clean gap & airy glossary padding
+  visualsZone.style.flex = "0 1 auto";
+  visualsZone.style.gap = activeStack2 ? "16px" : "12px";
+  slots.forEach((sl, i) => {
+    sl.style.height = `${targetHeights[i]}px`;
+  });
+
+  if (visualsZone.offsetHeight + glossary.offsetHeight + 10 > rightCol.clientHeight) {
+    visualsZone.style.flex = "";
+    visualsZone.style.gap = "";
+    slots.forEach(sl => { sl.style.height = ""; });
+    return;
+  }
+
+  const usedH = visualsZone.offsetHeight + glossary.offsetHeight;
+  const freeRight = rightCol.clientHeight - usedH;
+  if (freeRight > 28) {
+    glossary.style.padding = "12px 16px";
+    glossary.querySelectorAll(".glossary-list").forEach(el => { el.style.gap = "5px"; });
+    glossary.querySelectorAll(".glossary-item").forEach(el => {
+      el.style.fontSize = "13.3px";
+      el.style.lineHeight = "1.34";
+    });
+    const finalFree = rightCol.clientHeight - (visualsZone.offsetHeight + glossary.offsetHeight);
+    const airyGap = Math.min(28, Math.max(14, Math.round(finalFree * 0.25)));
+    rightCol.style.gap = `${airyGap}px`;
+    if (finalFree - airyGap > 24) {
+      rightCol.style.justifyContent = "center";
+    }
+  }
+}
+
+function buildOverview() {
+  overviewGrid.innerHTML = SLIDES.map((s, i) => `
+    <div class="ov-card" data-idx="${i}">
+      <div class="ov-act">Slide ${i + 1} · ${s.act.split("·")[0].trim()}</div>
+      <div class="ov-title">${s.title}</div>
+      <div class="ov-figs">${s.figures.map(f => f.badge).join(" + ")}</div>
+    </div>
+  `).join("");
+  overviewGrid.querySelectorAll(".ov-card").forEach(card => {
+    card.addEventListener("click", () => {
+      renderSlide(parseInt(card.getAttribute("data-idx"), 10));
+      overviewModal.classList.remove("open");
+    });
+  });
+}
+
+function updateOverviewHighlight() {
+  overviewGrid.querySelectorAll(".ov-card").forEach((c, i) => {
+    c.classList.toggle("current", i === currentIdx);
+  });
+}
+
+function cycleSubtext() {
+  applySubMode((subMode + 1) % 3);
+  broadcastState(false);
+}
+
+function toggleTimer() {
+  timerRunning = !timerRunning;
+  if (timerRunning) {
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      timerBox.textContent = `${m}:${s} ⏸`;
+    }, 1000);
+  } else {
+    clearInterval(timerInterval);
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+    const s = String(timerSeconds % 60).padStart(2, "0");
+    timerBox.textContent = `${m}:${s} ⏱`;
+  }
+}
+
+function openRemoteModal() {
+  const baseUrl = window.location.href.split("?")[0].split("#")[0];
+  const previewUrl = isHttpHosted
+    ? `${baseUrl}?mode=remote`
+    : "http://<your-laptop-ip>:8080/index.html?mode=remote";
+  remoteUrlPreview.textContent = previewUrl;
+  remoteModal.classList.toggle("open");
+}
+
+imgPicker.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file || !pendingUploadKey) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    uploadedImages[pendingUploadKey] = reader.result;
+    renderSlide(currentIdx, false);
+    broadcastState(true);
+  };
+  reader.readAsDataURL(file);
+});
+
+if (syncChannel) {
+  syncChannel.onmessage = (e) => {
+    if (e.data && e.data.type === "AUDIENCE_READY" && !isAudienceMode && !isRemoteMode) {
+      updateSyncBadge();
+      broadcastState(Object.keys(uploadedImages).length > 0);
+    } else {
+      handleIncomingSync(e.data);
+    }
+  };
+}
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "AUDIENCE_READY" && !isAudienceMode && !isRemoteMode) {
+    updateSyncBadge();
+    broadcastState(Object.keys(uploadedImages).length > 0);
+  } else {
+    handleIncomingSync(e.data);
+  }
+});
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_SYNC_KEY && e.newValue) {
+    try { handleIncomingSync(JSON.parse(e.newValue)); } catch (err) {}
+  }
+});
+
+// Button & Zoom wiring
+document.getElementById("btnPrev").addEventListener("click", () => renderSlide(currentIdx - 1));
+document.getElementById("btnNext").addEventListener("click", () => renderSlide(currentIdx + 1));
+document.getElementById("remotePrev").addEventListener("click", () => renderSlide(currentIdx - 1));
+document.getElementById("remoteNext").addEventListener("click", () => renderSlide(currentIdx + 1));
+btnZoomIn.addEventListener("click", () => setSlideZoom(slideZoom + 0.20));
+btnZoomOut.addEventListener("click", () => setSlideZoom(slideZoom - 0.20));
+slideZoomLabel.addEventListener("click", () => setSlideZoom(1.0, 0.0, 0.0));
+btnLbZoomIn.addEventListener("click", () => setLightboxZoom(lightboxState.zoom + 0.35));
+btnLbZoomOut.addEventListener("click", () => setLightboxZoom(lightboxState.zoom - 0.35));
+lbZoomLabel.addEventListener("click", () => setLightboxZoom(1.0, 0.0, 0.0));
+btnProjector.addEventListener("click", openProjectorWindow);
+btnRemoteInfo.addEventListener("click", openRemoteModal);
+btnNotes.addEventListener("click", () => {
+  notesPanel.classList.toggle("hidden");
+  btnNotes.classList.toggle("active", !notesPanel.classList.contains("hidden"));
+  setTimeout(scaleSlide, 30);
+});
+btnSub.addEventListener("click", cycleSubtext);
+document.getElementById("btnGrid").addEventListener("click", () => overviewModal.classList.toggle("open"));
+document.getElementById("btnCloseGrid").addEventListener("click", () => overviewModal.classList.remove("open"));
+document.getElementById("btnCloseRemote").addEventListener("click", () => remoteModal.classList.remove("open"));
+document.getElementById("btnCloseLightbox").addEventListener("click", () => closeLightbox(!isAudienceMode));
+
+let lbDragMoved = false;
+let lbDragging = false;
+let lbDragStartX = 0, lbDragStartY = 0, lbStartPanX = 0, lbStartPanY = 0;
+
+lightboxImg.addEventListener("mousedown", (e) => {
+  if (lightboxState.zoom <= 1.02 || isAudienceMode) return;
+  e.preventDefault();
+  lbDragging = true;
+  lbDragMoved = false;
+  lbDragStartX = e.clientX;
+  lbDragStartY = e.clientY;
+  lbStartPanX = lightboxState.panX;
+  lbStartPanY = lightboxState.panY;
+  lightboxBody.classList.add("is-dragging");
+});
+window.addEventListener("mousemove", (e) => {
+  if (!lbDragging) return;
+  const dx = e.clientX - lbDragStartX;
+  const dy = e.clientY - lbDragStartY;
+  if (Math.hypot(dx, dy) > 4) lbDragMoved = true;
+  const w = Math.max(200, lightboxImg.clientWidth);
+  const h = Math.max(200, lightboxImg.clientHeight);
+  setLightboxZoom(lightboxState.zoom, lbStartPanX + dx / w, lbStartPanY + dy / h, false);
+});
+window.addEventListener("mouseup", () => {
+  if (!lbDragging) return;
+  lbDragging = false;
+  lightboxBody.classList.remove("is-dragging");
+  broadcastState(false);
+});
+lightboxBody.addEventListener("wheel", (e) => {
+  if (!lightboxState.open || isAudienceMode) return;
+  e.preventDefault();
+  const step = e.deltaY < 0 ? 0.25 : -0.25;
+  setLightboxZoom(lightboxState.zoom + step, lightboxState.panX, lightboxState.panY, false);
+}, { passive: false });
+lightboxModal.addEventListener("click", (e) => {
+  if (lbDragMoved) { lbDragMoved = false; return; }
+  if (e.target === lightboxModal || e.target === lightboxBody) {
+    closeLightbox(!isAudienceMode);
+  }
+});
+
+// Slide stage Ctrl+Wheel zoom & pan when zoomed on Presenter
+let stDragging = false;
+let stStartX = 0, stStartY = 0, stStartPanX = 0, stStartPanY = 0;
+stageWrap.addEventListener("mousedown", (e) => {
+  if (isAudienceMode || isRemoteMode || getEffectiveSlideZoom() <= 1.02) return;
+  if (e.target.closest(".fig-dropzone")) return;
+  stDragging = true;
+  stStartX = e.clientX;
+  stStartY = e.clientY;
+  stStartPanX = slidePanX;
+  stStartPanY = slidePanY;
+  stageWrap.style.cursor = "grabbing";
+});
+window.addEventListener("mousemove", (e) => {
+  if (!stDragging) return;
+  const rect = stageWrap.getBoundingClientRect();
+  setSlideZoom(slideZoom, stStartPanX + (e.clientX - stStartX) / Math.max(200, rect.width), stStartPanY + (e.clientY - stStartY) / Math.max(200, rect.height), false);
+});
+window.addEventListener("mouseup", () => {
+  if (!stDragging) return;
+  stDragging = false;
+  stageWrap.style.cursor = getEffectiveSlideZoom() > 1.02 ? "grab" : "";
+  broadcastState(false);
+});
+stageWrap.addEventListener("wheel", (e) => {
+  if (isAudienceMode || isRemoteMode || (!e.ctrlKey && !e.metaKey)) return;
+  e.preventDefault();
+  setSlideZoom(slideZoom + (e.deltaY < 0 ? 0.15 : -0.15), slidePanX, slidePanY, false);
+}, { passive: false });
+
+document.getElementById("btnOpenRemoteTab").addEventListener("click", () => {
+  const baseUrl = window.location.href.split("?")[0].split("#")[0];
+  window.open(`${baseUrl}?mode=remote`, "NeuroAlignRemoteNotes", "width=460,height=780");
+});
+document.getElementById("btnCopyRemoteUrl").addEventListener("click", () => {
+  const ta = document.createElement("textarea");
+  ta.value = remoteUrlPreview.textContent;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); showToast("Remote Notes URL copied!"); } catch (e) {}
+  document.body.removeChild(ta);
+});
+timerBox.addEventListener("click", toggleTimer);
+
+window.addEventListener("keydown", (e) => {
+  if (lightboxState.open && !isAudienceMode && !isRemoteMode) {
+    if (e.key === "=" || e.key === "+") { e.preventDefault(); setLightboxZoom(lightboxState.zoom + 0.30); return; }
+    if (e.key === "-" || e.key === "_") { e.preventDefault(); setLightboxZoom(lightboxState.zoom - 0.30); return; }
+    if (e.key === "0") { e.preventDefault(); setLightboxZoom(1.0, 0.0, 0.0); return; }
+  }
+  if ((e.ctrlKey || e.metaKey) && !isAudienceMode && !isRemoteMode) {
+    if (e.key === "=" || e.key === "+") { e.preventDefault(); setSlideZoom(slideZoom + 0.20); return; }
+    if (e.key === "-" || e.key === "_") { e.preventDefault(); setSlideZoom(slideZoom - 0.20); return; }
+    if (e.key === "0") { e.preventDefault(); setSlideZoom(1.0, 0.0, 0.0); return; }
+  }
+  if (e.key === "ArrowRight" || e.key === "PageDown") renderSlide(currentIdx + 1);
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") renderSlide(currentIdx - 1);
+  else if ((e.key === "=" || e.key === "+") && !isAudienceMode && !isRemoteMode) setSlideZoom(slideZoom + 0.20);
+  else if ((e.key === "-" || e.key === "_") && !isAudienceMode && !isRemoteMode) setSlideZoom(slideZoom - 0.20);
+  else if (e.key === "0" && !isAudienceMode && !isRemoteMode) setSlideZoom(1.0, 0.0, 0.0);
+  else if (e.key.toLowerCase() === "n" && !isAudienceMode && !isRemoteMode) btnNotes.click();
+  else if (e.key.toLowerCase() === "c" && !isAudienceMode && !isRemoteMode) cycleSubtext();
+  else if (e.key.toLowerCase() === "d" && !isAudienceMode && !isRemoteMode) openProjectorWindow();
+  else if (e.key.toLowerCase() === "r" && !isAudienceMode && !isRemoteMode) openRemoteModal();
+  else if (e.key.toLowerCase() === "g" && !isAudienceMode && !isRemoteMode) overviewModal.classList.toggle("open");
+  else if (e.key.toLowerCase() === "t" && !isAudienceMode && !isRemoteMode) toggleTimer();
+  else if (e.key === "Escape") {
+    overviewModal.classList.remove("open");
+    remoteModal.classList.remove("open");
+    closeLightbox(!isAudienceMode);
+  }
+});
+
+function handleViewportResizeOrZoom() {
+  scaleSlide();
+  if (!isAudienceMode && !isRemoteMode) {
+    const eff = getEffectiveSlideZoom();
+    if (Math.abs(eff - lastBroadcastZoom) > 0.02) {
+      broadcastStateDebounced();
+    }
+  }
+}
+window.addEventListener("resize", handleViewportResizeOrZoom);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", handleViewportResizeOrZoom);
+}
+
+buildOverview();
+const startSlideParam = parseInt(urlParams.get("slide") || "1", 10);
+renderSlide(Number.isFinite(startSlideParam) && startSlideParam >= 1 ? startSlideParam - 1 : 0, false);
+
+if (isAudienceMode || isRemoteMode) {
+  if (window.opener && !window.opener.closed) {
+    try { window.opener.postMessage({ type: "AUDIENCE_READY" }, "*"); } catch (e) {}
+  }
+  if (syncChannel) {
+    try { syncChannel.postMessage({ type: "AUDIENCE_READY" }); } catch (e) {}
+  }
+}
+
+// Start lightweight local Wi-Fi polling when served via serve_presentation.py
+if (isHttpHosted) {
+  pollServer();
+  setInterval(pollServer, 500);
+}
+</script>
+</body>
+</html>
